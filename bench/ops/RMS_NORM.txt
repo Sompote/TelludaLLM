@@ -1,0 +1,140 @@
+load_backend: loaded BLAS backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-blas.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 3500 MiB):
+  Device 0: AMD Radeon Pro 5500M (Telluda), compute capability 6.1, VMM: no, VRAM: 3500 MiB
+load_backend: loaded CUDA backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cuda.so
+load_backend: loaded CPU backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cpu.so
+Testing 3 devices
+
+Backend 1/3: BLAS
+  Skipping
+Backend 2/3: CUDA0
+  Device description: AMD Radeon Pro 5500M (Telluda)
+  Device memory: 3500 MB (3499 MB free)
+
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=0,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=1,eps=0.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=1,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=0,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=1,eps=0.000100,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=0,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=1,eps=0.100000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1025,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1025,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[33,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[33,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[132,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[132,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=0,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[260,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[260,5,4,3],v=1,eps=10.000000,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[64,5,4,3],v=0,eps=0.000001,inplace=1): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[64,5,4,3],v=0,eps=0.000001,inplace=1): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[4,1,65536,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[4,1,1,65536],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[1,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[127,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[129,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[511,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[513,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[2816,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[4096,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=f32,ne=[16385,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[127,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[128,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[512,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[1024,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[2048,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[2816,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[4096,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[8192,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  RMS_NORM(type=bf16,ne=[16385,3,2,1],v=0,eps=0.000001,inplace=0): [1;32mOK[0m
+  121/121 tests passed
+  Backend CUDA0: [1;32mOK[0m
+Backend 3/3: CPU
+  Skipping
+3/3 backends passed
+[1;32mOK[0m

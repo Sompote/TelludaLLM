@@ -1,0 +1,18 @@
+1 telluda+ka              pp64            9.61 ± 0.00 
+1 telluda+ka              tg32            2.21 ± 0.00 
+1 telluda                 tg32            2.66 ± 0.00 
+1 cpu                     pp64            8.06 ± 0.00 
+1 cpu                     tg32            3.16 ± 0.00 
+load averages: 17.62 12.37 11.50
+2 telluda+ka              pp64           10.23 ± 0.00 
+2 telluda+ka              tg32            2.31 ± 0.00 
+2 telluda                 tg32            2.68 ± 0.00 
+2 cpu                     pp64            8.43 ± 0.00 
+2 cpu                     tg32            3.39 ± 0.00 
+load averages: 25.21 18.83 14.31
+3 telluda+ka              pp64            9.89 ± 0.00 
+3 telluda+ka              tg32            2.26 ± 0.00 
+3 telluda                 tg32            2.79 ± 0.00 
+3 cpu                     pp64            7.50 ± 0.00 
+3 cpu                     tg32            3.23 ± 0.00 
+load averages: 14.87 16.84 14.04

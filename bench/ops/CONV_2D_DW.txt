@@ -1,0 +1,37 @@
+load_backend: loaded BLAS backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-blas.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 3500 MiB):
+  Device 0: AMD Radeon Pro 5500M (Telluda), compute capability 6.1, VMM: no, VRAM: 3500 MiB
+load_backend: loaded CUDA backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cuda.so
+load_backend: loaded CPU backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cpu.so
+Testing 3 devices
+
+Backend 1/3: BLAS
+  Skipping
+Backend 2/3: CUDA0
+  Device description: AMD Radeon Pro 5500M (Telluda)
+  Device memory: 3500 MB (3499 MB free)
+
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=f32,stride=1,padding=0,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=f32,stride=1,padding=0,dilation=1,cwhn=1): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=f32,stride=2,padding=1,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=f32,stride=2,padding=1,dilation=1,cwhn=1): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=f16,stride=1,padding=0,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=f16,stride=1,padding=0,dilation=1,cwhn=1): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=bf16,stride=1,padding=0,dilation=1,cwhn=0): not supported [CUDA0] 
+  CONV_2D_DW(ne_input=[17,34,9,1],ne_kernel=[3,3,1,9],type_kernel=bf16,stride=1,padding=0,dilation=1,cwhn=1): not supported [CUDA0] 
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=bf16,stride=1,padding=0,dilation=3,cwhn=0): not supported [CUDA0] 
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=f16,stride=1,padding=0,dilation=3,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[41,1,64,2],ne_kernel=[4,1,1,64],type_kernel=f16,stride=1,padding=0,dilation=3,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[32,24,16,1],ne_kernel=[5,5,1,16],type_kernel=f16,stride=1,padding=2,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[33,17,9,2],ne_kernel=[5,5,1,9],type_kernel=f16,stride=1,padding=2,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[16,16,2,4],ne_kernel=[5,5,1,2],type_kernel=f16,stride=1,padding=2,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[16,16,1,4],ne_kernel=[5,5,1,1],type_kernel=f16,stride=1,padding=2,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[104,80,32,1],ne_kernel=[5,5,1,32],type_kernel=f16,stride=1,padding=2,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=f16,stride=2,padding=1,dilation=1,cwhn=0): [1;32mOK[0m
+  CONV_2D_DW(ne_input=[32,8,64,1],ne_kernel=[3,3,1,64],type_kernel=f16,stride=2,padding=1,dilation=1,cwhn=1): [1;32mOK[0m
+  15/15 tests passed
+  Backend CUDA0: [1;32mOK[0m
+Backend 3/3: CPU
+  Skipping
+3/3 backends passed
+[1;32mOK[0m

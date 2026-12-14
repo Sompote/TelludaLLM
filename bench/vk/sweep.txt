@@ -1,0 +1,6 @@
+ncpumoe=41 run1 pp 7.66 tok/s  tg 3.69 tok/s  n=128  draft - accepted -  speedlimit=50
+ncpumoe=41 run2 pp 8.47 tok/s  tg 2.35 tok/s  n=128  draft - accepted -  speedlimit=25
+ncpumoe=33 run1 pp 7.53 tok/s  tg 2.12 tok/s  n=128  draft - accepted -  speedlimit=22
+ncpumoe=33 run2 pp 3.67 tok/s  tg 1.09 tok/s  n=128  draft - accepted -  speedlimit=20
+T=4 ncpumoe=41 run1 pp 8.39 tok/s  tg 2.29 tok/s  n=128  draft - accepted -  speedlimit=25
+T=4 ncpumoe=41 run2 pp 3.76 tok/s  tg 0.62 tok/s  n=128  draft - accepted -  speedlimit=22

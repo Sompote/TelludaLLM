@@ -1,0 +1,6 @@
+round1 telluda pp 5.95 tok/s  tg 2.91 tok/s  n=32  draft - accepted -  limit 100->100
+round1 cpu pp 28.15 tok/s  tg 8.98 tok/s  n=32  draft - accepted -  limit 100->100
+round2 telluda pp 5.98 tok/s  tg 2.90 tok/s  n=32  draft - accepted -  limit 100->64
+round2 cpu pp 23.33 tok/s  tg 7.49 tok/s  n=32  draft - accepted -  limit 100->89
+round3 telluda pp 4.74 tok/s  tg 2.48 tok/s  n=32  draft - accepted -  limit 100->52
+round3 cpu pp 25.34 tok/s  tg 8.27 tok/s  n=32  draft - accepted -  limit 100->89

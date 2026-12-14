@@ -1,0 +1,12 @@
+1 telluda             pp64            9.94 ± 0.00 
+1 telluda             tg64            4.08 ± 0.00 
+1 cpu                 pp64            9.87 ± 0.00 
+1 cpu                 tg64            2.68 ± 0.00 
+2 telluda             pp64           10.50 ± 0.00 
+2 telluda             tg64            2.83 ± 0.00 
+2 cpu                 pp64            7.02 ± 0.00 
+2 cpu                 tg64            2.80 ± 0.00 
+3 telluda             pp64           12.10 ± 0.00 
+3 telluda             tg64            3.94 ± 0.00 
+3 cpu                 pp64            8.38 ± 0.00 
+3 cpu                 tg64            2.70 ± 0.00 

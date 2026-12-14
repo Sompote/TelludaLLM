@@ -1,0 +1,287 @@
+load_backend: loaded BLAS backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-blas.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 3500 MiB):
+  Device 0: AMD Radeon Pro 5500M (Telluda), compute capability 6.1, VMM: no, VRAM: 3500 MiB
+load_backend: loaded CUDA backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cuda.so
+load_backend: loaded CPU backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cpu.so
+Testing 3 devices
+
+Backend 1/3: BLAS
+  Skipping
+Backend 2/3: CUDA0
+  Device description: AMD Radeon Pro 5500M (Telluda)
+  Device memory: 3500 MB (3499 MB free)
+
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=2): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=2): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=2): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=2): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=3): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=3): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=3): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=3): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=1,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=2,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=bf16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=i8,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=i16,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=i32,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=i64,ne_a=[11,12,13,14],ne_b_d=7,dim=3,v=16): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=4): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=4): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=4): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=4): not supported [CUDA0] 
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=8): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=8): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=8): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=8): not supported [CUDA0] 
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=12): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=12): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=12): [1;32mOK[0m
+  CONCAT(type=q4_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=12): not supported [CUDA0] 
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=4): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=4): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=4): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=4): not supported [CUDA0] 
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=8): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=8): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=8): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=8): not supported [CUDA0] 
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=12): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=12): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=12): [1;32mOK[0m
+  CONCAT(type=q4_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=12): not supported [CUDA0] 
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=4): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=4): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=4): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=4): not supported [CUDA0] 
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=8): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=8): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=8): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=8): not supported [CUDA0] 
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=12): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=12): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=12): [1;32mOK[0m
+  CONCAT(type=q5_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=12): not supported [CUDA0] 
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=4): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=4): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=4): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=4): not supported [CUDA0] 
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=8): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=8): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=8): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=8): not supported [CUDA0] 
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=12): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=12): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=12): [1;32mOK[0m
+  CONCAT(type=q5_1,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=12): not supported [CUDA0] 
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=4): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=4): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=4): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=4): not supported [CUDA0] 
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=8): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=8): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=8): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=8): not supported [CUDA0] 
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=256,dim=0,v=12): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=1,v=12): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=2,v=12): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[128,12,13,14],ne_b_d=7,dim=3,v=12): not supported [CUDA0] 
+  CONCAT(type=f32,ne_a=[98304,8,1,1],ne_b_d=288,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[20000,3,2,1],ne_b_d=333,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[8192,2,1,1],ne_b_d=4096,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[98304,8,1,1],ne_b_d=2,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[20000,3,2,1],ne_b_d=1,dim=1,v=1): [1;32mOK[0m
+  CONCAT(type=q8_0,ne_a=[8192,2,1,1],ne_b_d=1,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[4,2,1,70000],ne_b_d=2,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[4,2,70000,1],ne_b_d=4,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[4,2,40000,1],ne_b_d=30000,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[4,2,1,70000],ne_b_d=4,dim=0,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[64,4,512,1],ne_b_d=512,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[66,4,512,1],ne_b_d=512,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[128,4,512,1],ne_b_d=512,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[300,4,5,1],ne_b_d=300,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[300,4,5,1],ne_b_d=300,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[300,4,5,1],ne_b_d=300,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[1025,4,512,1],ne_b_d=1025,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[3,4,512,1],ne_b_d=5,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[64,4,512,1],ne_b_d=512,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[66,4,512,1],ne_b_d=512,dim=2,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[128,4,512,1],ne_b_d=512,dim=2,v=1): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[300,4,5,1],ne_b_d=300,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[300,4,5,1],ne_b_d=300,dim=1,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[300,4,5,1],ne_b_d=300,dim=3,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[1025,4,512,1],ne_b_d=1025,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[3,4,512,1],ne_b_d=5,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[98306,8,1,1],ne_b_d=286,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[98306,8,1,1],ne_b_d=286,dim=0,v=0): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[3,10240,1,1],ne_b_d=31,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[1,37,1,1],ne_b_d=31,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[3,10240,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[1,37,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[3,10240,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[1,37,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[3,10240,1,1],ne_b_d=64,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[1,37,1,1],ne_b_d=64,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[64,37,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f32,ne_a=[0,64,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[3,10240,1,1],ne_b_d=31,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[1,37,1,1],ne_b_d=31,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[3,10240,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[1,37,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[3,10240,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[1,37,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[3,10240,1,1],ne_b_d=64,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[1,37,1,1],ne_b_d=64,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[64,37,1,1],ne_b_d=32,dim=0,v=16): [1;32mOK[0m
+  CONCAT(type=f16,ne_a=[0,64,1,1],ne_b_d=33,dim=0,v=16): [1;32mOK[0m
+  253/253 tests passed
+  Backend CUDA0: [1;32mOK[0m
+Backend 3/3: CPU
+  Skipping
+3/3 backends passed
+[1;32mOK[0m

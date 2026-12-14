@@ -1,0 +1,48 @@
+
+
+Loading model... |-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/ 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b1-b59625c
+model      : /Users/sompoteyouwai/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
+ftype      : IQ3_XXS - 3.0625 bpw
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> What is the value of 3+4*5?
+
+[Start thinking]
+
+The user asks a simple arithmetic question: 3 + 4*5. By order of operations, multiplication first: 4*5 = 20, then 3 + 20 = 23.
+
+I should give the answer clearly and briefly explain order of operations.
+[End thinking]
+
+**23**
+
+Following the standard order of operations (multiplication before addition):
+
+1. 4 × 5 = 20
+2. 3 + 20 = **23**
+
+If you instead evaluated left to right, you'd get (3 + 4) × 5 = 35, but that's not the conventional reading — you'd need parentheses to make that happen.
+
+[ Prompt: 4.8 t/s | Generation: 4.8 t/s ]
+
+
+Exiting...

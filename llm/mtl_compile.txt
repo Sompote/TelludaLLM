@@ -1,0 +1,21 @@
+== norm 99 kernels
+FAILED: Metal compile failed: program_source:915:67: error: use of undeclared identifier 'SHP'
+0
+== rope 92 kernels
+FAILED: Metal compile failed: program_source:87473:69: error: use of undeclared identifier 'SHP'
+0
+== softmax 30 kernels
+FAILED: Metal compile failed: program_source:2656:81: error: use of undeclared identifier 'SHP'
+0
+== gated_delta_net 26 kernels
+translated and compiled 26 kernels in 2.72 s (21603 lines of Metal)
+26
+== getrows 113 kernels
+translated and compiled 113 kernels in 4.68 s (40708 lines of Metal)
+113
+== ssm-conv 29 kernels
+FAILED: Metal compile failed: program_source:2210:68: error: use of undeclared identifier 'SHP'
+0
+== mmq-instance-iq3_xxs 98 kernels
+FAILED: Metal compile failed: program_source:1321:67: error: use of undeclared identifier 'SHP'
+0

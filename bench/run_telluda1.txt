@@ -1,0 +1,101 @@
+
+
+Loading model... |-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\telluda cudart: compiling _ZL11k_bin_bcastIXadL_ZL9op_repeatffEEfffJEEvPKT0_PKT1_PT2_jjj5uint3S8_S8_S8_S8_jjjjjjjjjjjDpT3_
+|telluda cudart: compiling _ZL12rms_norm_f32IfLi512ELi1ELb1ELb1ELb0ELb0EfvEvPKT_PS0_iiixxxfPKfxxx5uint3S6_S6_S6_PKT6_xxxS6_S6_S6_S6_f20rms_norm_convert_dstIT7_E
+/-telluda cudart: compiling _ZL13quantize_q8_1IfEvPKT_Pvxxxxxj5uint3
+\|/-\|/-telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type8ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+\|telluda cudart: compiling _ZL9scale_f32IfEvPKT_PS0_ffj5uint3S4_S4_jjjjjj
+telluda cudart: compiling _ZL23unary_op_kernel_stridedIXadL_ZL7op_silufEEfEvPKT0_PS0_ixxxmmmmmmmm
+/telluda cudart: compiling _ZL11dsv4_hc_preILb1EfEvPKT0_S2_PS0_xxxxxxxxxxxf
+-telluda cudart: compiling _ZL11fill_kernelIfEvPT_xS0_
+\telluda cudart: compiling _ZL16k_get_rows_floatIffEvPKT_PKiPT0_xx5uint3mmmmmmmmm
+|/-\telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type14ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+|/-telluda cudart: compiling _ZL20k_get_rows_float_vecIfEvPKT_PKiPS0_xx5uint3mmmmmmmmm
+\telluda cudart: compiling _ZL18ssm_conv_state_f32ILm128ELm4EEv24ggml_cuda_ssm_conv_statePKfiPfiix
+|telluda cudart: compiling _Z20gated_delta_net_cudaILi128ELb0ELb0ELb0ELi4ELb1EEvPKfS1_S1_S1_S1_S1_PfS2_xxxxxxxxxxxx5uint3S3_fxi15gdn_replay_args
+/-telluda cudart: compiling _ZL12rms_norm_f32IfLi32ELi1ELb1ELb1ELb0ELb0EfvEvPKT_PS0_iiixxxfPKfxxx5uint3S6_S6_S6_PKT6_xxxS6_S6_S6_S6_f20rms_norm_convert_dstIT7_E
+\telluda cudart: compiling _ZL23unary_op_kernel_stridedIXadL_ZL10op_sigmoidfEEfEvPKT0_PS0_ixxxmmmmmmmm
+|telluda cudart: compiling _ZL11k_bin_bcastIXadL_ZL6op_mulffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SA_SA_SA_SA_jjjjjjjjjjjDpT3_
+telluda cudart: compiling _ZL12dsv4_hc_postILb0ELb1EfEvPKT1_S2_S2_S2_PS0_xxxxxxxxxxxxxxxxff
+/-\|/-telluda cudart: compiling _ZL13mul_mat_vec_fIffLi2ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSA_iiiSA_iiii
+\|telluda cudart: compiling _Z13topk_moe_cudaILi256ELb0EEvPKfPfPiS2_iiff15topk_moe_config
+/-\|/-\|/telluda cudart: compiling _ZL26moe_weighted_reduction_f32PKfS0_S0_Pfxi
+-telluda cudart: compiling _ZL13mul_mat_vec_fI13__nv_bfloat16fLi2ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSB_iiiSB_iiii
+\|telluda cudart: compiling _ZL21unary_gated_op_kernelIXadL_ZL7op_silufEEfEvPKT0_S2_PS0_xxxx
+/telluda cudart: compiling _ZL15unary_op_kernelIXadL_ZL10op_sigmoidfEEfEvPKT0_PS0_i
+telluda cudart: compiling _ZL11k_bin_bcastIXadL_ZL6op_addffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SA_SA_SA_SA_jjjjjjjjjjjDpT3_
+telluda cudart: compiling _ZL15reduce_rows_f32ILb0EEvPKfPfi
+telluda cudart: compiling _ZL15unary_op_kernelIXadL_ZL6op_sgnfEEfEvPKT0_PS0_i
+-telluda cudart: compiling _ZL15unary_op_kernelIXadL_ZL6op_absfEEfEvPKT0_PS0_i
+telluda cudart: compiling _ZL15op_clamp_kernelIfEvPKT_PS0_S0_S0_j5uint3S4_S4_jjjjjj
+\telluda cudart: compiling _ZL15unary_op_kernelIXadL_ZL7op_sqrtfEEfEvPKT0_PS0_i
+telluda cudart: compiling _ZL20concat_non_cont_flatIjLi0EEvPKcS1_Pcxxxxyyyyyyyyj5uint3S3_S3_yyyy
+|telluda cudart: compiling _ZL10cpy_scalarIXadL_ZL12cpy_1_scalarIffEvPKcPcEEEvS2_S3_xxxxxxxxxxxxxxx
+telluda cudart: compiling _Z16conv2d_dw_kernelI6__half11whcn_layoutEvPKfPKT_Pfiiiiiiiiiiiiii
+telluda cudart: compiling _ZL20cpy_scalar_transposeIfEvPKcPcxxxxxxxxxxxxxxx
+telluda cudart: compiling _ZL15unary_op_kernelIXadL_ZL7op_silufEEfEvPKT0_PS0_i
+/telluda cudart: compiling _ZL11concat_contIjLi0EEvPKT_S2_PS0_xxxxxxxmmm
+telluda cudart: compiling _ZL10k_set_rowsIfx6__halfEvPKT_PKT0_PT1_xxxxxxxxxxxxxx5uint3S9_S9_S9_S9_
+-telluda cudart: compiling _ZL16k_get_rows_floatI6__halffEvPKT_PKiPT0_xx5uint3mmmmmmmmm
+\|telluda cudart: compiling _ZL10rope_multiILb1ELb0EffEvPKT1_PT2_iiiiiiiiiiiPKifff14rope_corr_dimsfPKf14mrope_sectionsbPKxib
+/-\|telluda cudart: compiling _ZL21rms_norm_mul_rope_f32ILi64ELb0EfLb1EEvPKfPT1_iiixxxxxxfS1_xxx5uint3S4_S4_S4_iPKifff14rope_corr_dimsfS1_14mrope_sectionsPKxibbb
+/-\|/-telluda cudart: compiling _ZL21rms_norm_mul_rope_f32ILi64ELb0E6__halfLb1EEvPKfPT1_iiixxxxxxfS2_xxx5uint3S5_S5_S5_iPKifff14rope_corr_dimsfS2_14mrope_sectionsPKxibbb
+\|/-\|telluda cudart: compiling _ZL11fill_kernelI6__halfEvPT_xS1_
+/-telluda cudart: compiling _ZL28lightning_indexer_kernel_vecILi8ELi64ELx128ELx4EL9ggml_type0EEvPKfPKcS2_PK6__halfPfxxxmmmmmmmmmmmmmmmx
+\|/-\telluda cudart: compiling _ZL17k_argsort_f32_i32IL15ggml_sort_order1EEvPKfPiii
+telluda cudart: compiling _ZL17top_k_mask_kernelI6__halfEvPKT_PKiPKfS5_S5_PS1_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxb
+|/-\|/telluda cudart: compiling _ZL15flash_attn_tileILi256ELi256ELi2ELi8ELb0ELb0EL9ggml_type1ELS0_1ELb0ELb0EEvPK6float2PKcS5_PK6__halfPKfPKiSC_PfPS1_ffffjfi5uint3iiiiiiiiiiixiixiiiixx18fattn_bias_indexed
+-\|/-\|/-\|/-\|/-\|/-\|/-\telluda cudart: compiling _ZL26flash_attn_combine_resultsILi256EEvPKfPK6float2Pfi
+|telluda cudart: compiling _ZL21unary_gated_op_kernelIXadL_ZL10op_sigmoidfEEfEvPKT0_S2_PS0_xxxx
+/-\|/-\|/-\|/-\|/telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type8ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+-telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type8ELi1ELb0ELb1ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+telluda cudart: compiling _ZL13mul_mat_vec_fIffLi1ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSA_iiiSA_iiii
+\|telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type14ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+/-\|/-\| telluda cudart: compiling _ZL16dequantize_blockILi32ELi1EXadL_ZL15dequantize_q8_0PKvxiR6float2EEfEvS1_PT2_xxx5uint3xxx
+telluda cudart: compiling _Z12telluda_gemm8GemmArgsPKvS1_PvPKS1_S4_PKS2_i
+telluda cudart: compiling _ZL21dequantize_block_q6_KIfEvPKvPT_
+telluda cudart: compiling _ZL23convert_unary_cont_vec4If13__nv_bfloat16EvPKvPT0_x
+telluda cudart: compiling _ZL29lightning_indexer_kernel_tileILi8ELi64ELx128ELx4EL9ggml_type0EEvPKfPKcS2_PK6__halfPfxxxmmmmmmmmmmmmmmmx
+telluda cudart: compiling _ZL15flash_attn_tileILi256ELi256ELi4ELi8ELb0ELb0EL9ggml_type1ELS0_1ELb0ELb0EEvPK6float2PKcS5_PK6__halfPKfPKiSC_PfPS1_ffffjfi5uint3iiiiiiiiiiixiixiiiixx18fattn_bias_indexed
+telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type8ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+telluda cudart: compiling _ZL13mul_mat_vec_qIL9ggml_type14ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj
+telluda cudart: compiling _ZL13mul_mat_vec_fI13__nv_bfloat16fLi4ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSB_iiiSB_iiii
+telluda cudart: compiling _ZL12dsv4_hc_postILb0ELb0EfEvPKT1_S2_S2_S2_PS0_xxxxxxxxxxxxxxxxff
+
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b1-b59625c
+model      : /Users/sompoteyouwai/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
+ftype      : IQ3_XXS - 3.0625 bpw
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain soil consolidation in three sentences.
+
+[Start thinking]
+
+!telluda cudart: compiling _ZL13mul_mat_vec_fI13__nv_bfloat16fLi1ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSB_iiiSB_iiii
+telluda cudart: compiling _ZL21rms_norm_mul_rope_f32ILi256ELb0EfLb1EEvPKfPT1_iiixxxxxxfS1_xxx5uint3S4_S4_S4_iPKifff14rope_corr_dimsfS1_14mrope_sectionsPKxibbb
+telluda cudart: compiling _ZL21rms_norm_mul_rope_f32ILi256ELb0E6__halfLb1EEvPKfPT1_iiixxxxxxfS2_xxx5uint3S5_S5_S5_iPKifff14rope_corr_dimsfS2_14mrope_sectionsPKxibbb
+telluda cudart: compiling _ZL15flash_attn_tileILi256ELi256ELi1ELi8ELb0ELb0EL9ggml_type1ELS0_1ELb0ELb0EEvPK6float2PKcS5_PK6__halfPKfPKiSC_PfPS1_ffffjfi5uint3iiiiiiiiiiixiixiiiixx18fattn_bias_indexed
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[ Prompt: 3.2 t/s | Generation: 3.8 t/s ]
+
+
+Exiting...

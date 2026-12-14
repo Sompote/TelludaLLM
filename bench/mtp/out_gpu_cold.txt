@@ -1,0 +1,9 @@
+The user is asking for an explanation of soil consolidation and Terzaghi's one-dimensional theory, aimed at an engineering student. This is a technical/educational request. I should give a thorough, well-structured explanation covering:
+
+1. What consolidation is (definition, physical mechanism)
+2. Distinction from compaction
+3. Terzaghi's effective stress principle
+4. Assumptions of 1-D consolidation theory
+5. The governing equation derivation
+6. Coefficient of consolidation, time factor, degree of consolidation
+7. Solutions (Terzaghi's solution, series solution, approximate formulas)

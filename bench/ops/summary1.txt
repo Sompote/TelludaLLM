@@ -1,0 +1,17 @@
+GET_ROWS exit=0 ok=244 fail=0 notsup=24
+RMS_NORM exit=0 ok=123 fail=0 notsup=0
+MUL exit=0 ok=151 fail=0 notsup=0
+SCALE exit=0 ok=13 fail=0 notsup=4
+CPY exit=0 ok=288 fail=0 notsup=357
+CONT exit=0 ok=93 fail=0 notsup=0
+SOFT_MAX exit=0 ok=243 fail=0 notsup=0
+ROPE exit=0 ok=716 fail=0 notsup=20
+GLU exit=1 ok=0 fail=0 notsup=0
+UNARY exit=1 ok=0 fail=0 notsup=0
+SUM_ROWS exit=0 ok=17 fail=0 notsup=0
+CONCAT exit=0 ok=255 fail=0 notsup=15
+ARGSORT exit=134 ok=22 fail=0 notsup=0
+TOP_K exit=0 ok=536 fail=0 notsup=0
+SSM_CONV exit=0 ok=77 fail=0 notsup=0
+GATED_DELTA_NET exit=0 ok=96 fail=0 notsup=4
+L2_NORM exit=0 ok=23 fail=0 notsup=10

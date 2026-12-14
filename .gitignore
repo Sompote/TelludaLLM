@@ -1,0 +1,22 @@
+# build products and large intermediates
+llm/obj/
+llm/ptx/
+llm/logs/
+llm/ologs/
+llm/mlogs/
+llm/mtl/
+*.o
+*.pid
+llm/kt/ssm
+llm/kt/ssm_head
+# NVIDIA CUDA 11.8 headers/libs come from NVIDIA's pip wheels (not redistributed); keep only our own stand-ins
+llm/cuda-sdk/*
+!llm/cuda-sdk/bin/
+!llm/cuda-sdk/include/
+llm/cuda-sdk/include/*
+!llm/cuda-sdk/include/telluda_compat.h
+# eval-callback tensor dumps (several MB)
+bench/mtp/ec_*.txt
+# local Python envs
+venv*/
+.DS_Store

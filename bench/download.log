@@ -1,0 +1,6 @@
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Downloading 'UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf' to '/Users/sompoteyouwai/models/qwen4-35b/.cache/huggingface/download/UD-IQ3_XXS/HW2k7KqgZ5ljEQKhg0xPT4NWntQ=.baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30.incomplete'
+Downloading 'UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf' to '/Users/sompoteyouwai/models/qwen4-35b/.cache/huggingface/download/UD-IQ3_XXS/cFyrPsXzats4ipIIFwA_Hq4vl30=.419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4.incomplete'
+Download complete. Moving file to /Users/sompoteyouwai/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf
+Download complete. Moving file to /Users/sompoteyouwai/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
+Fetching 2 files:  50%|█████     | 1/2 [08:40<08:40, 520.50s/it]Fetching 2 files: 100%|██████████| 2/2 [08:40<00:00, 260.25s/it]
+/Users/sompoteyouwai/models/qwen4-35b

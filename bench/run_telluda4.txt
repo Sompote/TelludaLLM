@@ -1,0 +1,56 @@
+
+
+Loading model... |-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/-\|/ 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b1-b59625c
+model      : /Users/sompoteyouwai/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf
+ftype      : IQ3_XXS - 3.0625 bpw
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain soil consolidation in three sentences.
+
+[Start thinking]
+
+The user wants an explanation of soil consolidation in exactly three sentences. Let me give a clear, accurate explanation.
+
+Soil consolidation: the process by which saturated soil decreases in volume due to expulsion of water from the pores under applied load,
+
+[ Prompt: 2.9 t/s | Generation: 2.1 t/s ]
+
+
+Exiting...
+       48.36 real       170.24 user        38.09 sys
+          9855922176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1836920  page reclaims
+              782695  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 193  messages sent
+                 191  messages received
+                   0  signals received
+                 348  voluntary context switches
+              963675  involuntary context switches
+        175379520295  instructions retired
+        273534987646  cycles elapsed
+           913289216  peak memory footprint

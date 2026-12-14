@@ -1,0 +1,6 @@
+round1 gpu pp 6.68 tok/s  tg 3.46 tok/s  n=32  draft - accepted -  limit 100->100
+round1 cpu pp 21.89 tok/s  tg 6.77 tok/s  n=32  draft - accepted -  limit 100->100
+round2 gpu pp 6.52 tok/s  tg 3.12 tok/s  n=32  draft - accepted -  limit 100->68
+round2 cpu pp 21.88 tok/s  tg 7.94 tok/s  n=32  draft - accepted -  limit 100->97
+round3 gpu pp 12.05 tok/s  tg 3.96 tok/s  n=32  draft - accepted -  limit 100->70
+round3 cpu pp 21.52 tok/s  tg 7.97 tok/s  n=32  draft - accepted -  limit 100->97

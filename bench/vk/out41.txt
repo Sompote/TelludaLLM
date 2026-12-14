@@ -1,0 +1,7 @@
+The user is asking for an explanation of soil consolidation and Terzaghi's one-dimensional consolidation theory, aimed at an engineering student. This is a technical/educational request. I should give a thorough, well-structured explanation with the physics, the derivation of the governing equation, key concepts (compression index, coefficient of consolidation, degree of consolidation, time factor), assumptions, applications, and limitations.
+
+Let me structure this well:
+
+1. What is consolidation — physical meaning
+   - Saturated soil, load applied initially carried by pore water (excess pore water pressure)
+   - Water gradually drains out, load transfers

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Telluda stand-in for NVIDIA ptxas: no GPU machine code is needed (Telluda translates the PTX),
+# so write an empty cubin where clang asks for one.
+out=""
+while [ $# -gt 0 ]; do case "$1" in -o|--output-file) out="$2"; shift;; esac; shift; done
+[ -n "$out" ] && : > "$out"
+exit 0

@@ -1,0 +1,25 @@
+ptx files 210 kernels 10401 instructions 8347553
+
+UNSUPPORTED base opcodes (count, #files, example forms):
+  shfl         238064  103  shfl.sync.bfly.b32 shfl.sync.idx.b32 shfl.sync.down.b32 shfl.sync.up.b32
+  dp4a         147300   63  dp4a.s32.s32
+  prmt          22160    7  prmt.b32
+  vsub4         16480   26  vsub4.u32.u32.u32
+  )             14195  205  )
+  vset4          5288    6  vset4.u32.u32.ne
+  (              3781  136  (
+  _ZL14no_device_codePKciS0_iS0_,     3490  136  _ZL14no_device_codePKciS0_iS0_,
+  vote           1947  105  vote.ballot.sync.b32 vote.sync.all.pred vote.sync.ballot.b32 vote.sync.any.pred
+  param0,        1742  136  param0,
+  param1         1742  136  param1
+  @!p            1348    1  @!p
+                  272  136  
+  madc            201    4  madc.hi.u32
+  vprintf,        136  136  vprintf,
+  ()              117  117  ()
+  bfind             1    1  bfind.shiftamt.u32
+
+f16/bf16/f16x2 typed instructions: 131749
+sample: ['cvt.f32.f16', 'cvt.rn.f16.s32', 'cvt.rn.f16.f32', 'cvt.rzi.s32.f16']
+
+features: {'.func (non-inlined fn)': 272, 'module globals/const': 600, '.local arrays': 1162, 'dynamic shared': 155, 'struct byval param': 33737}

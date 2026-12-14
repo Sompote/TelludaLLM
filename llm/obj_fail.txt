@@ -1,0 +1,5 @@
+FAIL gated-delta-net-mma
+FAIL ggml-cuda
+ggml-cuda exit 1
+ggml-cuda exit 0
+done

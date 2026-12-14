@@ -1,0 +1,24 @@
+   3479  `call.uni`: call to _ZL14no_device_codePKciS0_iS0_ is not supported (compile kernels with full inlining) [call.uni]    e.g. _ZL19ggml_cuda_ar_kernelIf13__nv_bfloat16EvPKT_PS1_PT0_PKS5_iPiS9_i
+   1339  `shfl.sync.bfly.b32`: unsupported instruction [shfl.sync.bfly.b32]    e.g. _ZL10argmax_f32PKfPix
+    807  `cvt.f32.f16`: half precision is not supported [cvt.f32.f16]    e.g. _ZL23ggml_cuda_ar_add_kernelI6__halfS0_EvPT_PKT0_i
+    749  bad destination Sym("low", 0) [mov.b32]    e.g. _ZL21dequantize_block_q4_1I13__nv_bfloat16EvPKvPT_i
+    230  `prmt.b32`: unsupported instruction [prmt.b32]    e.g. _ZL9mul_mat_qIL9ggml_type20ELi8ELb1EL9ggml_prec30ELb0ELb0EL14mmq_iter_
+    193  `cvt.rn.f16.f32`: half precision is not supported [cvt.rn.f16.f32]    e.g. _ZL19k_bin_bcast_unravelIXadL_ZL9op_repeatffEE6__halffS0_JEEvPKT0_PKT1
+    175  `vset4.u32.u32.ne`: unsupported instruction [vset4.u32.u32.ne]    e.g. _ZL9mul_mat_qIL9ggml_type22ELi8ELb1EL9ggml_prec30ELb0ELb0EL14mmq_iter_
+    122  `dp4a.s32.s32`: unsupported instruction [dp4a.s32.s32]    e.g. _ZL9mul_mat_qIL9ggml_type3ELi8ELb1EL9ggml_prec30ELb0ELb0EL14mmq_iter_o
+     97  `bfe.s32`: only bfe.u32 is supported [bfe.s32]    e.g. _ZL15flash_attn_tileILi128ELi128ELi8ELi4ELb0ELb0EL9ggml_type1ELS0_1ELb
+     66  `vsub4.u32.u32.u32`: unsupported instruction [vsub4.u32.u32.u32]    e.g. _ZL9mul_mat_qIL9ggml_type11ELi8ELb1EL9ggml_prec30ELb0ELb0EL14mmq_iter_
+     55  `madc.hi.u32`: unsupported instruction [madc.hi.u32]    e.g. _ZL9rope_neoxILb1ELb0EffEvPKT1_PT2_iiiiiiiiiiiPKifff14rope_corr_dimsfP
+     13  `vote.sync.ballot.b32`: unsupported instruction [vote.sync.ballot.b32]    e.g. _ZL12cache_assignPKiPi11cache_stateiii
+     11  `bfe.u64`: only bfe.u32 is supported [bfe.u64]    e.g. _ZL16dequantize_blockILi128ELi1EXadL_ZL15dequantize_q1_0PKvxiR6float2E
+      7  undeclared register %envreg2 [mov.u32]    e.g. _ZL29soft_max_f32_parallelize_colsILi1EEvPKfPfS2_S2_15soft_max_params
+      4  `cvt.rn.f16.s32`: half precision is not supported [cvt.rn.f16.s32]    e.g. _ZL25dequantize_block_q8_0_f16ILb0ELb0EEvPKvP6__halfxPKix
+      4  `shfl.sync.up.b32`: unsupported instruction [shfl.sync.up.b32]    e.g. _ZL24quantize_mmq_few_id_q8_1I13__nv_bfloat16L18mmq_q8_1_ds_layout0EEv
+      1  PARSE: line 18077: expected word, got Punct('|')    e.g. /Users/sompoteyouwai/ENV5/qwen32b/llm/ptx/ssm-scan.ptx
+      1  PARSE: line 187: expected word, got Punct('|')    e.g. /Users/sompoteyouwai/ENV5/qwen32b/llm/ptx/cumsum.ptx
+      1  PARSE: line 88: expected word, got Punct('|')    e.g. /Users/sompoteyouwai/ENV5/qwen32b/llm/ptx/sum.ptx
+      1  PARSE: line 896: expected word, got Punct('|')    e.g. /Users/sompoteyouwai/ENV5/qwen32b/llm/ptx/argsort.ptx
+      1  PARSE: line 89: expected word, got Punct('|')    e.g. /Users/sompoteyouwai/ENV5/qwen32b/llm/ptx/mean.ptx
+      1  `cvt.rzi.s32.f16`: half precision is not supported [cvt.rzi.s32.f16]    e.g. _ZL16k_get_rows_floatI6__halfiEvPKT_PKiPT0_xx5uint3mmmmmmmmm
+      1  undeclared register %globaltimer [mov.u64]    e.g. _ZL8sleep_nsy
+kernels translated: 2980  failed: 7353  files that failed to parse: 5

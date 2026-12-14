@@ -1,0 +1,1487 @@
+diff --git a/examples/ptx2metal.rs b/examples/ptx2metal.rs
+index 9b0966b..4bae620 100644
+--- a/examples/ptx2metal.rs
++++ b/examples/ptx2metal.rs
+@@ -12,7 +12,7 @@ fn main() {
+             for i in m.infos.clone() {
+                 let t = std::time::Instant::now();
+                 match rt.get_function(&mut m, &i.name) {
+-                    Ok(f) => println!("  {:10} pipeline ok in {:.2} s, {} params, {} bytes shared, max block {}", i.name, t.elapsed().as_secs_f64(), i.params.len(), i.shared_bytes, f.pso.max_total_threads_per_threadgroup()),
++                    Ok(f) => println!("  {:10} pipeline ok in {:.2} s, {} params, {} bytes shared, max block {}, simd width {}", i.name, t.elapsed().as_secs_f64(), i.params.len(), i.shared_bytes, f.pso.max_total_threads_per_threadgroup(), f.pso.thread_execution_width()),
+                     Err(e) => println!("  {:10} PIPELINE FAILED: {}", i.name, e),
+                 }
+             }
+diff --git a/shaders/cpu_prelude.h b/shaders/cpu_prelude.h
+index 111c232..aaf30e0 100644
+--- a/shaders/cpu_prelude.h
++++ b/shaders/cpu_prelude.h
+@@ -8,7 +8,7 @@ using std::fmin; using std::fmax; using std::fabs; using std::sqrt; using std::r
+ using std::fma; using std::sin; using std::cos; using std::tan; using std::asin; using std::acos; using std::atan; using std::atan2;
+ using std::exp; using std::exp2; using std::log; using std::log2; using std::log10; using std::pow; using std::tanh; using std::sinh;
+ using std::cosh; using std::fmod; using std::copysign; using std::isnan; using std::isinf; using std::isfinite; using std::abs;
+-using std::min; using std::max;
++using std::min; using std::max; using std::nextafter;
+ typedef unsigned char uchar;
+ typedef unsigned short ushort;
+ typedef unsigned int uint;
+@@ -22,6 +22,8 @@ typedef unsigned long long ulong;
+ struct uint3 { uint x, y, z; uint3(uint a, uint b, uint c) : x(a), y(b), z(c) {} };
+ template <class T, class U> static inline T as_type(U u) { T t; std::memcpy(&t, &u, sizeof(T)); return t; }
+ static inline float rsqrt(float x) { return 1.0f / std::sqrt(x); }
++static inline float cm_h2f(ushort h) { _Float16 x; std::memcpy(&x, &h, 2); return (float)x; }
++static inline ushort cm_f2h(float f) { _Float16 x = (_Float16)f; ushort h; std::memcpy(&h, &x, 2); return h; }
+ static inline float sign(float x) { return (float)((x > 0.0f) - (x < 0.0f)); }
+ static inline uint clz(uint x) { return x ? (uint)__builtin_clz(x) : 32u; }
+ static inline ulong clz(ulong x) { return x ? (ulong)__builtin_clzll(x) : 64ul; }
+diff --git a/src/capi.rs b/src/capi.rs
+index e06b7e4..c26ff7e 100644
+--- a/src/capi.rs
++++ b/src/capi.rs
+@@ -27,7 +27,12 @@ fn fail(code: CUresult, msg: String) -> CUresult {
+     code
+ }
+ 
++extern "C" { fn atexit(cb: extern "C" fn()) -> c_int; }
++extern "C" fn print_prof() { eprint!("{}{}", crate::rt::prof::text(), crate::rt::prof::kernels_text()); }
++static PROF_ONCE: std::sync::Once = std::sync::Once::new();
++
+ fn with<F: FnOnce(&mut Runtime) -> CUresult>(f: F) -> CUresult {
++    PROF_ONCE.call_once(|| { if std::env::var("TELLUDA_STATS").is_ok() || std::env::var("TELLUDA_KPROF").is_ok() { unsafe { atexit(print_prof); } } });
+     let mut g = RT.lock().unwrap();
+     match g.as_mut() { Some(rt) => f(rt), None => CUDA_ERROR_NOT_INITIALIZED }
+ }
+@@ -104,7 +109,7 @@ pub unsafe extern "C" fn telludaLastError(buf: *mut c_char, len: c_int) {
+ }
+ #[no_mangle] pub extern "C" fn cuMemFree(ptr: CUdeviceptr) -> CUresult { cuMemFree_v2(ptr) }
+ #[no_mangle] pub unsafe extern "C" fn cuMemGetInfo_v2(free: *mut usize, total: *mut usize) -> CUresult {
+-    with(|rt| { *free = rt.free_bytes() as usize; *total = rt.heap_size as usize; CUDA_SUCCESS })
++    with(|rt| { let p = rt.cur_pool; *free = rt.pool_free(p) as usize; *total = rt.pool_total(p) as usize; CUDA_SUCCESS })
+ }
+ #[no_mangle] pub unsafe extern "C" fn cuMemGetInfo(free: *mut usize, total: *mut usize) -> CUresult { cuMemGetInfo_v2(free, total) }
+ #[no_mangle] pub unsafe extern "C" fn cuMemcpyHtoD_v2(dst: CUdeviceptr, src: *const c_void, n: usize) -> CUresult {
+@@ -154,6 +159,57 @@ pub unsafe extern "C" fn telludaLastError(buf: *mut c_char, len: c_int) {
+         CUDA_SUCCESS
+     })
+ }
++/// Telluda extensions for memory pools (TELLUDA_POOLS): count, select the pool for allocations and
++/// module loads, and query a pool's size, free bytes and kind (1 = system memory).
++#[no_mangle] pub extern "C" fn telludaPoolCount() -> c_int {
++    let mut n = 1;
++    with(|rt| { n = rt.pool_count() as c_int; CUDA_SUCCESS });
++    n
++}
++#[no_mangle] pub extern "C" fn telludaSetPool(p: c_int) -> CUresult {
++    with(|rt| { if p >= 0 && (p as usize) < rt.pool_count() { rt.cur_pool = p as usize; CUDA_SUCCESS } else { CUDA_ERROR_INVALID_VALUE } })
++}
++#[no_mangle] pub unsafe extern "C" fn telludaPoolInfo(p: c_int, total: *mut usize, free: *mut usize, sys: *mut c_int) -> CUresult {
++    with(|rt| {
++        if p < 0 || p as usize >= rt.pool_count() { return CUDA_ERROR_INVALID_VALUE; }
++        let p = p as usize;
++        *total = rt.pool_total(p) as usize; *free = rt.pool_free(p) as usize;
++        *sys = if p == 0 { 0 } else { rt.extra[p - 1].shared as c_int };
++        CUDA_SUCCESS
++    })
++}
++
++/// Telluda extension: submit all queued GPU work without waiting for it. Used by the runtime shim
++/// for stream and event synchronisation: the host only sees device memory through copies, and a
++/// device-to-host copy waits for the queue itself, so nothing is lost by not waiting here.
++#[no_mangle] pub extern "C" fn telludaFlush() -> CUresult {
++    with(|rt| { rt.submit(); CUDA_SUCCESS })
++}
++
++/// Telluda extension for the CUDA runtime shim: register PTX (from a fat binary) without compiling.
++#[no_mangle] pub unsafe extern "C" fn telludaLazyModuleLoad(module: *mut *mut c_void, ptx: *const c_char, len: usize) -> CUresult {
++    let bytes = std::slice::from_raw_parts(ptx as *const u8, len);
++    let Ok(src) = std::str::from_utf8(bytes) else { return CUDA_ERROR_INVALID_VALUE };
++    with(|rt| match rt.load_lazy(src) {
++        Ok(m) => { *module = Box::into_raw(m) as *mut c_void; CUDA_SUCCESS }
++        Err(e) => fail(CUDA_ERROR_INVALID_VALUE, e),
++    })
++}
++
++/// Telluda extension: kernel of a lazy module, translated and compiled on the first call.
++/// The returned handle is used with cuLaunchKernel like any CUfunction.
++#[no_mangle] pub unsafe extern "C" fn telludaLazyGetFunction(func: *mut *mut c_void, module: *mut c_void, name: *const c_char) -> CUresult {
++    if module.is_null() { return CUDA_ERROR_INVALID_HANDLE; }
++    let Ok(name) = CStr::from_ptr(name).to_str() else { return CUDA_ERROR_INVALID_VALUE };
++    with(|rt| {
++        let m = &mut *(module as *mut crate::rt::LazyModule);
++        match rt.lazy_function(m, name) {
++            Ok(f) => { *func = f as *const FuncData as *mut c_void; CUDA_SUCCESS }
++            Err(e) => fail(CUDA_ERROR_NOT_FOUND, e),
++        }
++    })
++}
++
+ #[no_mangle] pub unsafe extern "C" fn cuModuleGetFunction(func: *mut *mut c_void, module: *mut c_void, name: *const c_char) -> CUresult {
+     if module.is_null() { return CUDA_ERROR_INVALID_HANDLE; }
+     let Ok(name) = CStr::from_ptr(name).to_str() else { return CUDA_ERROR_INVALID_VALUE };
+@@ -177,11 +233,11 @@ pub unsafe extern "C" fn telludaLastError(buf: *mut c_char, len: c_int) {
+ #[no_mangle] pub unsafe extern "C" fn cuModuleGetGlobal(ptr: *mut CUdeviceptr, bytes: *mut usize, module: *mut c_void, name: *const c_char) -> CUresult { cuModuleGetGlobal_v2(ptr, bytes, module, name) }
+ 
+ #[no_mangle] pub unsafe extern "C" fn cuLaunchKernel(f: *mut c_void, gx: c_uint, gy: c_uint, gz: c_uint, bx: c_uint, by: c_uint, bz: c_uint,
+-    _shared: c_uint, _stream: *mut c_void, params: *mut *mut c_void, _extra: *mut *mut c_void) -> CUresult {
++    shared: c_uint, _stream: *mut c_void, params: *mut *mut c_void, _extra: *mut *mut c_void) -> CUresult {
+     if f.is_null() { return CUDA_ERROR_INVALID_HANDLE; }
+     let fd = &*(f as *const FuncData);
+     let args: Vec<&[u8]> = fd.info.params.iter().enumerate().map(|(i, &(_, size))| std::slice::from_raw_parts(*params.add(i) as *const u8, size)).collect();
+-    with(|rt| match rt.launch(fd, [gx, gy, gz], [bx, by, bz], &args) { Ok(()) => CUDA_SUCCESS, Err(e) => fail(CUDA_ERROR_INVALID_VALUE, e) })
++    with(|rt| match rt.launch_shared(fd, [gx, gy, gz], [bx, by, bz], &args, shared) { Ok(()) => CUDA_SUCCESS, Err(e) => fail(CUDA_ERROR_INVALID_VALUE, e) })
+ }
+ 
+ #[no_mangle] pub unsafe extern "C" fn cuStreamCreate(s: *mut *mut c_void, _flags: c_uint) -> CUresult { *s = 1usize as *mut c_void; CUDA_SUCCESS }
+diff --git a/src/msl.rs b/src/msl.rs
+index a426469..d98f9c4 100644
+--- a/src/msl.rs
++++ b/src/msl.rs
+@@ -28,6 +28,65 @@ static inline long cm_f2s64(float f) { return f64_to_i64(f64_from_f32bits(as_typ
+ static inline ulong cm_f2u64(float f) { return f64_to_u64(f64_from_f32bits(as_type<uint>(f)), 1); }
+ static inline float cm_s64f(long v) { return as_type<float>(f64_to_f32bits(f64_from_i64(v))); }
+ static inline float cm_u64f(ulong v) { return as_type<float>(f64_to_f32bits(f64_from_u64(v))); }
++// .sat on f32: clamp to [0, 1], NaN becomes 0
++static inline float cm_sat(float x) { return isnan(x) ? 0.0f : min(max(x, 0.0f), 1.0f); }
++// directed rounding (m: 1 = rz, 2 = rm, 3 = rp) of a round-to-nearest result s with exact error e
++// next float from x toward d (bit stepping, as Metal lacks the libm function)
++static inline float cm_next(float x, float d) {
++  if (isnan(x) || isnan(d) || x == d) return x;
++  if (x == 0.0f) return as_type<float>(d > 0.0f ? 1u : 0x80000001u);
++  uint b = as_type<uint>(x);
++  b = ((x < d) == (x > 0.0f)) ? b + 1u : b - 1u;
++  return as_type<float>(b);
++}
++static inline float cm_dir(float s, float e, int m) {
++  if (e == 0.0f || isnan(s) || isinf(s)) return s;
++  if (m == 2) return e < 0.0f ? cm_next(s, -INFINITY) : s;
++  if (m == 3) return e > 0.0f ? cm_next(s, INFINITY) : s;
++  return ((s > 0.0f && e < 0.0f) || (s < 0.0f && e > 0.0f)) ? cm_next(s, 0.0f) : s;
++}
++static inline float cm_add_r(float a, float b, int m) { float s = a + b; float bb = s - a; float e = (a - (s - bb)) + (b - bb); return cm_dir(s, e, m); }
++static inline float cm_mul_r(float a, float b, int m) { float p = a * b; float e = fma(a, b, -p); return cm_dir(p, e, m); }
++static inline uint cm_mask32(uint n) { return n >= 32u ? 0xFFFFFFFFu : ((1u << n) - 1u); }
++static inline ulong cm_mask64(uint n) { return n >= 64u ? 0xFFFFFFFFFFFFFFFFul : ((1ul << n) - 1ul); }
++// bfe (PTX semantics: pos/len taken mod 256, sign bit from the last extracted bit)
++static inline uint cm_bfe32(uint a, uint p, uint l, bool s) {
++  p &= 0xffu; l &= 0xffu; uint n = p > 31u ? 0u : min(l, 32u - p);
++  uint v = n == 0u ? 0u : ((a >> p) & cm_mask32(n));
++  if (s && l != 0u && ((a >> min(p + l - 1u, 31u)) & 1u)) v |= ~cm_mask32(n);
++  return v;
++}
++static inline ulong cm_bfe64(ulong a, uint p, uint l, bool s) {
++  p &= 0xffu; l &= 0xffu; uint n = p > 63u ? 0u : min(l, 64u - p);
++  ulong v = n == 0u ? 0ul : ((a >> p) & cm_mask64(n));
++  if (s && l != 0u && ((a >> min(p + l - 1u, 63u)) & 1ul)) v |= ~cm_mask64(n);
++  return v;
++}
++// prmt.b32 default mode: byte i of d = byte (c >> 4i) & 7 of {b,a}, msb of selector replicates sign
++static inline uint cm_prmt(uint a, uint b, uint c) {
++  ulong x = ((ulong)b << 32) | (ulong)a; uint d = 0u;
++  for (uint i = 0u; i < 4u; ++i) { uint sel = (c >> (4u * i)) & 0xfu; uint byte = (uint)(x >> (8u * (sel & 7u))) & 0xffu;
++    if (sel & 8u) byte = (byte & 0x80u) ? 0xffu : 0u; d |= byte << (8u * i); }
++  return d;
++}
++static inline int cm_dp4a(uint a, uint b, int c, bool sa, bool sb) {
++#ifdef __METAL_VERSION__
++  int4 x = sa ? int4(as_type<char4>(a)) : int4(as_type<uchar4>(a));
++  int4 y = sb ? int4(as_type<char4>(b)) : int4(as_type<uchar4>(b));
++  int4 p = x * y;
++  return c + p.x + p.y + p.z + p.w;
++#endif
++  int acc = c;
++  for (uint i = 0u; i < 4u; ++i) { uint ua = (a >> (8u * i)) & 0xffu, ub = (b >> (8u * i)) & 0xffu;
++    int xa = sa ? (int)(char)(uchar)ua : (int)ua; int xb = sb ? (int)(char)(uchar)ub : (int)ub; acc += xa * xb; }
++  return acc;
++}
++// SIMD-within-a-word byte ops (plain form: every byte selected, no secondary op)
++static inline uint cm_vsub4(uint a, uint b) { uint d = 0u; for (uint i = 0u; i < 4u; ++i) d |= (((a >> (8u*i)) - (b >> (8u*i))) & 0xffu) << (8u*i); return d; }
++static inline uint cm_vset4(uint a, uint b, int op, bool sg) { uint d = 0u;
++  for (uint i = 0u; i < 4u; ++i) { int x = sg ? (int)(char)(uchar)(a >> (8u*i)) : (int)((a >> (8u*i)) & 0xffu); int y = sg ? (int)(char)(uchar)(b >> (8u*i)) : (int)((b >> (8u*i)) & 0xffu);
++    bool r = op == 0 ? x == y : op == 1 ? x != y : op == 2 ? x < y : op == 3 ? x <= y : op == 4 ? x > y : x >= y; d |= (r ? 1u : 0u) << (8u*i); }
++  return d; }
+ "#;
+ 
+ #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+@@ -70,6 +129,8 @@ pub struct KernelInfo {
+     pub params: Vec<(usize, usize)>,
+     pub args_size: usize,
+     pub shared_bytes: usize,
++    /// has `extern __shared__` storage sized at launch (threadgroup buffer 0 = static + dynamic bytes)
++    pub dyn_shared: bool,
+     /// uses __syncthreads (GPU only)
+     pub has_barrier: bool,
+     /// uses atomic instructions (never split across devices)
+@@ -111,7 +172,11 @@ impl<'a> Ctx<'a> {
+             Some(SymAddr::Heap(a)) => Ok(format!("0x{:x}ul", a.wrapping_add(off as u64))),
+             Some(SymAddr::Shared(o)) => Ok(format!("0x{:x}ul", SH_TAG | o.wrapping_add(off as u64))),
+             Some(SymAddr::Local(o)) => Ok(format!("0x{:x}ul", LO_TAG | o.wrapping_add(off as u64))),
+-            None => Err(format!("{}: unknown symbol {}", self.f.name, name)),
++            None => match self.param_off.get(name) {
++                // address of a kernel parameter (clang takes it for by-value structs): byte offset in P
++                Some(po) => Ok(format!("0x{:x}ul", (ARG_BASE + po) as u64 + off as u64)),
++                None => Err(format!("{}: unknown symbol {}", self.f.name, name)),
++            },
+         }
+     }
+ 
+@@ -158,6 +223,13 @@ impl<'a> Ctx<'a> {
+                     "ctaid" => format!("cm_ctaid.{}", comp),
+                     "nctaid" => format!("cm_nctaid.{}", comp),
+                     "gridid" => "0u".to_string(),
++                    "laneid" => "(cm_slane & 31u)".to_string(),
++                    "warpsize" => "32u".to_string(),
++                    "lanemask_lt" => "((1u << (cm_slane & 31u)) - 1u)".to_string(),
++                    "lanemask_le" => "((2u << (cm_slane & 31u)) - 1u)".to_string(),
++                    "lanemask_gt" => "(~((2u << (cm_slane & 31u)) - 1u))".to_string(),
++                    "lanemask_ge" => "(~((1u << (cm_slane & 31u)) - 1u))".to_string(),
++                    "envreg0" | "envreg1" | "envreg2" | "envreg3" | "globaltimer" => "0u".to_string(),
+                     _ => return Err(format!("{}: unsupported special register %{}", self.f.name, s)),
+                 };
+                 format!("({}){}", mt, e)
+@@ -204,7 +276,7 @@ impl<'a> Ctx<'a> {
+         match sp {
+             Space::Shared => ("threadgroup", "SHP + (cm_a & 0xFFFFFFFFul)"),
+             Space::Local => ("thread", "LOP + (cm_a & 0xFFFFFFFFul)"),
+-            _ => ("device", "H + cm_a"),
++            _ => ("device", "H + (cm_a & 0xFFFFFFFFFFFFul)"),
+         }
+     }
+ 
+@@ -219,8 +291,12 @@ impl<'a> Ctx<'a> {
+             (Ty::F32, _) => format!("cm_v = as_type<float>(*({a} uint*)({b}));"),
+             (_, 4) => format!("cm_v = ({mt})(*({a} uint*)({b}));"),
+             (_, 8) => format!("cm_v = ({mt})((ulong)(*({a} uint*)({b})) | ((ulong)(*({a} uint*)({b} + 4)) << 32));"),
+-            (_, 2) => format!("cm_v = ({mt})((uint)(*({a} uchar*)({b})) | ((uint)(*({a} uchar*)({b} + 1)) << 8));"),
+-            _ => format!("cm_v = ({mt})(*({a} uchar*)({b}));"),
++            // narrow loads read the aligned uint word that holds them (one load, and every load stays a
++            // uint access, so the no-aliasing rule above still holds); PTX requires natural alignment
++            (_, 2) if std::env::var("TELLUDA_NARROW_BYTES").is_ok() => format!("cm_v = ({mt})((uint)(*({a} uchar*)({b})) | ((uint)(*({a} uchar*)({b} + 1)) << 8));"),
++            (_, 1) if std::env::var("TELLUDA_NARROW_BYTES").is_ok() => format!("cm_v = ({mt})(*({a} uchar*)({b}));"),
++            (_, 2) => format!("cm_v = ({mt})((*({a} uint*)(({b}) - (cm_a & 3ul)) >> ((uint)(cm_a & 2ul) * 8u)) & 0xFFFFu);"),
++            _ => format!("cm_v = ({mt})((*({a} uint*)(({b}) - (cm_a & 3ul)) >> ((uint)(cm_a & 3ul) * 8u)) & 0xFFu);"),
+         }
+     }
+     /// statement storing `cm_v` (of type t) at cm_a
+@@ -262,6 +338,34 @@ impl<'a> Ctx<'a> {
+         let space = if has("param") { Space::Param } else if has("global") { Space::Global } else if has("const") { Space::Const }
+             else if has("shared") { Space::Shared } else if has("local") { Space::Local } else { Space::Generic };
+         let a = &i.args;
++        if (has("f16x2") || (has("f16") && tys.len() == 1)) && matches!(op, "add" | "sub" | "mul" | "fma" | "min" | "max" | "neg" | "abs") {
++            let (ht, st, w) = if has("f16x2") { ("half2", "uint", Ty::U32) } else { ("half", "ushort", Ty::U16) };
++            let v = |k: usize| -> R<String> { Ok(format!("as_type<{}>(({}){})", ht, st, self.val(&a[k], w)?)) };
++            let e = match op {
++                "add" => format!("({} + {})", v(1)?, v(2)?), "sub" => format!("({} - {})", v(1)?, v(2)?),
++                "mul" => format!("({} * {})", v(1)?, v(2)?), "fma" => format!("fma({}, {}, {})", v(1)?, v(2)?, v(3)?),
++                "min" => format!("fmin({}, {})", v(1)?, v(2)?), "max" => format!("fmax({}, {})", v(1)?, v(2)?),
++                "neg" => format!("(-{})", v(1)?), _ => format!("fabs({})", v(1)?),
++            };
++            let e = if has("sat") { format!("saturate({})", e) } else { e };
++            return self.set(&a[0], w, &format!("as_type<{}>(({}){})", st, ht, e));
++        }
++        if has("cc") && matches!(op, "add" | "sub" | "mad") {
++            let t = tys.first().copied().ok_or(format!("{}: .cc without type", self.f.name))?;
++            if t.size() != 4 { return self.err(i, "carry chain only for 32-bit types"); }
++            let e = match op {
++                "add" => format!("((ulong)({}) + (ulong)({}))", self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?),
++                "sub" => format!("((ulong)({}) - (ulong)({}))", self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?),
++                _ => {
++                    let (x, y, c) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
++                    let prod = if has("hi") { format!("(((ulong)({}) * (ulong)({})) >> 32)", x, y) } else { format!("(ulong)((uint)({}) * (uint)({}))", x, y) };
++                    format!("({} + (ulong)({}))", prod, c)
++                }
++            };
++            let st = self.set(&a[0], Ty::U32, "(uint)cm_t")?;
++            let cf = if op == "sub" { "cm_cf = (uint)((cm_t >> 32) & 1ul);" } else { "cm_cf = (uint)(cm_t >> 32);" };
++            return Ok(format!("{{ ulong cm_t = {}; {} {} }}", e, st, cf));
++        }
+         let need = |n: usize| -> R<()> { if a.len() < n { self.err(i, "too few operands") } else { Ok(()) } };
+         let t0 = tys.first().copied();
+         let ty = || -> R<Ty> { t0.ok_or(format!("{}: line {}: missing type on {}", self.f.name, i.line, i.op.join("."))) };
+@@ -270,8 +374,55 @@ impl<'a> Ctx<'a> {
+         match op {
+             "nop" | "membar" | "prefetch" | "prefetchu" | "brkpt" | "pmevent" => Ok(String::new()),
+             // structured kernels only: the barrier sits where the source had __syncthreads()
+-            "bar" | "barrier" => Ok("threadgroup_barrier(mem_flags::mem_threadgroup);".to_string()),
+-            "mov" => { need(2)?; let t = ty()?; self.set(&a[0], t, &self.val(&a[1], t)?) }
++            // __syncwarp: SIMD-group scope
++            "bar" | "barrier" if has("warp") => Ok("simdgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);".to_string()),
++            // __syncthreads_and / _or / _count: barrier plus a reduction of a predicate over the block
++            "bar" | "barrier" if has("red") => {
++                need(3)?;
++                let (init, upd, res_ty) = if has("and") { ("1u", "if (!(cm_rp)) atomic_store_explicit(&cm_red, 0u, memory_order_relaxed);", Ty::Pred) }
++                    else if has("or") { ("0u", "if (cm_rp) atomic_store_explicit(&cm_red, 1u, memory_order_relaxed);", Ty::Pred) }
++                    else if has("popc") { ("0u", "if (cm_rp) atomic_fetch_add_explicit(&cm_red, 1u, memory_order_relaxed);", Ty::U32) }
++                    else { return self.err(i, "bar.red mode"); };
++                let src = &a[a.len() - 1];
++                let pv = self.val(src, Ty::Pred)?;
++                let set = self.set(&a[0], res_ty, if res_ty == Ty::Pred { "(cm_rv != 0u)" } else { "cm_rv" })?;
++                Ok(format!("{{ bool cm_rp = {pv}; uint cm_lt = cm_tid.x + cm_ntid.x * (cm_tid.y + cm_ntid.y * cm_tid.z); {BAR} if (cm_lt == 0u) atomic_store_explicit(&cm_red, {init}, memory_order_relaxed); {BAR} {upd} {BAR} uint cm_rv = atomic_load_explicit(&cm_red, memory_order_relaxed); {BAR} {set} }}", pv = pv, BAR = "threadgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);", init = init, upd = upd, set = set))
++            }
++            // __syncthreads: orders threadgroup and device memory, as in CUDA
++            "bar" | "barrier" => Ok("threadgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);".to_string()),
++            "mov" => {
++                need(2)?; let t = ty()?;
++                let part_ty = |n: usize| -> R<Ty> { match t.size() * 8 / n { 8 => Ok(Ty::B8), 16 => Ok(Ty::B16), 32 => Ok(Ty::B32), _ => self.err(i, "bad mov pack width") } };
++                let uty = match t.size() { 1 => Ty::U8, 2 => Ty::U16, 4 => Ty::U32, _ => Ty::U64 };
++                let ut = mslty(uty);
++                match (&a[0], &a[1]) {
++                    // pack: mov.b32 d, {lo, hi}  (first element is the least significant)
++                    (_, Operand::List(xs)) => {
++                        let pt = part_ty(xs.len())?; let w = pt.size() * 8;
++                        let mut e = String::from("(");
++                        for (k, x) in xs.iter().enumerate() {
++                            let v = match x { Operand::Sym(n, _) if n == "_" => "0".to_string(), _ => self.val(x, pt)? };
++                            if k > 0 { e.push_str(" | "); }
++                            e.push_str(&format!("((({}){} & 0x{:x}) << {})", ut, v, (1u64 << w) - 1, k * w));
++                        }
++                        e.push(')');
++                        self.set(&a[0], uty, &e)
++                    }
++                    // unpack: mov.b32 {lo, hi}, s
++                    (Operand::List(ds), _) => {
++                        let pt = part_ty(ds.len())?; let w = pt.size() * 8;
++                        let v = self.val(&a[1], uty)?;
++                        let mut out = String::new();
++                        for (k, d) in ds.iter().enumerate() {
++                            if let Operand::Sym(n, _) = d { if n == "_" { continue; } }
++                            out.push_str(&self.set(d, pt, &format!("((({}){} >> {}) & 0x{:x})", ut, v, k * w, (1u64 << w) - 1))?);
++                            out.push(' ');
++                        }
++                        Ok(out)
++                    }
++                    _ => self.set(&a[0], t, &self.val(&a[1], t)?),
++                }
++            }
+             "cvta" => { need(2)?; let t = ty()?; self.set(&a[0], t, &self.val(&a[1], t)?) }
+             "add" | "sub" | "div" | "rem" | "min" | "max" | "and" | "or" | "xor" | "mul" | "mul24" => {
+                 need(3)?;
+@@ -280,6 +431,10 @@ impl<'a> Ctx<'a> {
+                 let mt = mslty(t);
+                 let ut = unsigned_ty(t);
+                 let e = match t {
++                    Ty::F32 if rmode >= 1 && matches!(op, "add" | "sub" | "mul") => match op {
++                        "add" => format!("cm_add_r({}, {}, {})", x, y, rmode), "sub" => format!("cm_add_r({}, -({}), {})", x, y, rmode),
++                        _ => format!("cm_mul_r({}, {}, {})", x, y, rmode),
++                    },
+                     Ty::F32 => match op {
+                         "add" => format!("({} + {})", x, y), "sub" => format!("({} - {})", x, y),
+                         "mul" => format!("({} * {})", x, y), "div" => format!("({} / {})", x, y),
+@@ -463,12 +618,14 @@ impl<'a> Ctx<'a> {
+             "cvt" => {
+                 need(2)?;
+                 if tys.len() < 2 { return self.err(i, "cvt needs two types"); }
+-                let (dt, st) = (tys[0], tys[1]);
+-                let x = self.val(&a[1], st)?;
++                let (dt0, st0) = (tys[0], tys[1]);
++                let mut x = self.val(&a[1], st0)?;
++                // half precision goes through f32: f16 -> f32 is exact, f32 -> f16 rounds to nearest even
++                let st = if st0 == Ty::F16 { x = format!("cm_h2f((ushort)({}))", x); Ty::F32 } else { st0 };
++                let dt = if dt0 == Ty::F16 { Ty::F32 } else { dt0 };
+                 let dm = mslty(dt);
+                 let m = if rmode < 0 { 1 } else { rmode };
+                 let e = match (st, dt) {
+-                    (Ty::F16, _) | (_, Ty::F16) => return self.err(i, "half precision is not supported"),
+                     (Ty::F32, Ty::F32) => if has("rni") || has("rzi") || has("rmi") || has("rpi") { format!("cm_rnd({}, {})", x, m) } else { x },
+                     (Ty::F64, Ty::F64) => if has("rni") || has("rzi") || has("rmi") || has("rpi") { format!("f64_round_int({}, {})", x, m) } else { x },
+                     (Ty::F32, Ty::F64) => format!("f64_from_f32bits(as_type<uint>({}))", x),
+@@ -491,6 +648,8 @@ impl<'a> Ctx<'a> {
+                     (s, Ty::F64) => if s.is_signed() { format!("f64_from_i64((long)({}))", x) } else { format!("f64_from_u64((ulong)({}))", x) },
+                     _ => format!("({})({})", dm, x),
+                 };
++                if dt0 == Ty::F16 { return self.set(&a[0], Ty::U16, &format!("cm_f2h({})", if has("sat") { format!("cm_sat({})", e) } else { e })); }
++                let e = if has("sat") && dt == Ty::F32 { format!("cm_sat({})", e) } else { e };
+                 self.set(&a[0], dt, &e)
+             }
+             "ld" => {
+@@ -503,6 +662,15 @@ impl<'a> Ctx<'a> {
+                 for (k, d) in dsts.iter().enumerate() {
+                     let extra = (k * t.size()) as i64;
+                     if space == Space::Param {
++                        // ld.param through a register that holds a parameter address (see sym_addr)
++                        if let Operand::Mem(b, off) = &a[1] {
++                            if let Operand::Reg(_) = &**b {
++                                let e = format!("(*(constant {}*)(P + {} + {}))", mslty(t), self.val(b, Ty::U64)?, off + extra);
++                                out.push_str(&self.set(d, t, &e)?);
++                                out.push(' ');
++                                continue;
++                            }
++                        }
+                         let (name, off) = match &a[1] { Operand::Mem(b, off) => match &**b { Operand::Sym(n, _) => (n.clone(), *off), _ => return self.err(i, "bad ld.param") }, _ => return self.err(i, "bad ld.param") };
+                         if !self.param_off.contains_key(&name) && self.f.vars.iter().any(|v| v.space == Space::Param && v.name == name) {
+                             if off != 0 || vecn != 1 || t.size() > 8 { return self.err(i, "unsupported call-slot access"); }
+@@ -549,6 +717,9 @@ impl<'a> Ctx<'a> {
+                     [Operand::Sym(n, _), Operand::List(p)] => (None, n, p),
+                     _ => return self.err(i, "unsupported call form"),
+                 };
++                // ggml's no_device_code (printf + trap for kernels not built for this arch) and printf itself:
++                // unreachable on the paths we run, so they become a no-op
++                if name.contains("no_device_code") || name == "vprintf" { return Ok(String::from("/* no_device_code */")); }
+                 let Some(base) = name.strip_prefix("__cm_").and_then(|n| n.strip_suffix('f')) else {
+                     return self.err(i, &format!("call to {} is not supported (compile kernels with full inlining)", name));
+                 };
+@@ -565,10 +736,91 @@ impl<'a> Ctx<'a> {
+             "bfe" => {
+                 need(4)?;
+                 let t = ty()?;
+-                if t != Ty::U32 { return self.err(i, "only bfe.u32 is supported"); }
+-                let (x, p, l) = (self.val(&a[1], t)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
+-                self.set(&a[0], t, &format!("((({p} & 0xffu) >= 32u || ({l} & 0xffu) == 0u) ? 0u : (({x} >> ({p} & 0xffu)) & ((({l} & 0xffu) >= 32u) ? 0xffffffffu : ((1u << ({l} & 0xffu)) - 1u))))"))
++                let (p, l) = (self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
++                let sg = t.is_signed();
++                if t.size() == 8 { let x = self.val(&a[1], Ty::U64)?; self.set(&a[0], Ty::U64, &format!("cm_bfe64({}, {}, {}, {})", x, p, l, sg)) }
++                else { let x = self.val(&a[1], Ty::U32)?; self.set(&a[0], Ty::U32, &format!("cm_bfe32({}, {}, {}, {})", x, p, l, sg)) }
+             }
++            "prmt" => {
++                need(4)?;
++                if mods.iter().any(|m| matches!(*m, "f4e" | "b4e" | "rc8" | "ecl" | "ecr" | "rc16")) { return self.err(i, "prmt mode not supported"); }
++                let (x, y, c) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
++                self.set(&a[0], Ty::U32, &format!("cm_prmt({}, {}, {})", x, y, c))
++            }
++            "dp4a" => {
++                need(4)?;
++                if tys.len() < 2 { return self.err(i, "dp4a needs two types"); }
++                let (x, y, c) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::S32)?);
++                self.set(&a[0], Ty::S32, &format!("cm_dp4a({}, {}, {}, {}, {})", x, y, c, tys[0].is_signed(), tys[1].is_signed()))
++            }
++            "vsub4" | "vset4" => {
++                need(4)?;
++                if has("sat") || has("add") || has("min") || has("max") { return self.err(i, "SIMD video op variant not supported"); }
++                if !matches!(&a[0], Operand::Reg(_)) { return self.err(i, "SIMD video op with byte mask not supported"); }
++                let (x, y) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?);
++                if op == "vsub4" { return self.set(&a[0], Ty::U32, &format!("cm_vsub4({}, {})", x, y)); }
++                let cmp = ["eq", "ne", "lt", "le", "gt", "ge"].iter().position(|c| has(c)).ok_or(format!("{}: vset4 without comparison", self.f.name))?;
++                let sg = tys.get(1).map(|t| t.is_signed()).unwrap_or(false);
++                self.set(&a[0], Ty::U32, &format!("cm_vset4({}, {}, {}, {})", x, y, cmp, sg))
++            }
++            "addc" | "madc" | "subc" => {
++                // carry-in from cm_cf (set by add.cc / mad.cc / sub.cc), optional carry-out with .cc
++                let t = ty()?;
++                if t.size() != 4 { return self.err(i, "carry chain only for 32-bit types"); }
++                let e = match op {
++                    "addc" => { need(3)?; format!("((ulong)({}) + (ulong)({}) + (ulong)cm_cf)", self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?) }
++                    "subc" => { need(3)?; format!("((ulong)({}) - (ulong)({}) - (ulong)cm_cf)", self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?) }
++                    _ => {
++                        need(4)?;
++                        let (x, y, c) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
++                        let prod = if has("hi") { format!("(((ulong)({}) * (ulong)({})) >> 32)", x, y) } else { format!("(ulong)((uint)({}) * (uint)({}))", x, y) };
++                        format!("({} + (ulong)({}) + (ulong)cm_cf)", prod, c)
++                    }
++                };
++                let st = self.set(&a[0], Ty::U32, "(uint)cm_t")?;
++                let cc = if has("cc") { if op == "subc" { "cm_cf = (uint)((cm_t >> 32) & 1ul);" } else { "cm_cf = (uint)(cm_t >> 32);" } } else { "" };
++                Ok(format!("{{ ulong cm_t = {}; {} {} }}", e, st, cc))
++            }
++            "shfl" => {
++                // CUDA warp of 32 lanes, emulated inside a Metal SIMD group of 32 or 64
++                need(4)?;
++                let (dst, pdst) = match &a[0] { Operand::List(v) if v.len() == 2 => (&v[0], Some(&v[1])), o => (o, None) };
++                let (x, b, c) = (self.val(&a[1], Ty::U32)?, self.val(&a[2], Ty::U32)?, self.val(&a[3], Ty::U32)?);
++                let mode = if has("up") { "cm_j = (int)cm_l - (int)cm_b; cm_p = cm_j >= (int)cm_mx;" }
++                    else if has("down") { "cm_j = (int)(cm_l + cm_b); cm_p = cm_j <= (int)cm_mx;" }
++                    else if has("bfly") { "cm_j = (int)(cm_l ^ cm_b); cm_p = cm_j <= (int)cm_mx;" }
++                    else if has("idx") { "cm_j = (int)(cm_mn | (cm_b & ~cm_sg)); cm_p = cm_j <= (int)cm_mx;" }
++                    else { return self.err(i, "shfl mode"); };
++                let mut s = format!("{{ uint cm_l = cm_slane & 31u; uint cm_b = ({}) & 31u; uint cm_c = {}; uint cm_sg = (cm_c >> 8) & 31u; uint cm_mn = cm_l & cm_sg; uint cm_mx = cm_mn | ((cm_c & 31u) & ~cm_sg); int cm_j; bool cm_p; {} if (!cm_p) cm_j = (int)cm_l; uint cm_sv = simd_shuffle((uint)({}), (ushort)((cm_slane & ~31u) + (uint)cm_j)); ", b, c, mode, x);
++                s.push_str(&self.set(dst, Ty::U32, "cm_sv")?);
++                if let Some(pd) = pdst { s.push(' '); s.push_str(&self.set(pd, Ty::Pred, "cm_p")?); }
++                s.push_str(" }");
++                Ok(s)
++            }
++            "vote" => {
++                need(2)?;
++                let p = self.val(&a[1], Ty::Pred)?;
++                let ball = format!("((uint)((ulong)(simd_vote::vote_t)simd_ballot({}) >> (cm_slane & 32u)))", p);
++                let act = "((uint)((ulong)(simd_vote::vote_t)simd_active_threads_mask() >> (cm_slane & 32u)))";
++                let m = if a.len() > 2 { self.val(&a[2], Ty::U32)? } else { "0xFFFFFFFFu".into() };
++                if has("ballot") { return self.set(&a[0], Ty::U32, &format!("({} & ({}))", ball, m)); }
++                let e = if has("any") { format!("(({} & ({})) != 0u)", ball, m) }
++                    else if has("all") { format!("(({} & ({})) == ({} & ({})))", ball, m, act, m) }
++                    else if has("uni") { format!("((({b} & ({m})) == 0u) || (({b} & ({m})) == ({a} & ({m}))))", b = ball, m = m, a = act) }
++                    else { return self.err(i, "vote mode"); };
++                self.set(&a[0], Ty::Pred, &e)
++            }
++            "bfind" => {
++                need(2)?;
++                let t = ty()?;
++                if t.size() != 4 { return self.err(i, "bfind only for 32-bit types"); }
++                let x = self.val(&a[1], Ty::U32)?;
++                // most significant non-sign bit; signed values look at ~x when negative
++                let y = if t.is_signed() { format!("(((int)({x}) < 0) ? ~({x}) : ({x}))", x = x) } else { x };
++                let e = if has("shiftamt") { format!("(({y}) == 0u ? 0xFFFFFFFFu : clz({y}))", y = y) } else { format!("(({y}) == 0u ? 0xFFFFFFFFu : (31u - clz({y})))", y = y) };
++                self.set(&a[0], Ty::U32, &e)
++            }
++            "activemask" => { need(1)?; self.set(&a[0], Ty::U32, "((uint)((ulong)(simd_vote::vote_t)simd_active_threads_mask() >> (cm_slane & 32u)))") }
+             _ => self.err(i, "unsupported instruction"),
+         }
+     }
+@@ -583,7 +835,7 @@ impl<'a> Ctx<'a> {
+         let v = if nargs >= 3 { self.val(&a[2], t)? } else { String::new() };
+         let c = if aop == "cas" { self.val(&a[3], t)? } else { String::new() };
+         let shared = space == Space::Shared;
+-        let (asp, base) = if shared { ("threadgroup", "SHP + (cm_a & 0xFFFFFFFFul)".to_string()) } else { ("device", "H + cm_a".to_string()) };
++        let (asp, base) = if shared { ("threadgroup", "SHP + (cm_a & 0xFFFFFFFFul)".to_string()) } else { ("device", "H + (cm_a & 0xFFFFFFFFFFFFul)".to_string()) };
+         let mt = mslty(t);
+         // value computed from old value `cm_o` and operand `cm_x` (cas: compare `cm_x`, new `cm_n`)
+         let newv = |o: &str, x: &str| -> String {
+@@ -698,10 +950,13 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+         *size = o + v.size as u64;
+         o
+     };
++    let mut dyn_vars: Vec<&crate::ptx::Var> = Vec::new();
+     for v in m.vars.iter().chain(f.vars.iter()) {
+         let local_to_f = f.vars.iter().any(|x| std::ptr::eq(x, v));
+         if !local_to_f && !used.contains(&v.name) { continue; }
+         match v.space {
++            // extern __shared__ arrays start after all static shared storage (placed below)
++            Space::Shared if v.external || v.size == 0 => dyn_vars.push(v),
+             Space::Shared => { let o = place(&mut sh_size, v); syms.insert(v.name.clone(), SymAddr::Shared(o)); }
+             Space::Local => { let o = place(&mut lo_size, v); syms.insert(v.name.clone(), SymAddr::Local(o)); }
+             Space::Global | Space::Const => {
+@@ -711,18 +966,31 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+             _ => {}
+         }
+     }
++    let dyn_shared = !dyn_vars.is_empty();
++    if dyn_shared {
++        sh_size = (sh_size + 15) / 16 * 16;
++        for v in dyn_vars { syms.insert(v.name.clone(), SymAddr::Shared(sh_size)); }
++    }
+     let labels: Vec<&String> = f.body.iter().filter_map(|s| if let Stmt::Label(l) = s { Some(l) } else { None }).collect();
+     let mut regs = HashMap::new();
+     for (n, t) in &f.regs { regs.insert(n.clone(), rc_of(*t)); }
+     let ctx = Ctx { f, regs, param_off: param_off.clone(), syms, has_sh: sh_size > 0, has_lo: lo_size > 0 };
+ 
+-    let has_bar = f.body.iter().any(|s| matches!(s, Stmt::Inst(i) if i.op[0] == "bar" || i.op[0] == "barrier"));
++    let is_block_bar = |i: &Inst| (i.op[0] == "bar" || i.op[0] == "barrier") && !i.op.iter().any(|m| m == "warp");
++    let has_bar = f.body.iter().any(|s| matches!(s, Stmt::Inst(i) if is_block_bar(i)));
++    let uses_red = f.body.iter().any(|s| matches!(s, Stmt::Inst(i) if is_block_bar(i) && i.op.iter().any(|m| m == "red")));
+     let msl_name = format!("cm_k{}", idx);
+     writeln!(out, "// PTX entry: {}", f.name).unwrap();
+-    writeln!(out, "kernel void {}(device uchar* H [[buffer(0)]], constant uchar* P [[buffer(1)]], uint3 cm_tid [[thread_position_in_threadgroup]], uint3 cm_ctaid [[threadgroup_position_in_grid]]) {{", msl_name).unwrap();
++    let uses_simd = f.body.iter().any(|st| match st {
++        Stmt::Inst(i) => matches!(i.op[0].as_str(), "shfl" | "vote" | "activemask") || i.args.iter().any(|o| matches!(o, Operand::Special(n, _) if n == "laneid" || n.starts_with("lanemask"))),
++        _ => false,
++    });
++    let mut simd_arg = if uses_simd { ", uint cm_slane [[thread_index_in_simdgroup]]".to_string() } else { String::new() };
++    if dyn_shared { simd_arg.push_str(", threadgroup uchar* SHP [[threadgroup(0)]]"); }
++    writeln!(out, "kernel void {}(device uchar* H [[buffer(0)]], constant uchar* P [[buffer(1)]], uint3 cm_tid [[thread_position_in_threadgroup]], uint3 cm_ctaid [[threadgroup_position_in_grid]]{}) {{", msl_name, simd_arg).unwrap();
+     writeln!(out, "  uint3 cm_ntid = uint3(*(constant uint*)(P), *(constant uint*)(P + 4), *(constant uint*)(P + 8));").unwrap();
+     writeln!(out, "  uint3 cm_nctaid = uint3(*(constant uint*)(P + 12), *(constant uint*)(P + 16), *(constant uint*)(P + 20));").unwrap();
+-    if sh_size > 0 {
++    if sh_size > 0 && !dyn_shared {
+         writeln!(out, "  CM_TG_DECL uint cm_sh[{}]; threadgroup uchar* SHP = (threadgroup uchar*)cm_sh;", (sh_size + 7) / 8 * 2).unwrap();
+     }
+     // The stack array is zero-initialised: with an uninitialised array the Metal compiler drops
+@@ -741,6 +1009,8 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+     slots.sort();
+     slots.dedup();
+     for sl in slots { writeln!(out, "  ulong cs_{} = 0ul;", sl).unwrap(); }
++    writeln!(out, "  uint cm_cf = 0u; (void)cm_cf;").unwrap();
++    if uses_red { writeln!(out, "  CM_TG_DECL atomic_uint cm_red;").unwrap(); }
+     writeln!(out, "  (void)cm_tid; (void)cm_ctaid; (void)cm_ntid; (void)cm_nctaid; (void)H;").unwrap();
+ 
+     // Structured control flow where the graph allows it (every compiler-generated kernel so far).
+@@ -769,7 +1039,7 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+                 Ev::Code(b) => {
+                     let bb = &plan.blocks[*b];
+                     for i in &bb.insts {
+-                        let s = ctx.inst(i)?;
++                        let s = ctx.inst(i).map_err(|e| format!("{} (line {}: {})", e, i.line, i.op.join(".")))?;
+                         if s.is_empty() { continue; }
+                         match &i.pred {
+                             Some((p, neg)) => { ctx.rc(p)?; writeln!(out, "    if ({}{}) {{ {} }}", if *neg { "!" } else { "" }, rname(p), s).unwrap() }
+@@ -798,7 +1068,7 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+     for s in &f.body {
+         match s {
+             Stmt::Label(l) => { label_case.insert(l.as_str(), ncase); ncase += 1; }
+-            Stmt::Inst(i) if i.op[0] == "bar" || i.op[0] == "barrier" => ncase += 1,
++            Stmt::Inst(i) if is_block_bar(i) => ncase += 1,
+             _ => {}
+         }
+     }
+@@ -806,7 +1076,7 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+     let ret_stmt = if has_bar { "{ cm_done = true; cm_yield = true; continue; }" } else { "return;" };
+     if has_bar {
+         writeln!(out, "  CM_TG_DECL atomic_uint cm_flag; atomic_store_explicit(&cm_flag, 0u, memory_order_relaxed);").unwrap();
+-        writeln!(out, "  threadgroup_barrier(mem_flags::mem_threadgroup);").unwrap();
++        writeln!(out, "  threadgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);").unwrap();
+         writeln!(out, "  uint cm_round = 1u; bool cm_done = false; bool cm_yield = false;").unwrap();
+     }
+     writeln!(out, "  uint pc = 0u;").unwrap();
+@@ -836,15 +1106,16 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+                         format!("{{ pc = {}u; continue; }}", c)
+                     }
+                     "ret" | "exit" | "trap" => ret_stmt.to_string(),
+-                    "bar" | "barrier" => {
++                    "bar" | "barrier" if !i.op.iter().any(|m| m == "warp") => {
+                         if i.pred.is_some() { return ctx.err(i, "predicated barrier is not supported"); }
++                        if i.op.iter().any(|m| m == "red") { return ctx.err(i, "bar.red in a kernel without structured control flow is not supported"); }
+                         let c = cur;
+                         cur += 1;
+                         writeln!(out, "    {{ pc = {}u; cm_yield = true; continue; }}\n  }} case {}u: {{", c, c).unwrap();
+                         continue;
+                     }
+                     _ => {
+-                        let b = ctx.inst(i)?;
++                        let b = ctx.inst(i).map_err(|e| format!("{} (line {}: {})", e, i.line, i.op.join(".")))?;
+                         if b.is_empty() { continue; }
+                         if guard.is_empty() { b } else { format!("{{ {} }}", b) }
+                     }
+@@ -859,7 +1130,7 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+     if has_bar {
+         writeln!(out, "  }} }}").unwrap();
+         writeln!(out, "  if (!cm_done) atomic_store_explicit(&cm_flag, cm_round, memory_order_relaxed);").unwrap();
+-        writeln!(out, "  threadgroup_barrier(mem_flags::mem_threadgroup);").unwrap();
++        writeln!(out, "  threadgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);").unwrap();
+         writeln!(out, "  if (atomic_load_explicit(&cm_flag, memory_order_relaxed) < cm_round) return;").unwrap();
+         writeln!(out, "  cm_round++; }}").unwrap();
+     } else {
+@@ -874,7 +1145,9 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+         params: f.params.iter().map(|p| (param_off[&p.name], p.size)).collect(),
+         args_size,
+         shared_bytes: sh_size as usize,
+-        has_barrier: has_bar,
++        dyn_shared,
++        // warp ops and launch-sized shared memory have no CPU-route equivalent
++        has_barrier: has_bar || uses_simd || dyn_shared,
+         has_atomics: f.body.iter().any(|s| matches!(s, Stmt::Inst(i) if i.op[0] == "atom")),
+         opaque: indirect_addressing(f),
+     })
+@@ -882,7 +1155,7 @@ fn translate_func(m: &Module, f: &Func, idx: usize, heap_syms: &HashMap<String,
+ 
+ /// Metal prelude that precedes the translated kernels.
+ pub fn metal_prelude() -> String {
+-    format!("#include <metal_stdlib>\nusing namespace metal;\n#pragma clang diagnostic ignored \"-Wunused-variable\"\n#define CM_TG_DECL threadgroup\n{}{}", SOFTFLOAT, HELPERS)
++    format!("#include <metal_stdlib>\nusing namespace metal;\n#pragma clang diagnostic ignored \"-Wunused-variable\"\n#define CM_TG_DECL threadgroup\nstatic inline float cm_h2f(ushort h) {{ return float(as_type<half>(h)); }}\nstatic inline ushort cm_f2h(float f) {{ return as_type<ushort>((half)f); }}\n{}{}", SOFTFLOAT, HELPERS)
+ }
+ 
+ /// Translate every `.entry` of the module (kernel bodies only; see `metal_prelude`). `heap_syms` gives the device address
+diff --git a/src/ptx.rs b/src/ptx.rs
+index a377e22..e8881ab 100644
+--- a/src/ptx.rs
++++ b/src/ptx.rs
+@@ -175,7 +175,7 @@ fn parse_number(w: &str, neg: bool) -> R<Operand> {
+     Err(format!("bad number '{}'", w))
+ }
+ 
+-const SPECIALS: &[&str] = &["%tid", "%ntid", "%ctaid", "%nctaid", "%gridid", "%warpid", "%nwarpid", "%smid", "%nsmid", "%lanemask_eq", "%clock", "%clock64"];
++const SPECIALS: &[&str] = &["%laneid", "%warpsize", "%lanemask_lt", "%lanemask_le", "%lanemask_gt", "%lanemask_ge", "%envreg0", "%envreg1", "%envreg2", "%envreg3", "%globaltimer", "%tid", "%ntid", "%ctaid", "%nctaid", "%gridid", "%warpid", "%nwarpid", "%smid", "%nsmid", "%lanemask_eq", "%clock", "%clock64"];
+ 
+ fn parse_operand(lx: &mut Lexer) -> R<Operand> {
+     if lx.eat('[') {
+@@ -291,20 +291,47 @@ fn parse_var(lx: &mut Lexer, space: Space, external: bool) -> R<Var> {
+     Ok(Var { name, space, align, size, init, external })
+ }
+ 
++/// rename registers declared in nested `{ }` scopes (inline asm blocks may declare `low`, `high`, `p`, ...)
++fn rename_op(o: &mut Operand, scopes: &[HashMap<String, String>]) {
++    let look = |n: &str| scopes.iter().rev().find_map(|m| m.get(n).cloned());
++    match o {
++        Operand::Reg(n) => { if let Some(u) = look(n) { *n = u; } }
++        Operand::Sym(n, 0) => { if let Some(u) = look(n) { *o = Operand::Reg(u); } }
++        Operand::Mem(b, _) => rename_op(b, scopes),
++        Operand::List(v) => for x in v { rename_op(x, scopes) },
++        _ => {}
++    }
++}
++
+ fn parse_body(lx: &mut Lexer, f: &mut Func) -> R<()> {
++    let mut scopes: Vec<HashMap<String, String>> = Vec::new();
++    let mut counter = 0usize;
++    parse_block(lx, f, &mut scopes, &mut counter)
++}
++
++fn parse_block(lx: &mut Lexer, f: &mut Func, scopes: &mut Vec<HashMap<String, String>>, counter: &mut usize) -> R<()> {
+     loop {
+         let line = lx.line();
+         match lx.peek().cloned() {
+             None => return Err("unterminated function body".into()),
+             Some(Tok::Punct('}')) => { lx.pos += 1; return Ok(()); }
+-            Some(Tok::Punct('{')) => { lx.pos += 1; parse_body(lx, f)?; continue; }
++            Some(Tok::Punct('{')) => {
++                lx.pos += 1;
++                scopes.push(HashMap::new());
++                let r = parse_block(lx, f, scopes, counter);
++                scopes.pop();
++                r?;
++                continue;
++            }
+             Some(Tok::Punct('@')) | Some(Tok::Word(_)) => {}
+             Some(t) => return Err(format!("line {}: unexpected {:?}", line, t)),
+         }
+         let mut pred = None;
+         if lx.eat('@') {
+             let neg = lx.eat('!');
+-            pred = Some((lx.word()?, neg));
++            let mut pn = lx.word()?;
++            if let Some(u) = scopes.iter().rev().find_map(|m| m.get(&pn).cloned()) { pn = u; }
++            pred = Some((pn, neg));
+         }
+         let w = lx.word()?;
+         match w.as_str() {
+@@ -313,11 +340,19 @@ fn parse_body(lx: &mut Lexer, f: &mut Func) -> R<()> {
+                 let ty = Ty::parse(&lx.word()?).ok_or(format!("line {}: bad .reg type", line))?;
+                 loop {
+                     let name = lx.word()?;
++                    let mut decl = |n: String, f: &mut Func| {
++                        if let Some(sc) = scopes.last_mut() {
++                            *counter += 1;
++                            let u = format!("%_s{}_{}", counter, n.trim_start_matches('%'));
++                            sc.insert(n, u.clone());
++                            f.regs.push((u, ty));
++                        } else { f.regs.push((n, ty)); }
++                    };
+                     if lx.eat('<') {
+                         let n = parse_int(&lx.word()?).ok_or("bad reg count")? as usize;
+                         lx.expect('>')?;
+-                        for i in 0..=n { f.regs.push((format!("{}{}", name, i), ty)); }
+-                    } else { f.regs.push((name, ty)); }
++                        for i in 0..=n { decl(format!("{}{}", name, i), f); }
++                    } else { decl(name, f); }
+                     if !lx.eat(',') { break; }
+                 }
+                 lx.expect(';')?;
+@@ -341,7 +376,11 @@ fn parse_body(lx: &mut Lexer, f: &mut Func) -> R<()> {
+         let mut args = Vec::new();
+         loop {
+             if lx.eat(';') { break; }
+-            args.push(parse_operand(lx)?);
++            let mut o = parse_operand(lx)?;
++            // `d|p`: destination plus predicate output (shfl, setp); kept as a two-element list
++            if lx.eat('|') { let p2 = parse_operand(lx)?; o = Operand::List(vec![o, p2]); }
++            rename_op(&mut o, scopes);
++            args.push(o);
+             lx.eat(',');
+         }
+         f.body.push(Stmt::Inst(Inst { op, args, pred, line }));
+diff --git a/src/rt.rs b/src/rt.rs
+index c156b9b..e2bc47f 100644
+--- a/src/rt.rs
++++ b/src/rt.rs
+@@ -13,6 +13,7 @@ use crate::cpu::{self, CpuFn, CpuLib};
+ use crate::msl::{self, KernelInfo, ARG_BASE};
+ use crate::ptx::{self, Space};
+ use metal::*;
++use metal::NSRange;
+ use objc::{sel, sel_impl};
+ use std::collections::{BTreeMap, HashMap};
+ use std::ffi::c_void;
+@@ -57,6 +58,27 @@ pub struct FuncData {
+     pub info: KernelInfo,
+     pub pso: ComputePipelineState,
+     pub cpu: Option<CpuFn>,
++    /// memory pool whose heap the kernel runs against (0 = the main heap)
++    pub pool: usize,
++}
++
++/// Device pointers of extra pools carry the pool number in bits 48..51 (above every host address,
++/// so the runtime shim can still tell device pointers from host pointers); pool 0 pointers are plain
++/// offsets. Kernels mask device addresses to 48 bits, so each kernel indexes its own pool's heap.
++pub const POOL_SHIFT: u32 = 48;
++pub const POOL_MASK: u64 = (1u64 << POOL_SHIFT) - 1;
++pub fn pool_of(p: u64) -> (usize, u64) { (((p >> POOL_SHIFT) & 0xF) as usize, p & POOL_MASK) }
++
++/// An extra memory pool (TELLUDA_POOLS): a second VRAM heap ("vram:MB", private storage, reached
++/// through the staging ring) or a heap in system memory ("sys:MB", shared storage, which the GPU reads
++/// over PCIe and the host reads and writes directly). Used on the GPU-only route.
++pub struct ExtraPool {
++    pub heap: Buffer,
++    pub shared: bool,
++    host_ptr: *mut u8,
++    pub size: u64,
++    free: BTreeMap<u64, u64>,
++    allocs: BTreeMap<u64, u64>,
+ }
+ 
+ pub struct ModuleData {
+@@ -70,6 +92,83 @@ pub struct ModuleData {
+     cpu_tried: bool,
+ }
+ 
++/// Phase timers for TELLUDA_STATS (nanoseconds / counts / bytes), printed at process exit.
++pub mod prof {
++    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++    pub static LAUNCH_NS: AtomicU64 = AtomicU64::new(0);
++    pub static LAUNCH_N: AtomicU64 = AtomicU64::new(0);
++    pub static SYNC_NS: AtomicU64 = AtomicU64::new(0);
++    pub static SYNC_N: AtomicU64 = AtomicU64::new(0);
++    pub static READ_NS: AtomicU64 = AtomicU64::new(0);
++    pub static READ_N: AtomicU64 = AtomicU64::new(0);
++    pub static READ_B: AtomicU64 = AtomicU64::new(0);
++    pub static WRITE_NS: AtomicU64 = AtomicU64::new(0);
++    pub static WRITE_N: AtomicU64 = AtomicU64::new(0);
++    pub static WRITE_B: AtomicU64 = AtomicU64::new(0);
++    pub static COPY_NS: AtomicU64 = AtomicU64::new(0);
++    pub static COPY_N: AtomicU64 = AtomicU64::new(0);
++    pub static COPY_B: AtomicU64 = AtomicU64::new(0);
++    pub static UP_B: AtomicU64 = AtomicU64::new(0);
++    pub static DOWN_B: AtomicU64 = AtomicU64::new(0);
++    pub static GPU_NS: AtomicU64 = AtomicU64::new(0);
++    /// per-kernel GPU time from dispatch-boundary timestamps (TELLUDA_KPROF=1): name -> (ticks, launches)
++    pub static KERNELS: std::sync::Mutex<Option<std::collections::HashMap<String, (u64, u64)>>> = std::sync::Mutex::new(None);
++    pub fn kernels_text() -> String {
++        let g = KERNELS.lock().unwrap();
++        let Some(m) = g.as_ref() else { return String::new() };
++        let total: u64 = m.values().map(|v| v.0).sum();
++        let mut v: Vec<_> = m.iter().collect();
++        v.sort_by(|a, b| b.1 .0.cmp(&a.1 .0));
++        let mut out = format!("telluda kernel profile: {} kernels, total {:.1} ms of GPU timestamps\n", m.len(), total as f64 / 1e6);
++        for (k, (t, n)) in v.iter().take(25) {
++            out += &format!("  {:9.2} ms {:5.1}% {:7} x {:7.1} us  {}\n", *t as f64 / 1e6, 100.0 * *t as f64 / total.max(1) as f64, n, *t as f64 / 1e3 / (*n).max(1) as f64, k.chars().take(110).collect::<String>());
++        }
++        out
++    }
++    pub fn add(c: &AtomicU64, v: u64) { c.fetch_add(v, Relaxed); }
++    pub fn text() -> String {
++        let g = |c: &AtomicU64| c.load(Relaxed);
++        let ms = |c: &AtomicU64| g(c) as f64 / 1e6;
++        format!("telluda stats: launch {} calls {:.1} ms host | sync {} waits {:.1} ms | read {} x {:.1} MB {:.1} ms | write {} x {:.1} MB {:.1} ms | dtod {} x {:.1} MB {:.1} ms | blit up {:.1} MB down {:.1} MB | GPU busy {:.1} ms\n",
++            g(&LAUNCH_N), ms(&LAUNCH_NS), g(&SYNC_N), ms(&SYNC_NS), g(&READ_N), g(&READ_B) as f64 / 1e6, ms(&READ_NS),
++            g(&WRITE_N), g(&WRITE_B) as f64 / 1e6, ms(&WRITE_NS), g(&COPY_N), g(&COPY_B) as f64 / 1e6, ms(&COPY_NS),
++            g(&UP_B) as f64 / 1e6, g(&DOWN_B) as f64 / 1e6, ms(&GPU_NS))
++    }
++}
++
++/// TELLUDA_KEEPALIVE[=iterations]: keep the GPU out of its idle clock states while the host works
++/// (a host thread submits a short ALU-only kernel, one threadgroup, on its own queue, back to back).
++fn start_keepalive(device: &Device, iters: u32) {
++    let src = "#include <metal_stdlib>\nusing namespace metal;\nkernel void cm_keepalive(device uint* o [[buffer(0)]], constant uint& n [[buffer(1)]], uint t [[thread_position_in_grid]]) { uint x = t; for (uint i = 0; i < n; ++i) x = x * 1664525u + 1013904223u; if (x == 0x12345678u) o[0] = x; }";
++    let Ok(lib) = device.new_library_with_source(src, &CompileOptions::new()) else { return };
++    let Ok(f) = lib.get_function("cm_keepalive", None) else { return };
++    let Ok(pso) = device.new_compute_pipeline_state_with_function(&f) else { return };
++    let q = device.new_command_queue();
++    let out = device.new_buffer(16, MTLResourceOptions::StorageModePrivate);
++    std::thread::spawn(move || loop {
++        objc::rc::autoreleasepool(|| {
++            let cb = q.new_command_buffer();
++            let e = cb.new_compute_command_encoder();
++            e.set_compute_pipeline_state(&pso);
++            e.set_buffer(0, Some(&out), 0);
++            e.set_bytes(1, 4, &iters as *const u32 as *const c_void);
++            e.dispatch_thread_groups(MTLSize { width: 1, height: 1, depth: 1 }, MTLSize { width: 32, height: 1, depth: 1 });
++            e.end_encoding();
++            cb.commit();
++            cb.wait_until_completed();
++        });
++    });
++}
++
++/// A module whose kernels are translated and compiled one at a time, on first use. Large CUDA
++/// libraries (ggml-cuda: ~10,000 kernels) register every module at load time but launch few kernels.
++pub struct LazyModule {
++    pool: usize,
++    m: ptx::Module,
++    addrs: HashMap<String, u64>,
++    pub funcs: HashMap<String, Box<FuncData>>,
++}
++
+ pub struct Runtime {
+     pub device: Device,
+     queue: CommandQueue,
+@@ -78,6 +177,14 @@ pub struct Runtime {
+     /// host-addressable copy (the same buffer as `heap` when `dual` is false)
+     host: Buffer,
+     host_ptr: *mut u8,
++    /// extra memory pools (index 1..) and the pool that allocations and module loads use now
++    pub extra: Vec<ExtraPool>,
++    pub cur_pool: usize,
++    /// staging mode (GPU-only route): the host buffer is a small ring for copies instead of a full
++    /// mirror of device memory, so the host keeps no second copy of every allocation
++    staging: bool,
++    stage_cap: u64,
++    stage_off: u64,
+     pub dual: bool,
+     pub heap_size: u64,
+     free: BTreeMap<u64, u64>,
+@@ -90,6 +197,12 @@ pub struct Runtime {
+     enc: Option<ComputeCommandEncoder>,
+     pending: usize,
+     flush_every: usize,
++    /// GPU execution time of the last command buffer waited for (seconds)
++    pub last_gpu_s: f64,
++    /// TELLUDA_KPROF: timestamp sample buffer, next free index, kernel name per sample pair
++    kprof: Option<CounterSampleBuffer>,
++    kprof_idx: u64,
++    kprof_names: Vec<String>,
+     /// mirror ranges that a queued upload still has to read
+     uploads_pending: Vec<(u64, u64)>,
+     pub debug: bool,
+@@ -130,27 +243,131 @@ impl Runtime {
+         let mb: u64 = std::env::var("TELLUDA_HEAP_MB").ok().and_then(|s| s.parse().ok()).unwrap_or(1024);
+         let heap_size = (mb << 20).min(device.max_buffer_length());
+         let dual = std::env::var("TELLUDA_HEAP").map_or(true, |v| v != "shared");
+-        let host = device.new_buffer(heap_size, MTLResourceOptions::StorageModeShared);
++        let gpu_only = std::env::var("TELLUDA_ROUTE").map_or(false, |v| v == "gpu");
++        let staging = dual && gpu_only && std::env::var("TELLUDA_STAGING").map_or(true, |v| v != "0");
++        let stage_cap: u64 = std::env::var("TELLUDA_STAGING_MB").ok().and_then(|s| s.parse::<u64>().ok()).unwrap_or(64).max(1) << 20;
++        let host = device.new_buffer(if staging { stage_cap.max(HEAP_START) } else { heap_size }, MTLResourceOptions::StorageModeShared);
+         let heap = if dual { device.new_buffer(heap_size, MTLResourceOptions::StorageModePrivate) } else { host.clone() };
+         let host_ptr = host.contents() as *mut u8;
+         let queue = device.new_command_queue();
++        if let Ok(v) = std::env::var("TELLUDA_KEEPALIVE") { start_keepalive(&device, v.parse().unwrap_or(20000)); }
+         let mut free = BTreeMap::new();
+         free.insert(HEAP_START, heap_size - HEAP_START);
+         // TELLUDA_ROUTE: gpu (every launch on the GPU), cpu (on host cores where possible), auto (router)
+         let route = match std::env::var("TELLUDA_ROUTE").unwrap_or_default().as_str() { "cpu" => Route::Cpu, "auto" => Route::Auto, _ => Route::Gpu };
+         let mut rt = Runtime {
+-            device, queue, heap, host, host_ptr, dual, heap_size, free, allocs: BTreeMap::new(), global_allocs: Vec::new(),
++            device, queue, heap, host, host_ptr, extra: Vec::new(), cur_pool: 0, staging, stage_cap: stage_cap.max(HEAP_START), stage_off: 0, dual, heap_size, free, allocs: BTreeMap::new(), global_allocs: Vec::new(),
+             last: None, cur: None, enc: None, pending: 0, uploads_pending: Vec::new(),
+             debug: std::env::var("TELLUDA_DEBUG").is_ok(), profile: std::env::var("TELLUDA_PROFILE").is_ok(),
+             track: std::env::var("TELLUDA_TRACK").map_or(true, |v| v != "off"),
+-            flush_every: std::env::var("TELLUDA_FLUSH").ok().and_then(|s| s.parse().ok()).unwrap_or(512), route, cap: Capacity::new(), stats: HashMap::new(), moved_to_gpu: 0, moved_to_host: 0,
++            last_gpu_s: 0.0, kprof: None, kprof_idx: 0, kprof_names: Vec::new(), flush_every: std::env::var("TELLUDA_FLUSH").ok().and_then(|s| s.parse().ok()).unwrap_or(512), route, cap: Capacity::new(), stats: HashMap::new(), moved_to_gpu: 0, moved_to_host: 0,
+         };
+         // null page and the spin-lock table must start as zero in both copies
+         unsafe { std::ptr::write_bytes(rt.host_ptr, 0, HEAP_START as usize) };
+         rt.up(0, HEAP_START);
++        // staging mode: that upload still reads the first HEAP_START bytes of the ring
++        if rt.staging { rt.stage_off = HEAP_START; }
++        // TELLUDA_POOLS=vram:3000,sys:3600,... (GPU-only route with staging): extra heaps, pool 1..
++        if let Ok(spec) = std::env::var("TELLUDA_POOLS") {
++            if !rt.staging { return Err("TELLUDA_POOLS needs TELLUDA_ROUTE=gpu with staging".into()); }
++            for item in spec.split(',').filter(|s| !s.is_empty()) {
++                let (kind, mb) = item.split_once(':').ok_or(format!("bad pool spec {}", item))?;
++                let mb: u64 = mb.parse().map_err(|_| format!("bad pool size {}", item))?;
++                let size = (mb << 20).min(rt.device.max_buffer_length());
++                let shared = match kind { "sys" => true, "vram" => false, _ => return Err(format!("pool kind must be vram or sys: {}", item)) };
++                let heap = rt.device.new_buffer(size, if shared { MTLResourceOptions::StorageModeShared } else { MTLResourceOptions::StorageModePrivate });
++                let host_ptr = if shared { heap.contents() as *mut u8 } else { std::ptr::null_mut() };
++                // the null page and the spin-lock table start as zero
++                if shared { unsafe { std::ptr::write_bytes(host_ptr, 0, HEAP_START as usize) }; }
++                else {
++                    objc::rc::autoreleasepool(|| {
++                        let cb = rt.cmd(true);
++                        let b = cb.new_blit_command_encoder();
++                        b.fill_buffer(&heap, NSRange { location: 0, length: HEAP_START }, 0);
++                        b.end_encoding();
++                    });
++                }
++                let mut free = BTreeMap::new();
++                free.insert(HEAP_START, size - HEAP_START);
++                rt.extra.push(ExtraPool { heap, shared, host_ptr, size, free, allocs: BTreeMap::new() });
++            }
++            rt.sync()?;
++        }
+         Ok(rt)
+     }
+ 
++    pub fn pool_count(&self) -> usize { 1 + self.extra.len() }
++    pub fn pool_total(&self, p: usize) -> u64 { if p == 0 { self.heap_size } else { self.extra.get(p - 1).map_or(0, |x| x.size) } }
++    pub fn pool_free(&self, p: usize) -> u64 { if p == 0 { self.free_bytes() } else { self.extra.get(p - 1).map_or(0, |x| x.free.values().sum()) } }
++    fn pool_buf(&self, p: usize) -> Buffer { if p == 0 { self.heap.clone() } else { self.extra[p - 1].heap.clone() } }
++
++    fn extra_alloc(&mut self, size: u64) -> Option<u64> {
++        let p = self.cur_pool;
++        let x = self.extra.get_mut(p - 1)?;
++        let size = ((size.max(1) + ALIGN - 1) / ALIGN) * ALIGN;
++        let (&off, &len) = x.free.iter().find(|(_, &l)| l >= size)?;
++        x.free.remove(&off);
++        if len > size { x.free.insert(off + size, len - size); }
++        x.allocs.insert(off, size);
++        Some(((p as u64) << POOL_SHIFT) | off)
++    }
++
++    fn extra_dealloc(&mut self, ptr: u64) -> bool {
++        let (p, off) = pool_of(ptr);
++        let Some(x) = self.extra.get_mut(p - 1) else { return false };
++        let Some(size) = x.allocs.remove(&off) else { return false };
++        let (mut o, mut len) = (off, size);
++        if let Some((&n, &nl)) = x.free.range(o..).next() { if o + len == n { x.free.remove(&n); len += nl; } }
++        if let Some((&q, &ql)) = x.free.range(..o).next_back() { if q + ql == o { x.free.remove(&q); o = q; len += ql; } }
++        x.free.insert(o, len);
++        true
++    }
++
++    fn extra_check(&self, ptr: u64, len: u64) -> Result<(usize, u64), String> {
++        let (p, off) = pool_of(ptr);
++        let size = self.extra.get(p.wrapping_sub(1)).map(|x| x.size).ok_or(format!("pointer {:#x} names no pool", ptr))?;
++        if off.checked_add(len).map_or(false, |e| e <= size) { Ok((p, off)) } else { Err(format!("pool {} range {:#x}+{} is outside the heap", p, off, len)) }
++    }
++
++    fn extra_write(&mut self, dst: u64, data: &[u8]) -> Result<(), String> {
++        let (p, off) = self.extra_check(dst, data.len() as u64)?;
++        if self.extra[p - 1].shared {
++            // queued GPU work may still read this memory
++            if self.cur.is_some() || self.last.is_some() { self.sync()?; }
++            unsafe { std::ptr::copy_nonoverlapping(data.as_ptr(), self.extra[p - 1].host_ptr.add(off as usize), data.len()) };
++            return Ok(());
++        }
++        let target = self.pool_buf(p);
++        self.stage_write_to(&target, off, data)
++    }
++
++    fn extra_read(&mut self, src: u64, out: &mut [u8]) -> Result<(), String> {
++        let (p, off) = self.extra_check(src, out.len() as u64)?;
++        if self.extra[p - 1].shared {
++            self.sync()?;
++            unsafe { std::ptr::copy_nonoverlapping(self.extra[p - 1].host_ptr.add(off as usize), out.as_mut_ptr(), out.len()) };
++            return Ok(());
++        }
++        let source = self.pool_buf(p);
++        self.stage_read_from(&source, off, out)
++    }
++
++    /// copy where at least one side lives in an extra pool: a blit on the one queue (in order)
++    fn pool_copy(&mut self, dst: u64, src: u64, len: u64) -> Result<(), String> {
++        let (ps, os) = if pool_of(src).0 == 0 { self.check(src, len)?; (0, src) } else { self.extra_check(src, len)? };
++        let (pd, od) = if pool_of(dst).0 == 0 { self.check(dst, len)?; (0, dst) } else { self.extra_check(dst, len)? };
++        let (bs, bd) = (self.pool_buf(ps), self.pool_buf(pd));
++        objc::rc::autoreleasepool(|| {
++            let cb = self.cmd(true);
++            let b = cb.new_blit_command_encoder();
++            b.copy_from_buffer(&bs, os, &bd, od, len);
++            b.end_encoding();
++        });
++        if pd == 0 { if let Some(k) = self.find(od) { self.allocs.get_mut(&k).unwrap().loc = Loc::Gpu; } }
++        if self.pending >= self.flush_every { self.flush(); }
++        Ok(())
++    }
++
+     /// the open command buffer, with any open compute pass closed when `blit` is set
+     fn cmd(&mut self, blit: bool) -> CommandBuffer {
+         if blit { if let Some(e) = self.enc.take() { e.end_encoding(); } }
+@@ -159,6 +376,9 @@ impl Runtime {
+         self.cur.clone().unwrap()
+     }
+ 
++    /// commit queued work without waiting for it
++    pub fn submit(&mut self) { self.flush(); }
++
+     /// commit the open command buffer (without waiting for it)
+     fn flush(&mut self) {
+         if let Some(e) = self.enc.take() { e.end_encoding(); }
+@@ -177,6 +397,7 @@ impl Runtime {
+         });
+         self.uploads_pending.push((off, len));
+         self.moved_to_gpu += len;
++        prof::add(&prof::UP_B, len);
+         if self.pending >= 512 { self.flush(); }
+     }
+ 
+@@ -190,11 +411,13 @@ impl Runtime {
+             b.end_encoding();
+         });
+         self.moved_to_host += len;
++        prof::add(&prof::DOWN_B, len);
+     }
+ 
+     pub fn free_bytes(&self) -> u64 { self.free.values().sum() }
+ 
+     pub fn alloc(&mut self, size: u64) -> Option<u64> {
++        if self.cur_pool > 0 { return self.extra_alloc(size); }
+         let size = ((size.max(1) + ALIGN - 1) / ALIGN) * ALIGN;
+         let (&off, &len) = self.free.iter().find(|(_, &l)| l >= size)?;
+         self.free.remove(&off);
+@@ -204,6 +427,7 @@ impl Runtime {
+     }
+ 
+     pub fn dealloc(&mut self, ptr: u64) -> bool {
++        if pool_of(ptr).0 > 0 { return self.extra_dealloc(ptr); }
+         let Some(a) = self.allocs.remove(&ptr) else { return false };
+         self.global_allocs.retain(|&g| g != ptr);
+         let (mut off, mut len) = (ptr, a.size);
+@@ -225,6 +449,69 @@ impl Runtime {
+ 
+     pub fn write(&mut self, dst: u64, data: &[u8]) -> Result<(), String> {
+         if data.is_empty() { return Ok(()); }
++        let t0 = Instant::now();
++        let r = self.write_inner(dst, data);
++        prof::add(&prof::WRITE_N, 1); prof::add(&prof::WRITE_B, data.len() as u64); prof::add(&prof::WRITE_NS, t0.elapsed().as_nanos() as u64);
++        r
++    }
++
++    /// staging-mode write: copy through the ring, then a blit into the device heap (queue order)
++    fn stage_write(&mut self, dst: u64, data: &[u8]) -> Result<(), String> {
++        let heap = self.heap.clone();
++        self.stage_write_to(&heap, dst, data)?;
++        if let Some(k) = self.find(dst) { self.allocs.get_mut(&k).unwrap().loc = Loc::Gpu; }
++        Ok(())
++    }
++
++    fn stage_write_to(&mut self, target: &Buffer, dst: u64, data: &[u8]) -> Result<(), String> {
++        let cap = self.stage_cap as usize;
++        for (k, chunk) in data.chunks(cap).enumerate() {
++            let n = chunk.len() as u64;
++            if self.stage_off + n > self.stage_cap { self.sync()?; self.stage_off = 0; }
++            let so = self.stage_off;
++            unsafe { std::ptr::copy_nonoverlapping(chunk.as_ptr(), self.host_ptr.add(so as usize), chunk.len()) };
++            let to = dst + (k * cap) as u64;
++            objc::rc::autoreleasepool(|| {
++                let cb = self.cmd(true);
++                let b = cb.new_blit_command_encoder();
++                b.copy_from_buffer(&self.host, so, target, to, n);
++                b.end_encoding();
++            });
++            prof::add(&prof::UP_B, n);
++            self.stage_off = (so + n + 255) & !255;
++        }
++        if self.pending >= self.flush_every { self.flush(); }
++        Ok(())
++    }
++
++    /// staging-mode read: blit into the ring, wait, copy out
++    fn stage_read(&mut self, src: u64, out: &mut [u8]) -> Result<(), String> {
++        let heap = self.heap.clone();
++        self.stage_read_from(&heap, src, out)
++    }
++
++    fn stage_read_from(&mut self, source: &Buffer, src: u64, out: &mut [u8]) -> Result<(), String> {
++        let cap = self.stage_cap as usize;
++        let mut k = 0usize;
++        while k < out.len() {
++            let n = (out.len() - k).min(cap);
++            objc::rc::autoreleasepool(|| {
++                let cb = self.cmd(true);
++                let b = cb.new_blit_command_encoder();
++                b.copy_from_buffer(source, src + k as u64, &self.host, 0, n as u64);
++                b.end_encoding();
++            });
++            prof::add(&prof::DOWN_B, n as u64);
++            self.sync()?;
++            unsafe { std::ptr::copy_nonoverlapping(self.host_ptr, out.as_mut_ptr().add(k), n) };
++            k += n;
++        }
++        Ok(())
++    }
++
++    fn write_inner(&mut self, dst: u64, data: &[u8]) -> Result<(), String> {
++        if pool_of(dst).0 > 0 { return self.extra_write(dst, data); }
++        if self.staging { self.check(dst, data.len() as u64)?; return self.stage_write(dst, data); }
+         let len = data.len() as u64;
+         self.check(dst, len)?;
+         // the mirror must not change under a queued upload or under GPU work on a single buffer
+@@ -244,6 +531,15 @@ impl Runtime {
+ 
+     pub fn read(&mut self, src: u64, out: &mut [u8]) -> Result<(), String> {
+         if out.is_empty() { return Ok(()); }
++        let t0 = Instant::now();
++        let r = self.read_inner(src, out);
++        prof::add(&prof::READ_N, 1); prof::add(&prof::READ_B, out.len() as u64); prof::add(&prof::READ_NS, t0.elapsed().as_nanos() as u64);
++        r
++    }
++
++    fn read_inner(&mut self, src: u64, out: &mut [u8]) -> Result<(), String> {
++        if pool_of(src).0 > 0 { return self.extra_read(src, out); }
++        if self.staging { self.check(src, out.len() as u64)?; return self.stage_read(src, out); }
+         self.check(src, out.len() as u64)?;
+         let on_gpu = self.dual && self.find(src).map_or(true, |k| self.allocs[&k].loc == Loc::Gpu);
+         if on_gpu { self.down(src, out.len() as u64); }
+@@ -254,16 +550,61 @@ impl Runtime {
+ 
+     pub fn copy(&mut self, dst: u64, src: u64, len: u64) -> Result<(), String> {
+         if len == 0 { return Ok(()); }
++        prof::add(&prof::COPY_N, 1); prof::add(&prof::COPY_B, len);
++        let t0 = Instant::now();
++        let r = self.copy_inner(dst, src, len);
++        prof::add(&prof::COPY_NS, t0.elapsed().as_nanos() as u64);
++        r
++    }
++
++    fn copy_inner(&mut self, dst: u64, src: u64, len: u64) -> Result<(), String> {
++        if pool_of(src).0 > 0 || pool_of(dst).0 > 0 { return self.pool_copy(dst, src, len); }
++        self.check(src, len)?;
++        self.check(dst, len)?;
++        // both sides current on the GPU: copy there, in queue order, without a host round trip
++        if self.dual {
++            let on_gpu = |rt: &Self, p: u64| rt.find(p).map_or(false, |k| rt.allocs[&k].loc == Loc::Gpu);
++            if on_gpu(self, src) && on_gpu(self, dst) {
++                objc::rc::autoreleasepool(|| {
++                    let cb = self.cmd(true);
++                    let b = cb.new_blit_command_encoder();
++                    b.copy_from_buffer(&self.heap, src, &self.heap, dst, len);
++                    b.end_encoding();
++                });
++                if self.pending >= self.flush_every { self.flush(); }
++                return Ok(());
++            }
++        }
+         let mut tmp = vec![0u8; len as usize];
+         self.read(src, &mut tmp)?;
+         self.write(dst, &tmp)
+     }
+ 
+     pub fn sync(&mut self) -> Result<(), String> {
++        let t0 = Instant::now();
+         self.flush();
+         self.uploads_pending.clear();
++        prof::add(&prof::SYNC_N, 1);
+         if let Some(cb) = self.last.take() {
+             cb.wait_until_completed();
++            prof::add(&prof::SYNC_NS, t0.elapsed().as_nanos() as u64);
++            let (gs, ge): (f64, f64) = unsafe { (objc::msg_send![&*cb, GPUStartTime], objc::msg_send![&*cb, GPUEndTime]) };
++            if ge > gs { prof::add(&prof::GPU_NS, ((ge - gs) * 1e9) as u64); }
++            self.last_gpu_s = (ge - gs).max(0.0);
++            self.stage_off = 0;
++            if let Some(b) = self.kprof.as_ref() {
++                if self.kprof_idx > 0 {
++                    let ts = b.resolve_counter_range(NSRange { location: 0, length: self.kprof_idx });
++                    let mut g = prof::KERNELS.lock().unwrap();
++                    let m = g.get_or_insert_with(Default::default);
++                    for (k, name) in self.kprof_names.iter().enumerate() {
++                        let (a, z) = (ts.get(2 * k).copied().unwrap_or(0), ts.get(2 * k + 1).copied().unwrap_or(0));
++                        if z > a && z - a < 10_000_000_000 { let e = m.entry(name.clone()).or_default(); e.0 += z - a; e.1 += 1; }
++                    }
++                }
++                self.kprof_idx = 0;
++                self.kprof_names.clear();
++            }
+             if cb.status() == MTLCommandBufferStatus::Error {
+                 let e: *mut objc::runtime::Object = unsafe { objc::msg_send![&*cb, error] };
+                 let d: *mut objc::runtime::Object = if e.is_null() { e } else { unsafe { objc::msg_send![e, localizedDescription] } };
+@@ -275,6 +616,49 @@ impl Runtime {
+         Ok(())
+     }
+ 
++    /// parse a module and allocate its globals; kernels are compiled by `lazy_function`
++    pub fn load_lazy(&mut self, src: &str) -> Result<Box<LazyModule>, String> {
++        let m = ptx::parse(src)?;
++        let mut addrs = HashMap::new();
++        let fvars: Vec<ptx::Var> = m.funcs.iter().flat_map(|f| f.vars.iter().cloned()).collect();
++        for v in m.vars.iter().chain(fvars.iter()).filter(|v| matches!(v.space, Space::Global | Space::Const)) {
++            if addrs.contains_key(&v.name) { continue; }
++            if v.external { return Err(format!("extern global {} is not supported", v.name)); }
++            let a = self.alloc(v.size.max(1) as u64).ok_or("out of device memory for module globals")?;
++            let mut bytes = v.init.clone().unwrap_or_default();
++            bytes.resize(v.size.max(1), 0);
++            self.write(a, &bytes)?;
++            self.global_allocs.push(a);
++            addrs.insert(v.name.clone(), a);
++        }
++        Ok(Box::new(LazyModule { pool: self.cur_pool, m, addrs, funcs: HashMap::new() }))
++    }
++
++    pub fn lazy_function<'a>(&mut self, lm: &'a mut LazyModule, name: &str) -> Result<&'a FuncData, String> {
++        if !lm.funcs.contains_key(name) {
++            if !lm.m.funcs.iter().any(|f| f.is_entry && f.defined && f.name == name) { return Err(format!("kernel {} not found", name)); }
++            let one = ptx::Module { vars: lm.m.vars.clone(), funcs: lm.m.funcs.iter().filter(|g| !g.is_entry || g.name == name).cloned().collect() };
++            let (body, infos) = msl::translate(&one, &lm.addrs)?;
++            let msl = format!("{}{}", msl::metal_prelude(), body);
++            if let Ok(dir) = std::env::var("TELLUDA_DUMP") {
++                let _ = std::fs::create_dir_all(&dir);
++                let short: String = name.chars().take(120).collect();
++                let _ = std::fs::write(format!("{}/{}.metal", dir, short), &msl);
++            }
++            let opts = CompileOptions::new();
++            opts.set_fast_math_enabled(false);
++            opts.set_language_version(MTLLanguageVersion::V3_0);
++            let t = Instant::now();
++            let library = self.device.new_library_with_source(&msl, &opts).map_err(|e| format!("Metal compile failed for {}: {}", name, e))?;
++            let info = infos.into_iter().next().ok_or("no kernel translated")?;
++            let f = library.get_function(&info.msl_name, None)?;
++            let pso = self.device.new_compute_pipeline_state_with_function(&f)?;
++            if self.profile { eprintln!("telluda profile: compiled {} in {:.2} s", name, t.elapsed().as_secs_f64()); }
++            lm.funcs.insert(name.to_string(), Box::new(FuncData { info, pso, cpu: None, pool: lm.pool }));
++        }
++        Ok(&**lm.funcs.get(name).unwrap())
++    }
++
+     pub fn load_module(&mut self, src: &str) -> Result<Box<ModuleData>, String> {
+         let m = ptx::parse(src)?;
+         let mut globals = HashMap::new();
+@@ -323,7 +707,7 @@ impl Runtime {
+             }
+             // a kernel with barriers needs its threads to run together, which the CPU backend does not do
+             let cpu = if info.has_barrier { None } else { m.cpu_lib.as_ref().and_then(|l| l.func(&info.msl_name)) };
+-            m.funcs.insert(name.to_string(), Box::new(FuncData { info, pso, cpu }));
++            m.funcs.insert(name.to_string(), Box::new(FuncData { info, pso, cpu, pool: 0 }));
+         }
+         Ok(&**m.funcs.get(name).unwrap())
+     }
+@@ -386,24 +770,57 @@ impl Runtime {
+         if cpu { Plan::Cpu { threads: cores } } else { Plan::Gpu { measure: true } }
+     }
+ 
+-    fn encode(&mut self, f: &FuncData, blob: &[u8], grid: [u32; 3], block: [u32; 3]) {
++    fn encode(&mut self, f: &FuncData, blob: &[u8], grid: [u32; 3], block: [u32; 3], dyn_bytes: u32) {
+         objc::rc::autoreleasepool(|| {
+             let cb = self.cmd(false);
+             if self.enc.is_none() { self.enc = Some(cb.new_compute_command_encoder().to_owned()); }
+             let enc = self.enc.clone().unwrap();
++            if self.kprof.is_none() && std::env::var("TELLUDA_KPROF").is_ok() {
++                let set = self.device.counter_sets().into_iter().find(|c| c.name() == "timestamp");
++                if let Some(set) = set {
++                    let d = CounterSampleBufferDescriptor::new();
++                    d.set_counter_set(&set);
++                    d.set_sample_count(32768);
++                    d.set_storage_mode(MTLStorageMode::Shared);
++                    self.kprof = self.device.new_counter_sample_buffer_with_descriptor(&d).ok();
++                }
++            }
++            let kp = self.kprof.clone();
++            if let Some(b) = kp.as_ref() { enc.sample_counters_in_buffer(b, self.kprof_idx, true); }
+             enc.set_compute_pipeline_state(&f.pso);
+-            enc.set_buffer(0, Some(&self.heap), 0);
++            if f.pool == 0 { enc.set_buffer(0, Some(&self.heap), 0); } else { enc.set_buffer(0, Some(&self.extra[f.pool - 1].heap), 0); }
+             enc.set_bytes(1, blob.len() as u64, blob.as_ptr() as *const c_void);
++            if f.info.dyn_shared {
++                let n = ((f.info.shared_bytes as u64 + dyn_bytes as u64).max(16) + 15) / 16 * 16;
++                enc.set_threadgroup_memory_length(0, n);
++            }
+             enc.dispatch_thread_groups(
+                 MTLSize { width: grid[0] as u64, height: grid[1] as u64, depth: grid[2] as u64 },
+                 MTLSize { width: block[0] as u64, height: block[1] as u64, depth: block[2] as u64 },
+             );
+-            if self.pending >= self.flush_every { self.flush(); }
++            if let Some(b) = kp.as_ref() {
++                enc.sample_counters_in_buffer(b, self.kprof_idx + 1, true);
++                self.kprof_idx += 2;
++                self.kprof_names.push(f.info.name.clone());
++            }
++            if self.pending >= self.flush_every || self.kprof_idx + 2 >= 32768 { self.flush(); }
+         });
+     }
+ 
+     /// `args`: one byte slice per kernel parameter.
+     pub fn launch(&mut self, f: &FuncData, grid: [u32; 3], block: [u32; 3], args: &[&[u8]]) -> Result<(), String> {
++        self.launch_shared(f, grid, block, args, 0)
++    }
++
++    /// launch with `dyn_bytes` of dynamic (`extern __shared__`) memory per block
++    pub fn launch_shared(&mut self, f: &FuncData, grid: [u32; 3], block: [u32; 3], args: &[&[u8]], dyn_bytes: u32) -> Result<(), String> {
++        let t0 = Instant::now();
++        let r = self.launch_inner(f, grid, block, args, dyn_bytes);
++        prof::add(&prof::LAUNCH_N, 1); prof::add(&prof::LAUNCH_NS, t0.elapsed().as_nanos() as u64);
++        r
++    }
++
++    fn launch_inner(&mut self, f: &FuncData, grid: [u32; 3], block: [u32; 3], args: &[&[u8]], dyn_bytes: u32) -> Result<(), String> {
+         if args.len() != f.info.params.len() { return Err(format!("{} expects {} arguments, got {}", f.info.name, f.info.params.len(), args.len())); }
+         let nthreads = block[0] as u64 * block[1] as u64 * block[2] as u64;
+         if nthreads == 0 || grid.iter().any(|&g| g == 0) { return Err("zero-sized grid or block".into()); }
+@@ -436,7 +853,7 @@ impl Runtime {
+                 let measure = measure || self.profile;
+                 if measure { self.sync()?; }
+                 let t = Instant::now();
+-                self.encode(f, blob, grid, block);
++                self.encode(f, blob, grid, block, dyn_bytes);
+                 for k in &refs { if let Some(a) = self.allocs.get_mut(k) { a.loc = Loc::Gpu; } }
+                 let st = self.stats.entry(name).or_default();
+                 st.gpu_launches += 1;
+@@ -446,7 +863,7 @@ impl Runtime {
+                     let dt = t.elapsed().as_secs_f64().max(1e-9);
+                     let st = self.stats.get_mut(&f.info.name).unwrap();
+                     if work >= MIN_WORK { st.gpu_rate = learn(st.gpu_rate, work as f64 / dt, st.gpu_samples); st.gpu_samples += 1; st.measured += 1; }
+-                    if self.profile { eprintln!("telluda profile: {} on GPU {:.3} ms", f.info.name, dt * 1e3); }
++                    if self.profile { eprintln!("telluda profile: {} on GPU {:.3} ms gpu {:.3} ms grid {:?} block {:?}", f.info.name, dt * 1e3, self.last_gpu_s * 1e3, grid, block); }
+                 }
+             }
+             Plan::Cpu { threads } => {
+@@ -475,7 +892,7 @@ impl Runtime {
+                 ggrid[d] = gpu_units;
+                 let gpu_blocks = gpu_units as u64 * stride;
+                 let t = Instant::now();
+-                self.encode(f, blob, ggrid, block);
++                self.encode(f, blob, ggrid, block, dyn_bytes);
+                 self.flush();
+                 let cb = self.last.clone();
+                 cpu::run(f.cpu.unwrap(), self.host_ptr, blob, gpu_blocks, blocks, threads);
+diff --git a/yolo/cutrain.py b/yolo/cutrain.py
+index 004d438..7d1a36d 100644
+--- a/yolo/cutrain.py
++++ b/yolo/cutrain.py
+@@ -474,8 +474,104 @@ def setup(data="coco8.yaml", imgsz=320, batch=4, epochs=1, out="/tmp/cutrain"):
+     return tr, fused
+ 
+ 
+-def loss_and_grads(tr, outs_np, batch):
++def loss_and_grads_ref(tr, outs_np, batch):
++    """the loss of the Ultralytics package with automatic differentiation through all of it (the reference)"""
+     preds = [torch.from_numpy(o).requires_grad_(True) for o in outs_np]
+     loss, items = tr.model.criterion(preds, batch)
+     loss.sum().backward()
+     return float(loss.sum()), items.numpy(), [p.grad.numpy() for p in preds]
++
++
++FASTLOSS = os.environ.get("CUTRAIN_FASTLOSS", "1") == "1"
++_anchors = {}
++
++
++def loss_and_grads(tr, outs_np, batch):
++    """The same loss, evaluated sparsely. Three facts are used. The classification term is a sum over all anchors
++    with a closed-form gradient, (sigmoid(x) - target) / normaliser, so it needs no graph. The targets are zero
++    outside the anchors that the assigner marks as foreground (about 200 of 8,400 here), so the dense one-hot target
++    tensor is never built and automatic differentiation runs only on the foreground rows for the box and distribution
++    terms. The gradient is written directly in the layout of the head outputs. The assignment itself, the box loss
++    and the distribution loss are the package's own functions."""
++    if not FASTLOSS: return loss_and_grads_ref(tr, outs_np, batch)
++    from ultralytics.utils.tal import make_anchors, dist2bbox, bbox2dist
++    from ultralytics.utils.metrics import bbox_iou
++    import torch.nn.functional as F
++    cr = tr.model.criterion; A = cr.assigner
++    nd, nc = cr.reg_max * 4, cr.nc
++    with torch.no_grad():
++        feats = [torch.from_numpy(o) for o in outs_np]
++        B = feats[0].shape[0]
++        lv = [f.view(B, cr.no, -1) for f in feats]                                        # per level (B, no, n)
++        ns = [v.shape[2] for v in lv]; na = sum(ns)
++        key = tuple(f.shape[2:] for f in feats)
++        if key not in _anchors: _anchors[key] = make_anchors(feats, cr.stride, 0.5)
++        anchor_points, stride_tensor = _anchors[key]
++        pred_distri = torch.cat([v[:, :nd] for v in lv], 2).permute(0, 2, 1).contiguous()  # (B, A, 64)
++        # the gradient buffers, one per level in head layout; the class part starts as sigmoid(x)
++        gl = [torch.empty(B, cr.no, n) for n in ns]
++        soft = 0.0
++        for v, g in zip(lv, gl):
++            g[:, :nd] = 0
++            torch.sigmoid(v[:, nd:], out=g[:, nd:])
++            soft = soft + F.softplus(v[:, nd:]).sum(dtype=torch.float64)                   # sum of log(1 + exp(x))
++        sig = torch.cat([g[:, nd:] for g in gl], 2).permute(0, 2, 1)                       # (B, A, nc), a view
++        imgsz = torch.tensor(feats[0].shape[2:], dtype=sig.dtype) * cr.stride[0]
++        targets = torch.cat((batch["batch_idx"].view(-1, 1), batch["cls"].view(-1, 1), batch["bboxes"]), 1)
++        targets = cr.preprocess(targets, B, scale_tensor=imgsz[[1, 0, 1, 0]])
++        gt_labels, gt_bboxes = targets.split((1, 4), 2)
++        mask_gt = gt_bboxes.sum(2, keepdim=True).gt_(0.0)
++        pred_bboxes = cr.bbox_decode(anchor_points, pred_distri)
++        # task-aligned assignment with the package's own steps, without the dense (B, A, nc) target tensor
++        A.bs, A.n_max_boxes = B, gt_bboxes.shape[1]
++        if A.n_max_boxes == 0: fg = torch.zeros(B, na, dtype=torch.bool)
++        else:
++            mask_pos, align_metric, overlaps = A.get_pos_mask(sig, (pred_bboxes * stride_tensor).type(gt_bboxes.dtype),
++                                                              gt_labels, gt_bboxes, anchor_points * stride_tensor, mask_gt)
++            target_gt_idx, fg_mask, mask_pos = A.select_highest_overlaps(mask_pos, overlaps, A.n_max_boxes)
++            fg = fg_mask.bool()
++            align_metric *= mask_pos
++            pos_align = align_metric.amax(dim=-1, keepdim=True)
++            pos_over = (overlaps * mask_pos).amax(dim=-1, keepdim=True)
++            norm = (align_metric * pos_over / (pos_align + A.eps)).amax(-2)                # (B, A)
++        nf = int(fg.sum())
++        if nf:
++            bi, ai = fg.nonzero(as_tuple=True)                                             # foreground rows
++            gi = target_gt_idx[bi, ai]
++            lab = gt_labels.long().squeeze(-1)[bi, gi].clamp_(0)                           # class of the assigned box
++            tbox = gt_bboxes[bi, gi] / stride_tensor[ai]                                   # assigned box, grid units
++            wgt = norm[bi, ai]                                                             # the only non-zero target score
++            tss = max(wgt.sum(), 1)
++        else: tss = 1
++        # classification: sum over all anchors of softplus(x) - x * target, where the target is non-zero in nf places
++        lev = torch.zeros(na, dtype=torch.long); off = 0
++        for k, n in enumerate(ns): lev[off:off + n] = k; off += n
++        offs = np.cumsum([0] + ns)
++        xt = 0.0
++        if nf:
++            for k, (v, g) in enumerate(zip(lv, gl)):
++                m = lev[ai] == k
++                if m.any():
++                    b_, a_, l_, w_ = bi[m], ai[m] - int(offs[k]), lab[m], wgt[m]
++                    xt = xt + (v[b_, nd + l_, a_] * w_).sum(dtype=torch.float64)
++                    g[b_, nd + l_, a_] -= w_                                              # sigmoid(x) - target
++        l_cls = ((soft - xt) / tss).float()
++        for g in gl: g[:, nd:] *= float(cr.hyp.cls * B / tss)
++    l_box = l_dfl = torch.zeros(())
++    if nf:
++        # box and distribution terms on the foreground rows only
++        pd = pred_distri[bi, ai].clone().requires_grad_(True)                             # (nf, 64)
++        ap = anchor_points[ai]
++        pb = dist2bbox(pd.view(-1, 4, cr.reg_max).softmax(2).matmul(cr.proj.type(pd.dtype)), ap, xywh=False)
++        weight = wgt.unsqueeze(-1)
++        iou = bbox_iou(pb, tbox, xywh=False, CIoU=True)
++        l_box = ((1.0 - iou) * weight).sum() / tss
++        ltrb = bbox2dist(ap, tbox, cr.reg_max - 1)
++        l_dfl = (cr.bbox_loss.dfl_loss(pd.view(-1, cr.reg_max), ltrb) * weight).sum() / tss
++        ((l_box * cr.hyp.box + l_dfl * cr.hyp.dfl) * B).backward()
++        with torch.no_grad():
++            for k, g in enumerate(gl):
++                m = lev[ai] == k
++                if m.any(): g[bi[m], :nd, ai[m] - int(offs[k])] = pd.grad[m]
++    items = torch.stack([l_box.detach() * cr.hyp.box, l_cls * cr.hyp.cls, l_dfl.detach() * cr.hyp.dfl])
++    return float(items.sum() * B), items.numpy(), [g.numpy().reshape(f.shape) for g, f in zip(gl, feats)]

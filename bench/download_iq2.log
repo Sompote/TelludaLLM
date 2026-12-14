@@ -1,0 +1,3 @@
+Downloading 'UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf' to '/Users/sompoteyouwai/models/qwen4-35b/.cache/huggingface/download/UD-IQ2_XXS/EkBdKvZK6-fvPPxCEirMo6EjfBQ=.a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b.incomplete'
+/Users/sompoteyouwai/miniconda3/lib/python3.11/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

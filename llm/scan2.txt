@@ -1,0 +1,3 @@
+     92  missing type on mul.f16x2 [mul.f16x2]    e.g. _ZL25dequantize_block_q8_0_f16ILb0ELb0EEvPKvP6__halfxPKix
+      1  `bfind.shiftamt.u32`: unsupported instruction [bfind.shiftamt.u32]    e.g. _ZL12cache_assignPKiPi11cache_stateiii
+kernels translated: 10308  failed: 93  files that failed to parse: 0
