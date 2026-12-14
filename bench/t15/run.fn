@@ -1,0 +1,11 @@
+run () {
+	tag=$1 
+	shift
+	for i in $(seq 1 60)
+	do
+		[[ $(pmset -g therm | awk '/CPU_Speed_Limit/{print $3}') -ge 100 ]] && break
+		sleep 10
+	done
+	env TELLUDA_STATS=1 TELLUDA_KPROF=1 TELLUDA_ROUTE=gpu TELLUDA_DEVICE=amd TELLUDA_HEAP_MB=3500 "$@" ~/src/llama.cpp/build-host/bin/llama-bench -m $M -t 8 -fa 1 -p 0 -n 32 -r 1 -dev CUDA0 -ngl 99 -ncmoe 99 -ot per_layer_token_embd=CPU -nopo 1 > t15/$tag.out 2> t15/$tag.err
+	echo "$tag: tg $(tail -3 t15/$tag.out | grep tg32 | awk -F'|' '{print $(NF-1)}') | $(grep -o 'total [0-9.]* ms of GPU' t15/$tag.err) | $(grep -E 'ggml_type14|ggml_type8ELi1ELb0ELb0' t15/$tag.err | awk '{print $4,$5,$6}' | tr '\n' ';') limit $(pmset -g therm | awk '/CPU_Speed_Limit/{print $3}')"
+}

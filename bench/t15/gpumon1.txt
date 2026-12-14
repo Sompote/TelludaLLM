@@ -1,0 +1,13 @@
+23:43:37 clk=412 mem=1304 W=16 T=63 act=7 cpu=100
+23:43:38 clk=69 mem=192 W=7 T=61 act=4 cpu=100
+23:43:39 clk=48 mem=192 W=7 T=61 act=0 cpu=100
+23:43:41 clk=898 mem=272 W=17 T=61 act=86 cpu=100
+23:43:42 clk=1455 mem=1032 W=31 T=67 act=99 cpu=100
+23:43:43 clk=1454 mem=1406 W=33 T=68 act=99 cpu=100
+23:43:44 clk=1455 mem=1406 W=32 T=69 act=99 cpu=100
+23:43:45 clk=1453 mem=994 W=32 T=69 act=99 cpu=100
+23:43:46 clk=1454 mem=994 W=32 T=69 act=99 cpu=100
+23:43:47 clk=1454 mem=1092 W=31 T=70 act=99 cpu=100
+23:43:48 clk=1454 mem=994 W=33 T=70 act=99 cpu=100
+23:43:49 clk=155 mem=1330 W=16 T=66 act=11 cpu=100
+23:43:50 clk=417 mem=218 W=12 T=65 act=77 cpu=100

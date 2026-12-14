@@ -1,0 +1,32 @@
+load_backend: loaded BLAS backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-blas.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 3500 MiB):
+  Device 0: AMD Radeon Pro 5500M (Telluda), compute capability 6.1, VMM: no, VRAM: 3500 MiB
+load_backend: loaded CUDA backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cuda.so
+load_backend: loaded CPU backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cpu.so
+telluda stats: launch 65254 calls 246.2 ms host | sync 2719 waits 9552.8 ms | read 2673 x 43.6 MB 9498.8 ms | write 2657 x 2414.2 MB 1347.6 ms | dtod 848 x 133.9 MB 8.6 ms | blit up 2414.3 MB down 43.6 MB | GPU busy 1856.8 ms
+telluda kernel profile: 45 kernels, total 8761.7 ms of GPU timestamps
+    4247.37 ms  48.5%    1023 x  4151.9 us  _ZL13mul_mat_vec_qIL9ggml_type14ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jj
+    2155.47 ms  24.6%    9933 x   217.0 us  _ZL13mul_mat_vec_qIL9ggml_type8ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjj
+    1310.49 ms  15.0%    2673 x   490.3 us  _ZL13mul_mat_vec_qIL9ggml_type8ELi1ELb0ELb1ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjj
+     222.05 ms   2.5%   13629 x    16.3 us  _ZL13quantize_q8_1IfEvPKT_Pvxxxxxj5uint3
+     166.16 ms   1.9%    2640 x    62.9 us  _ZL13mul_mat_vec_fIffLi1ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSA_iiiSA_ii
+     155.66 ms   1.8%     726 x   214.4 us  _ZL13mul_mat_vec_fI13__nv_bfloat16fLi1ELi256ELb0ELb0EfEvPKT_PKT5_PKi31ggml_cuda_mm_fusion_args_devicePfi5uint3
+     110.71 ms   1.3%     990 x   111.8 us  _Z20gated_delta_net_cudaILi128ELb0ELb0ELb0ELi4ELb1EEvPKfS1_S1_S1_S1_S1_PfS2_xxxxxxxxxxxx5uint3S3_fxi15gdn_repl
+      83.71 ms   1.0%    1320 x    63.4 us  _ZL26moe_weighted_reduction_f32PKfS0_S0_Pfxi
+      42.98 ms   0.5%    2772 x    15.5 us  _ZL12rms_norm_f32IfLi512ELi1ELb1ELb1ELb0ELb0EfvEvPKT_PS0_iiixxxfPKfxxx5uint3S6_S6_S6_PKT6_xxxS6_S6_S6_S6_f20rm
+      42.64 ms   0.5%     330 x   129.2 us  _ZL17top_k_mask_kernelI6__halfEvPKT_PKiPKfS5_S5_PS1_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxb
+      31.40 ms   0.4%    2640 x    11.9 us  _ZL12dsv4_hc_postILb0ELb1EfEvPKT1_S2_S2_S2_PS0_xxxxxxxxxxxxxxxxff
+      17.57 ms   0.2%    2475 x     7.1 us  _ZL11k_bin_bcastIXadL_ZL6op_addffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SA_SA_SA_SA_jjjjjjjjjjjDpT3_
+      15.86 ms   0.2%    2640 x     6.0 us  _ZL11dsv4_hc_preILb1EfEvPKT0_S2_PS0_xxxxxxxxxxxf
+      15.35 ms   0.2%    1320 x    11.6 us  _Z13topk_moe_cudaILi256ELb0EEvPKfPfPiS2_iiff15topk_moe_config
+      14.73 ms   0.2%    2706 x     5.4 us  _ZL15unary_op_kernelIXadL_ZL7op_silufEEfEvPKT0_PS0_i
+      11.46 ms   0.1%    1353 x     8.5 us  _ZL21unary_gated_op_kernelIXadL_ZL10op_sigmoidfEEfEvPKT0_S2_PS0_xxxx
+      10.86 ms   0.1%    1419 x     7.7 us  _ZL11k_bin_bcastIXadL_ZL6op_mulffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SA_SA_SA_SA_jjjjjjjjjjjDpT3_
+      10.73 ms   0.1%     990 x    10.8 us  _ZL18ssm_conv_state_f32ILm128ELm4EEv24ggml_cuda_ssm_conv_statePKfiPfiix
+       9.05 ms   0.1%    3069 x     2.9 us  _ZL9scale_f32IfEvPKT_PS0_ffj5uint3S4_S4_jjjjjj
+       8.49 ms   0.1%     782 x    10.9 us  _ZL11fill_kernelIfEvPT_xS0_
+       8.37 ms   0.1%     363 x    23.1 us  _ZL10cpy_scalarIXadL_ZL12cpy_1_scalarIffEvPKcPcEEEvS2_S3_xxxxxxxxxxxxxxx
+       8.07 ms   0.1%     330 x    24.5 us  _ZL28lightning_indexer_kernel_vecILi8ELi64ELx128ELx4EL9ggml_type0EEvPKfPKcS2_PK6__halfPfxxxmmmmmmmmmmmmmmmx
+       8.02 ms   0.1%    1320 x     6.1 us  _ZL21unary_gated_op_kernelIXadL_ZL7op_silufEEfEvPKT0_S2_PS0_xxxx
+       6.93 ms   0.1%     363 x    19.1 us  _ZL11concat_contIjLi0EEvPKT_S2_PS0_xxxxxxxmmm
+       5.80 ms   0.1%    1320 x     4.4 us  _ZL12rms_norm_f32IfLi32ELi1ELb1ELb1ELb0ELb0EfvEvPKT_PS0_iiixxxfPKfxxx5uint3S6_S6_S6_PKT6_xxxS6_S6_S6_S6_f20rms

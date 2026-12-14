@@ -103,3 +103,49 @@ Same build-host binary, TELLUDA_ROUTE=gpu TELLUDA_DEVICE=amd, dense on CUDA0 (Te
 | CPU only | 8.98, 7.49, 8.27 | 8.25 | 23-28 | 100, 89, 89 |
 Ranking on this MoE: CPU-only 7.6-8.3 > Vulkan 3.5 > Telluda 2.8 tok/s. Yesterday's 6.31 (llama-bench, evening) is not reproduced
 under this protocol (server, 32-token greedy, AMD forced); not re-investigated.
+
+## Whole-layer split instead of experts-on-CPU (14 Dec 2026, ~23:40; split/run.sh, split/results.txt)
+Earlier GPU runs kept attention (KQV + KV cache) on the GPU and moved only the routed experts to the CPU (--n-cpu-moe 41),
+which costs 82 CPU<->GPU crossings per token. Telluda's 357 ms/token vs CPU 125 ms/token means ~2.8 ms per crossing.
+Here the last NGL layers run entirely on the GPU (attention + experts) and the rest entirely on the CPU: 2 crossings per token.
+llama-bench, 8 threads, -p 16 -n 32 -r 1, -fa 0, cool start each:
+| Setup | GPU layers | pp16 tok/s | tg32 tok/s | CPU limit at end |
+|---|---:|---:|---:|---|
+| CPU only (Vulkan build, ngl 0) | 0 | 10.4 | 6.54 | 100 |
+| Vulkan whole layers | 6 | 15.5 | 5.82 | 64 |
+| Vulkan whole layers | 10 | 12.8 | 5.57 | 60 |
+| Vulkan whole layers | 14 | 13.7 | 5.71 | 66 |
+| Telluda whole layers | 6 | 14.7 | 4.27 | 68 |
+| (before) Telluda, experts on CPU | 41 attn | 4.7-6.0 | 2.76 | 52-100 |
+| (before) Vulkan, experts on CPU | 41 attn | 6.5-12 | 3.51 | 68-100 |
+Whole-layer split lifts Telluda by ~55 % (2.76 -> 4.27) and Vulkan by ~63 % (3.51 -> 5.7), and prompt processing beats CPU,
+but generation still trails CPU-only: the GPU heat pulls the CPU limit to 60-68 % and the CPU still runs 27-35 of 41 layers.
+Telluda cannot go past ~6-7 layers: TELLUDA_HEAP_MB is clamped to Metal max_buffer_length (~3.5 GB) and ggml-cuda asks for
+the GPU weights as one buffer (cudaMalloc 3.6 GB fails at ngl 10). Fix would be get_max_size in ggml-cuda (chunked weight
+buffers) + a second VRAM pool. Greedy correctness of the split runs not re-checked (llama-bench only).
+
+## CORRECTION (15 Dec 2026, 00:15): the AMD GPU was in its faulty state from about 22:30 on 14 Dec
+The fault first seen after the 17:52 crash came back without a crash. Evidence:
+- llm/kt/ssm on AMD at 00:01-00:10: 27,000-33,000 of 65,536 values wrong plus ~800 NaN, in both narrow-load modes, GPU at 62-69 C,
+  still wrong after 10 min of cooling; Intel UHD exact. Same signature as after the crash.
+- Saved greedy outputs: mtp/out_gpu_cold.txt (20:47, Telluda) and vk/out41.txt (21:46, Vulkan) are correct;
+  vk/out_33.txt (22:31) and vk/out_41.txt (22:37) are "!!!!" garbage; Vulkan at 00:12 is garbage too (t15/out_vk_check.txt).
+  The fault therefore sits in the GPU or its driver, not in Telluda, and it started between 21:46 and 22:31
+  (first garbage file: the Vulkan sweep run with 8 expert layers on the GPU, CPU limit 20-50 at the time).
+Consequences: every GPU speed in the sections "Sustained-load test", "Fair A/B, Vulkan vs CPU-only", "Fair A/B, Telluda vs
+CPU-only" and "Whole-layer split" was measured while the GPU computed garbage, and outputs were not checked in those runs.
+Those GPU numbers (Vulkan 3.5, Telluda 2.8, split 4.3-5.8 tok/s) are NOT valid. The CPU-only numbers (6.5-8.3 tok/s) stand.
+Valid healthy-GPU numbers remain: Telluda 6.31 vs CPU 7.21 tok/s (14 Dec evening, llama-bench), Telluda 4.60 and Vulkan 4.66
+tok/s on first cold runs after the 20:44 restart (both with correct output).
+The faulty state is also slow: warm Q8_0 2048x2048 mat-vec 415 us (healthy, 14 Dec afternoon: 48.8 us); f32 4096x14336 9-13 ms
+(healthy: 1.4 ms). GPU clock (1,454 MHz), power (32 W) and VRAM (5.7 GB free) look normal in this state (t15/gpumon.sh).
+
+## Telluda work of this session (t15/), all measured in the faulty state, to be re-measured after a restart
+- Profile (TELLUDA_KPROF): 270-290 ms/token in GPU kernels, 50 % in mul_mat_vec_q Q6_K (30 x attn_qkv_gate 19.7 MiB + output
+  head 398 MiB), 38 % in Q8_0. Dense weights read per token: Q6_K 988 MiB + Q8_0 1,010 MiB. Launch overhead 14 us.
+- msl.rs: the 48-bit pool mask on every device access is now emitted only when TELLUDA_POOLS is set (+8 %).
+- msl.rs: TELLUDA_NARROW_DIRECT=1 (opt-in) loads 8/16-bit values through typed pointers instead of the aligned-word form:
+  Q8_0 kernel 414 -> 222 us, Q6_K 494 -> 345 us, whole model 2.95 -> 3.41 tok/s. Correctness NOT verified (GPU faulty).
+- Hand-edited shader bisect of the Q8_0 kernel (t15/mslv_*): barriers 0 %, warp shuffles ~5 %, dp4a ~20 %, loop 85 %.
+- TELLUDA_KEEPALIVE no longer changes kernel time in this state. Telluda cannot hold more than ~6 whole layers
+  (heap clamped to Metal max buffer length ~3.5 GB, ggml-cuda allocates the weights as one buffer).

@@ -100,3 +100,4 @@
 4.23.198.748 I slot print_timing: id  1 | task 49 | n_gen =    566, tg =   4.08 t/s, tg_3s =   3.12 t/s
 4.23.923.352 W srv          stop: cancel task, id_task = 49
 4.24.184.892 I slot      release: id  1 | task 49 | stop processing: n_tokens = 625, truncated = 0
+9.22.167.134 I srv    operator(): operator(): cleaning up before exit...

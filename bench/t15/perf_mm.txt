@@ -1,0 +1,51 @@
+load_backend: loaded BLAS backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-blas.so
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 3500 MiB):
+  Device 0: AMD Radeon Pro 5500M (Telluda), compute capability 6.1, VMM: no, VRAM: 3500 MiB
+load_backend: loaded CUDA backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cuda.so
+load_backend: loaded CPU backend from /Users/sompoteyouwai/src/llama.cpp/build-host/bin/libggml-cpu.so
+Testing 3 devices
+
+Backend 1/3: BLAS
+  Skipping
+Backend 2/3: CUDA0
+  Device description: AMD Radeon Pro 5500M (Telluda)
+  Device memory: 3500 MB (3499 MB free)
+
+  MUL_MAT(type_a=f16,type_b=f32,m=16416,n=1,k=128,bs=[8,1],nr=[4,1],per=[0,2,1,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                     744 runs - 34119.30 us/run - 134.48 MFLOP/run - [1;34m  3.94 GFLOPS[0m
+  MUL_MAT(type_a=f16,type_b=f32,m=128,n=1,k=16416,bs=[8,1],nr=[4,1],per=[0,1,2,3],k_v=32832,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                 744 runs -  3465.77 us/run - 134.48 MFLOP/run - [1;34m 38.80 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=512,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   16384 runs -   115.93 us/run -   2.10 MFLOP/run - [1;34m 18.09 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=2048,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   8192 runs -   419.83 us/run -   8.39 MFLOP/run - [1;34m 19.98 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=2048,n=1,k=4096,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   5961 runs -   800.45 us/run -  16.78 MFLOP/run - [1;34m 20.96 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=4096,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   5961 runs -   817.46 us/run -  16.78 MFLOP/run - [1;34m 20.52 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=8192,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   2981 runs -  1619.73 us/run -  33.55 MFLOP/run - [1;34m 20.72 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=2048,n=1,k=8192,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   2981 runs -  1855.08 us/run -  33.55 MFLOP/run - [1;34m 18.09 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=512,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                    8192 runs -   151.41 us/run -   2.10 MFLOP/run - [1;34m 13.85 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=2048,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   8192 runs -   647.52 us/run -   8.39 MFLOP/run - [1;34m 12.96 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=2048,n=1,k=4096,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   5961 runs -  2174.05 us/run -  16.78 MFLOP/run - [1;34m  7.72 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=4096,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   5961 runs -  5976.39 us/run -  16.78 MFLOP/run - [1;34m  2.81 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=8192,n=1,k=2048,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   2981 runs - 10830.69 us/run -  33.55 MFLOP/run - [1;34m  3.10 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=2048,n=1,k=8192,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   2981 runs -  4397.70 us/run -  33.55 MFLOP/run - [1;34m  7.63 GFLOPS[0m
+  MUL_MAT(type_a=f32,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                    852 runs - 12927.47 us/run - 117.44 MFLOP/run - [1;34m  9.08 GFLOPS[0m
+  MUL_MAT(type_a=f16,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                    852 runs - 15249.31 us/run - 117.44 MFLOP/run - [1;34m  7.70 GFLOPS[0m
+  MUL_MAT(type_a=bf16,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs - 14293.65 us/run - 117.44 MFLOP/run - [1;34m  8.22 GFLOPS[0m
+  MUL_MAT(type_a=q4_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  6422.53 us/run - 117.44 MFLOP/run - [1;34m 18.29 GFLOPS[0m
+  MUL_MAT(type_a=q4_1,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  4821.02 us/run - 117.44 MFLOP/run - [1;34m 24.36 GFLOPS[0m
+  MUL_MAT(type_a=q5_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  8947.46 us/run - 117.44 MFLOP/run - [1;34m 13.13 GFLOPS[0m
+  MUL_MAT(type_a=q5_1,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  6736.49 us/run - 117.44 MFLOP/run - [1;34m 17.43 GFLOPS[0m
+  MUL_MAT(type_a=q8_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  9807.10 us/run - 117.44 MFLOP/run - [1;34m 11.98 GFLOPS[0m
+  MUL_MAT(type_a=q1_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  7636.22 us/run - 117.44 MFLOP/run - [1;34m 15.38 GFLOPS[0m
+  MUL_MAT(type_a=q2_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  7799.66 us/run - 117.44 MFLOP/run - [1;34m 15.06 GFLOPS[0m
+  MUL_MAT(type_a=mxfp4,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                  852 runs - 18106.15 us/run - 117.44 MFLOP/run - [1;34m  6.49 GFLOPS[0m
+  MUL_MAT(type_a=nvfp4,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                  852 runs - 18395.76 us/run - 117.44 MFLOP/run - [1;34m  6.38 GFLOPS[0m
+  MUL_MAT(type_a=f8_e4m3,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                852 runs - 38992.73 us/run - 117.44 MFLOP/run - [1;34m  3.01 GFLOPS[0m
+  MUL_MAT(type_a=q2_K,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  4129.51 us/run - 117.44 MFLOP/run - [1;34m 28.44 GFLOPS[0m
+  MUL_MAT(type_a=q3_K,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  7300.71 us/run - 117.44 MFLOP/run - [1;34m 16.09 GFLOPS[0m
+  MUL_MAT(type_a=q4_K,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  6612.33 us/run - 117.44 MFLOP/run - [1;34m 17.76 GFLOPS[0m
+  MUL_MAT(type_a=q5_K,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs -  7378.94 us/run - 117.44 MFLOP/run - [1;34m 15.92 GFLOPS[0m
+  MUL_MAT(type_a=q6_K,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                   852 runs - 10675.46 us/run - 117.44 MFLOP/run - [1;34m 11.00 GFLOPS[0m
+  MUL_MAT(type_a=tq2_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0): not supported
+  MUL_MAT(type_a=tq1_0,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0): not supported
+  MUL_MAT(type_a=iq2_xxs,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                852 runs -  8694.07 us/run - 117.44 MFLOP/run - [1;34m 13.51 GFLOPS[0m
+  MUL_MAT(type_a=iq2_xs,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                 852 runs -  9030.34 us/run - 117.44 MFLOP/run - [1;34m 13.01 GFLOPS[0m
+  MUL_MAT(type_a=iq2_s,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                  852 runs -  6798.82 us/run - 117.44 MFLOP/run - [1;34m 17.27 GFLOPS[0m
+  MUL_MAT(type_a=iq3_xxs,type_b=f32,m=4096,n=1,k=14336,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_overlap=0,m_v=0,pad=0,offset_a=0,scale_gran=0,scale_view=0):                852 runs -  7781.09 us/run - 117.44 MFLOP/run - [1;34m 15.09 GFLOPS[0m

@@ -1,0 +1,6 @@
+vk ngl=0 pp16/tg32 tok/s: "10.383887" "6.544959"  limit 100->100  
+vk ngl=10 pp16/tg32 tok/s: "12.782048" "5.568518"  limit 100->60  
+vk ngl=14 pp16/tg32 tok/s: "13.667738" "5.709933"  limit 100->66  
+telluda ngl=10 pp16/tg32 tok/s: avg_ts  limit 100->100  
+telluda ngl=6 pp16/tg32 tok/s: "14.650724" "4.267043"  limit 100->68  
+vk ngl=6 pp16/tg32 tok/s: "15.484189" "5.824593"  limit 100->64  

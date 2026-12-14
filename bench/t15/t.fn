@@ -1,0 +1,10 @@
+t () {
+	tag=$1 
+	d=t15/mslv_$tag 
+	rm -rf $d
+	mkdir -p $d
+	cp "$f" $d/
+	[[ -n "$2" ]] && perl -0pi -e "$2" "$d/$n"
+	r=$(TELLUDA_MSL_DIR=$PWD/$d TELLUDA_STRICT_SYNC=1 TELLUDA_ROUTE=gpu TELLUDA_DEVICE=amd TELLUDA_HEAP_MB=3500 ~/src/llama.cpp/build-host/bin/test-backend-ops perf -o MUL_MAT -b CUDA0 -p "type_a=q8_0,type_b=f32,m=2048,n=1,k=2048," 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -oE "[0-9.]+ us/run|error.*" | head -2) 
+	echo "$tag: $r"
+}
