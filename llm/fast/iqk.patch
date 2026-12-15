@@ -1,0 +1,43 @@
+--- ggml-cpu.c
++++ ggml-cpu.c
+@@ -1338,6 +1338,8 @@
+     }
+ }
+
++#include "iqk_host.h"
++
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1348,6 +1350,11 @@
+     const int32_t hint = ggml_get_op_params_i32(dst, 1);
+     if (hint == GGML_HINT_SRC0_IS_HADAMARD && !params->use_ref) {
+         ggml_compute_forward_fwht(params, dst);
++        return;
++    }
++
++    if (iqk_dense_matvec(params, dst)) {
++        ggml_compute_forward_mul_mat_scale(params, dst);
+         return;
+     }
+
+@@ -1824,6 +1831,10 @@
+             GGML_ASSERT(expert >= 0 && expert < n_as);
+             const char * weights = (const char *) src0->data + expert*nb02;
+             const char * input = (const char *) params->wdata + (id % ne11)*stride;
++            if (!params->use_ref && iqk_expert_tile(type, ne00, rows, weights + first*nb01,
++                                                      nb01, input, out + first)) {
++                continue;
++            }
+             for (int row = first; row < first + rows; ++row) {
+                 dot(ne00, out + row, 0, weights + row*nb01, 0, input, 0, 1);
+             }
+@@ -4139,6 +4150,8 @@
+         {
+             const char * env = getenv("GGML_CPU_DISABLE_FUSION");
+             ggml_cpu_disable_fusion = (env != NULL && atoi(env) == 1);
++            env = getenv("TELLUDA_IQK_DENSE");
++            iqk_dense_enabled = env && strcmp(env, "1") == 0;
+             env = getenv("TELLUDA_FUSED_MOE");
+             telluda_fuse_moe = env && strcmp(env, "1") == 0;
+         }

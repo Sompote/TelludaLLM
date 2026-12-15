@@ -14,7 +14,7 @@ from ask import complete, format_timing
 
 HERE = Path(__file__).resolve().parent
 LLM = HERE.parents[1] / "llm"
-WORKER_MODES = ("workers", "repacked", "fused")
+WORKER_MODES = ("workers", "repacked", "fused", "iqk", "iqk-all")
 RESIDENT_MODES = ("resident", *WORKER_MODES)
 
 
@@ -156,6 +156,11 @@ def run(args, mode, reference):
                 if fused != (mode == "fused"):
                     raise RuntimeError(f"Unexpected MoE fusion state, inspect {prefix}.log")
                 placement["fused_moe"] = fused
+                kernels = sorted(set(re.findall(r"Telluda IQK: (\w+) matvec active", warmup)))
+                expected = {"iqk": ["expert"], "iqk-all": ["Q4_K", "Q6_K", "expert"]}.get(mode, [])
+                if kernels != expected:
+                    raise RuntimeError(f"Unexpected IQK kernels {kernels}, inspect {prefix}.log")
+                placement["iqk_kernels"] = kernels
                 packed = sum(map(float, re.findall(r"CPU_REPACK model buffer size\s*=\s*([\d.]+) MiB", warmup)))
                 if (packed > 0) != (mode == "repacked"):
                     raise RuntimeError(f"Unexpected CPU weight repacking, inspect {prefix}.log")

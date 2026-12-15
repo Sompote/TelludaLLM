@@ -45,9 +45,10 @@ static bool time_moe(ggml_backend_t backend, ggml_cgraph * graph, ggml_tensor * 
 
 int main(int argc, char ** argv) {
     const bool bench = argc == 3 && std::strcmp(argv[2], "--bench") == 0;
+    const bool dense = argc == 3 && std::strcmp(argv[2], "--dense") == 0;
     const bool moe = bench || (argc == 3 && std::strcmp(argv[2], "--moe") == 0);
-    if (argc != 2 && !moe) {
-        std::fprintf(stderr, "usage: test_workers path/to/libggml-cpu.so [--moe|--bench]\n");
+    if (argc != 2 && !moe && !dense) {
+        std::fprintf(stderr, "usage: test_workers path/to/libggml-cpu.so [--moe|--bench|--dense]\n");
         return 1;
     }
     auto reg = ggml_backend_load(argv[1]);
@@ -58,6 +59,32 @@ int main(int argc, char ** argv) {
     if (!backend || !set_threads) return 1;
 
     std::mt19937 rnd(34);
+    if (dense) {
+        for (auto type : {GGML_TYPE_Q4_K, GGML_TYPE_Q6_K}) {
+            for (int k : {256, 2048, 8192}) {
+                auto ctx = ggml_init({8ul << 20, nullptr, false});
+                auto w = ggml_new_tensor_2d(ctx, type, k, 512);
+                auto x = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, k, 1);
+                std::vector<float> weights(k*512);
+                auto sample = [&]() { return float(int(rnd()%2001) - 1000)/1000; };
+                for (auto & v : weights) v = sample();
+                if (ggml_quantize_chunk(type, weights.data(), w->data, 0, 512, k, nullptr) != ggml_nbytes(w)) return 1;
+                for (int i = 0; i < k; ++i) static_cast<float *>(x->data)[i] = sample();
+                auto y = ggml_mul_mat(ctx, w, x);
+                auto graph = ggml_new_graph(ctx);
+                ggml_build_forward_expand(graph, y);
+                for (int n : {1, 4, 6, 8}) {
+                    set_threads(backend, n);
+                    std::memset(y->data, 255, ggml_nbytes(y));
+                    if (ggml_backend_graph_compute(backend, graph) != GGML_STATUS_SUCCESS) return 1;
+                    if (std::fwrite(y->data, 1, ggml_nbytes(y), stdout) != ggml_nbytes(y)) return 1;
+                }
+                ggml_free(ctx);
+            }
+        }
+        ggml_backend_free(backend);
+        return 0;
+    }
     if (bench) std::puts("weight_type,pair,mode,microseconds_per_graph");
     for (auto type : {GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S, GGML_TYPE_IQ3_XXS}) {
         if (bench && type != GGML_TYPE_IQ2_XXS && type != GGML_TYPE_IQ2_XS) continue;

@@ -2,30 +2,33 @@
 
 TelludaLLM runs **Qwen4-35B-A3B** on a 2019 Intel MacBook Pro with 32 GB of RAM and an 8 GB AMD Radeon Pro 5500M. The build compiles llama.cpp’s `ggml-cuda` backend to PTX. [Telluda](https://github.com/Sompote/Telluda) translates those kernels into Metal shaders so the Radeon can execute them.
 
-[Results](#checked-results) · [Quick start](#quick-start) · [Execution modes](#execution-modes) · [Workflow](#qwen4-inference-workflow) · [Memory](#how-telluda-manages-memory) · [Build](#build-and-dependencies)
+[Results](#checked-results) · [All methods](bench/COMPARISON.md) · [Quick start](#quick-start) · [Execution modes](#execution-modes) · [Workflow](#qwen4-inference-workflow) · [Memory](#how-telluda-manages-memory) · [Build](#build-and-dependencies)
 
 ## Checked results
 
-**Six CPU workers and ten GPU blocks averaged 9.50 decode tokens/s** in the [15 December 2026 IQ2 benchmark](bench/RESULTS.md#fresh-iq2-benchmark). The quick start uses `MODE=workers`. Fusing the expert gate, up projection and SwiGLU activation showed no clear speed advantage in this short test.
+**Telluda with six CPU workers averaged 9.50 decode tokens/s** in a [two-request IQ2 session](bench/RESULTS.md#fresh-iq2-benchmark). Across all five qualifying worker requests, it averaged **8.91 tokens/s**. The quick start uses this configuration. Sustained performance remains unmeasured, and the 15 tokens/s target remains open.
 
-| Mode | Decode tokens/s by request | Mean decode tokens/s | End-to-end tokens/s |
-|---|---:|---:|---:|
-| [`workers`](bench/checked/iq2-fresh-ab/workers-6-10.log) | 9.43, 9.58 | **9.50** | 6.85 |
-| [`fused`](bench/checked/iq2-fresh-ab/fused-6-10.log) | 9.34, 9.43 | 9.38 | 6.75 |
+### What runs on Telluda
 
-Each mode generated two 32-token responses to the same 25-token prompt in one server slot. The macOS CPU speed limit was 100% before and after each request. The mean uses the unrounded rates for 31 decode steps per response. [End-to-end throughput](bench/checked/iq2-fresh-ab/batches.jsonl) includes prompt processing and HTTP overhead.
+Every hybrid configuration in the table uses **Telluda on the Radeon**. The CPU computes blocks 0–29. Telluda runs blocks 30–39 and the output layer, with 3,226 MiB of model weights in a 3,500 MiB GPU heap. The modes change how the CPU executes its share. In particular, [ik_llama.cpp kernels](#native-iqk-kernels) run on the Intel CPU while Telluda continues to handle the GPU work. The CPU-only baseline runs all 40 blocks and the output layer on the Intel processor.
 
-In the [reverse-order run](bench/RESULTS.md#reverse-order), the CPU speed limit fell during generation, so the table excludes that run. Across both orders, all eight responses matched the IQ2 CPU reference byte for byte and all 16 GPU kernel checks passed. Sustained performance remains unmeasured. The 15 tokens/s target remains open.
+### IQ2 comparison across sessions
 
-### Earlier IQ2 scheduling and repacking tests
+| Configuration | Mode | Requests | Prompt tokens/s | Decode tokens/s | End-to-end tokens/s |
+|---|---|---:|---:|---:|---:|
+| Telluda + fused gate, up and SwiGLU | `fused` | 2 | 18.54 | **9.38** | **6.75** |
+| Telluda + parallel CPU workers | `workers` | 5 | 18.12 | 8.91 | 6.48 |
+| Telluda + repacked CPU weights | `repacked` | 2 | 18.95 | 8.71 | 6.45 |
+| Telluda + IQK experts and dense projections | `iqk-all` | 1 | 17.26 | 8.60 | 6.33 |
+| Telluda + IQK experts | `iqk` | 2 | 17.94 | 8.59 | 6.30 |
+| CPU only | `cpu` | 2 | **23.97** | 7.72 | 6.29 |
+| Telluda + standard CPU scheduling | `resident` | 2 | 17.57 | 7.42 | 5.51 |
 
-| Mode | CPU scheduling | Decode tokens/s | Mean tokens/s |
-|---|---|---:|---:|
-| [`resident`](bench/checked/iq2-queue-ab/results.jsonl) | Standard llama.cpp | 6.20, 8.63 | 7.42 |
-| [`workers`](bench/checked/iq2-queue-ab/results.jsonl) | Shared queue for expert projections | 8.39, 9.05 | 8.72 |
-| [`repacked`](bench/checked/iq2-repack-host/results.jsonl) | Shared queue with 378 MiB of repacked weights | 8.42, 9.00 | 8.71 |
+The table includes single-slot IQ2 requests with six CPU threads, exact CPU text matches and a 100% macOS CPU speed limit before and after each request. These readings can miss changes during generation. Each request used the same 25-token prompt and a 32-token greedy response. Prompt processing produced the first token. Decode rates average the remaining 31 steps per request. End-to-end throughput includes prompt processing and HTTP overhead.
 
-All six responses matched the IQ2 CPU reference. Each used six CPU threads, ten complete GPU blocks, one server slot and the same 25-token prompt. The first token came from prompt processing. The rate covers the remaining 31 greedy decode steps. macOS reported a 100% CPU speed limit at each measurement boundary. The [worker comparison](bench/RESULTS.md#parallel-cpu-workers) and [repacking experiment](bench/RESULTS.md#cpu-weight-repacking) ran separately. Two responses per mode and substantial baseline variation limit conclusions about speedups.
+**Fusion had the highest pooled mean**, but only two requests qualified. In the session that tested both methods together, workers averaged 9.50 tokens/s and fusion averaged 9.38. This small sample does not establish a consistent winner. In a [separate CPU comparison](bench/COMPARISON.md#new-cpu-and-gpu-comparison), faster prompt processing helped the CPU-only run finish short responses in about the same time as Telluda with IQK.
+
+Across the [95 saved requests](bench/comparison.csv), all 63 IQ2 responses and 26 of 32 IQ3 responses matched their respective CPU references. This checks one prompt and does not establish general model quality. See the [full comparison](bench/COMPARISON.md) for eight-thread results, throttled runs, concurrent requests and earlier GPU methods. Run `python3 bench/compare.py` to verify the saved responses and rebuild the CSV.
 
 ### Earlier comparison with six GPU blocks
 
@@ -103,7 +106,7 @@ The command above reproduces the no-wait protocol. Omit `--cooldown 0` to wait u
 
 ## Execution modes
 
-Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Qwen4 routes each token to eight of 256 experts in each of 40 active blocks. The optional prediction block is inactive in these runs.
+Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Every mode in this launcher except `cpu` uses Telluda. The [Vulkan launcher](bench/vk/serve.sh) is separate. Qwen4 routes each token to eight of 256 experts in each of 40 active blocks. The optional prediction block is inactive in these runs.
 
 | Mode | Placement and purpose |
 |---|---|
@@ -111,6 +114,8 @@ Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Qwe
 | `resident` | The Radeon runs the final ten IQ2 blocks or six IQ3 blocks and the output layer. The CPU runs the earlier blocks. |
 | `workers` | Uses the same placement as `resident` and [shares CPU expert work](#parallel-cpu-workers) across the llama.cpp thread pool. |
 | `fused` | Experimental [CPU gate, up and SwiGLU fusion](bench/RESULTS.md#fused-cpu-expert-projections) for single-token IQ2_XXS and IQ2_XS expert pairs. Rebuild the worker plugin before use. |
+| `iqk` | Runs eligible expert matrix-vector products with [ik_llama.cpp CPU kernels](#native-iqk-kernels). |
+| `iqk-all` | Adds experimental Q4_K and Q6_K dense kernels to `iqk`. The different activation quantizer can change generated text. |
 | `repacked` | Uses the worker queue and [repacks eligible CPU weights](bench/RESULTS.md#cpu-weight-repacking) for vector operations. Experimental. |
 | `experts` | Radeon evaluates the selected experts in all 40 blocks. The CPU manages a cache of expert weights on the GPU. |
 | `gpu` (default) | Radeon runs dense operations and routing. CPU evaluates the routed experts. |
@@ -145,6 +150,28 @@ MODE=workers T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
 Here `T=6` sets the CPU worker count and `-np 1` selects a single server slot. The worker pool divides one projection across CPU cores. The GPU executes the last ten blocks after receiving the CPU result. The original CPU plugin remains available through `MODE=resident`. See the [worker and concurrency measurements](bench/RESULTS.md#parallel-cpu-workers).
 
 To test CPU weight repacking, substitute `MODE=repacked` in the launch command. On this Mac the loader repacked 378 MiB of Q4_K tensors. The two short IQ2 runs averaged 8.71 tokens/s, close to the earlier 8.72 tokens/s with `MODE=workers`. The [comparison](bench/RESULTS.md#cpu-weight-repacking) includes CPU speed limits and an estimate of active weights per token.
+
+### Native IQK kernels
+
+The optional [IQK plugin](llm/fast/iqk_bridge.cpp) links the AVX2 kernels from a [pinned ik_llama.cpp revision](https://github.com/ikawrakow/ik_llama.cpp/tree/cbccaf356e139553a06ad11f0ff22e77378ab524). The original llama.cpp server still loads the GGUF files and schedules the CPU and Radeon blocks. The plugin uses the same six-worker queue as the quick start. It calls IQK on eligible single-token expert tiles. Prompt batches continue through the host implementation.
+
+After completing the [host build](#build-and-dependencies), run the following from the repository root. Skip the clone and checkout if the pinned source is already present. Build both plugins for the comparison tests.
+
+```sh
+git clone https://github.com/ikawrakow/ik_llama.cpp.git llm/fast/build/ik-src
+git -C llm/fast/build/ik-src checkout --detach cbccaf356e139553a06ad11f0ff22e77378ab524
+python3 llm/fast/build.py --workers
+python3 llm/fast/build.py --iqk
+python3 llm/fast/test_iqk.py
+```
+
+With the IQ2 model selected as in [Quick start](#quick-start), launch the expert-only experiment with the following command.
+
+```sh
+MODE=iqk T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
+```
+
+Use `MODE=workers` for the original worker baseline. The [IQK measurements](bench/RESULTS.md#native-iqk-kernels) distinguish numerical differences, generated text and decode throughput.
 
 ### Run routed experts on the GPU
 
@@ -333,7 +360,7 @@ NCPUMOE=41 bench/vk/serve.sh
 | `llm/census.py`, `llm/*.txt` | PTX instruction census and the build inventories used to plan the port |
 | `llm/telluda_wip_1814.patch` | Archived Telluda PTX translation and profiling changes |
 | `llm/kt/ssm.c` | Standalone driver-API repro of `ssm_conv_long_token_f32`, used to isolate the post-crash AMD shared-memory fault |
-| `llm/fast/` | Isolated stream scheduler, CPU expert queue and comparison test |
+| `llm/fast/` | Isolated stream scheduler, CPU expert queue, fused MoE, optional IQK bridge and comparison tests |
 | `bench/checked/` | Server logs, generated text and timing records |
 | `bench/RESULTS.md` | Full results log |
 | `bench/ops/` | `test-backend-ops` operation tests |

@@ -8,9 +8,33 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 HOST = Path.home() / "src/llama.cpp/build-host"
+IK_REV = "cbccaf356e139553a06ad11f0ff22e77378ab524"
 
 
-def build(work, out, workers):
+def build_iqk(work, out):
+    src = HERE / "build/ik-src"
+    build_dir = HERE / "build/ik"
+    if not (src / ".git").exists() or subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=src, text=True).strip() != IK_REV:
+        raise SystemExit(f"Check out ik_llama.cpp {IK_REV} at {src}")
+    subprocess.run(["cmake", "-S", src, "-B", build_dir, "-G", "Ninja",
+                    "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF",
+                    "-DGGML_NATIVE=ON", "-DGGML_OPENMP=OFF", "-DGGML_IQK_MUL_MAT=ON",
+                    "-DGGML_IQK_FLASH_ATTENTION=OFF", "-DGGML_METAL=OFF",
+                    "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_TESTS=OFF"],
+                   check=True)
+    subprocess.run(["cmake", "--build", build_dir, "--target", "ggml", "-j", "4"], check=True)
+    # Bind the fork's symbols privately. Only raw matrix operations are exported.
+    lib = work / "libtelluda-iqk.dylib"
+    subprocess.run(["clang++", "-std=c++17", "-march=native", "-O3", "-dynamiclib",
+                    HERE / "iqk_bridge.cpp", "-I", src / "ggml/include", "-I", src / "ggml/src",
+                    build_dir / "ggml/src/libggml.a", "-framework", "Accelerate", "-Wl,-dead_strip",
+                    *[f"-Wl,-exported_symbol,_telluda_iqk_{name}" for name in ("expert", "dense", "pack")],
+                    f"-Wl,-install_name,@loader_path/{lib.name}", "-o", lib], check=True)
+    return lib.replace(out / lib.name)
+
+
+def build(work, out, workers, iqk):
     target = "ggml-cpu" if workers else "ggml-base"
     filename = "ggml-cpu.c" if workers else "ggml-backend.cpp"
     patch = "workers.patch" if workers else "stream.patch"
@@ -26,6 +50,10 @@ def build(work, out, workers):
 
     if workers:
         shutil.copy2(HERE / "fused_moe.h", work)
+    if iqk:
+        bridge = build_iqk(work, out)
+        shutil.copy2(HERE / "iqk_host.h", work)
+        subprocess.run(["patch", "-s", patched, HERE / "iqk.patch"], cwd=work, check=True)
 
     # Reuse the host ABI, include paths and optimizations. Keep all output local.
     original_obj = args[args.index("-o") + 1]
@@ -38,6 +66,8 @@ def build(work, out, workers):
     link[link.index(original_obj)] = obj
     library = work / ("libggml-cpu.so" if workers else "libggml-base.1.dylib")
     link[link.index("-o") + 1] = library
+    if iqk:
+        link.append(bridge)
     subprocess.run(link, cwd=HOST, check=True)
     if workers:
         # Backend discovery looks next to the executable. Use a local copy
@@ -54,9 +84,11 @@ def build(work, out, workers):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workers", action="store_true", help="Build the CPU expert queue plugin")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--workers", action="store_true", help="Build the CPU expert queue plugin")
+    modes.add_argument("--iqk", action="store_true", help="Build isolated ik_llama.cpp CPU kernels")
     options = parser.parse_args()
-    output = HERE / "build" / ("workers" if options.workers else "stream")
+    output = HERE / "build" / ("iqk" if options.iqk else "workers" if options.workers else "stream")
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as directory:
-        build(Path(directory), output, options.workers)
+        build(Path(directory), output, options.workers or options.iqk, options.iqk)

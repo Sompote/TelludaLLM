@@ -1,0 +1,6 @@
+{"batch": "iqk-6-10-0", "requests": 1, "seconds": 4.974393541000609, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.432944988418254}
+{"batch": "iqk-6-10-1", "requests": 1, "seconds": 5.189351255001384, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.16647407884735}
+{"batch": "workers-6-10-0", "requests": 1, "seconds": 5.381274138002482, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.946547077766668}
+{"batch": "workers-6-10-1", "requests": 1, "seconds": 6.011131847000797, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.323456682449267}
+{"batch": "iqk-all-6-10-0", "requests": 1, "seconds": 4.868697817000793, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.5725993279477315}
+{"batch": "iqk-all-6-10-1", "requests": 1, "seconds": 5.064976147001289, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.317897473010914}

@@ -18,15 +18,18 @@ fi
 case ${MODE:-gpu} in
   cpu) DEV=(-dev none) ;;
   head) DEV=(-dev CUDA0 -ngl 1 --no-op-offload) ;;
-  resident|workers|repacked|fused)
-    unset TELLUDA_FUSED_MOE
+  resident|workers|repacked|fused|iqk|iqk-all)
+    unset TELLUDA_FUSED_MOE TELLUDA_IQK_DENSE
+    [[ $MODE == iqk-all ]] && export TELLUDA_IQK_DENSE=1
     [[ $MODE == fused ]] && export TELLUDA_FUSED_MOE=1
     repack=(--no-repack)
     [[ $MODE == repacked ]] && repack=(--no-host --repack)
     if [[ $MODE != resident ]]; then
-      B=${0:A:h}/../../llm/fast/build/workers
+      plugin=workers
+      [[ $MODE == iqk || $MODE == iqk-all ]] && plugin=iqk
+      B=${0:A:h}/../../llm/fast/build/$plugin
       if [[ ! -x $B/llama-server || ! -f $B/libggml-cpu.so ]]; then
-        print -u2 "Build the CPU plugin with python3 llm/fast/build.py --workers"
+        print -u2 "Build the CPU plugin with python3 llm/fast/build.py --$plugin"
         exit 1
       fi
     fi

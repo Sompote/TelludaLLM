@@ -410,3 +410,56 @@ for order in ab ba; do
     --reference bench/checked/quant2/cpu-8-10-0.txt
 done
 ```
+
+## Native IQK kernels
+
+The optional [IQK build](../README.md#native-iqk-kernels) calls [ik_llama.cpp's matrix multiplication implementation](https://github.com/ikawrakow/ik_llama.cpp/blob/cbccaf356e139553a06ad11f0ff22e77378ab524/ggml/src/iqk/iqk_mul_mat.cpp#L882). It compiles the external source locally and exports three functions from a separate dynamic library. The original llama.cpp backend and Telluda GPU plugin retain their own tensor objects and allocators.
+
+The [host code](../llm/fast/iqk_host.h) assigns independent expert tiles to the existing thread pool. Each IQK call uses a single worker within its tile. The [bridge](../llm/fast/iqk_bridge.cpp) converts the host's 292-byte Q8_K blocks to the fork's 296-byte layout, including its extra scaled sum. It preserves the quantized activation values. The optional dense path converts FP32 input to Q8_2_X4, using smaller quantization groups than host Q8_K. It applies only to compatible single-vector Q4_K and Q6_K projections. Both modes keep ten complete IQ2 blocks and the output layer on the Radeon.
+
+### Numerical checks
+
+The [test driver](../llm/fast/test_iqk.py) compares each output tensor against the original CPU plugin. Each value below is the largest ratio of the Euclidean norm of the difference to the Euclidean norm of the reference. The synthetic inputs use a fixed seed and one, four, six and eight CPU threads. Expert tests use both projection shapes, including a repeated expert and a masked slot. Dense tests use 512 output rows and input widths 256, 2,048 and 8,192.
+
+| Weight format | Output tensors | Maximum relative L2 error |
+|---|---:|---:|
+| IQ2_XXS | 8 | 2.212 × 10⁻⁷ |
+| IQ2_XS | 8 | 2.222 × 10⁻⁷ |
+| IQ2_S | 8 | 2.895 × 10⁻⁷ |
+| IQ3_XXS | 8 | 2.566 × 10⁻⁷ |
+| Q4_K | 12 | 0.00531 |
+| Q6_K | 12 | 0.00517 |
+
+The regression limits of 10⁻⁶ for the expert tests and 0.02 for the dense tests are local test tolerances. These checks do not measure language model quality.
+
+### Full-model IQK comparison
+
+The [six checked requests](checked/iq2-ik-ab/results.jsonl) used UD-IQ2_XXS, six CPU threads, ten GPU blocks, one slot, a 25-token prompt, four warm-up tokens and 32 generated tokens. Rates cover the 31 decode steps following the first token. The benchmark checked actual kernel dispatch from each server log. All six responses matched the same [CPU reference](checked/quant2/cpu-8-10-0.txt) byte for byte, and all 12 GPU SSM checks passed.
+
+| Test order | Mode | CPU speed limit by request | Decode tokens/s |
+|---|---|---|---|
+| 1 | [iqk](checked/iq2-ik-ab/iqk-6-10.log) | 35% → 31%, 31% → 29% | 5.05, 4.79 |
+| 2 | [workers](checked/iq2-ik-ab/workers-6-10.log) | 27% → 27%, 29% → 27% | 3.91, 4.04 |
+| 3 | [iqk-all](checked/iq2-ik-ab/iqk-all-6-10.log) | 25% → 25%, 27% → 27% | 3.57, 3.93 |
+
+Every request exhausted the 30-second cooldown. The CPU speed limits varied with test order. These results establish that the kernels executed on this model and reproduced the fixed text. The timings cannot establish a speed advantage over the worker baseline. The earlier 9.50 tokens/s worker result used a 100% CPU limit at both measurement boundaries.
+
+With both plugins built and the first IQ2 shard selected, reproduce the diagnostic run in a fresh directory.
+
+```sh
+python3 bench/mtp/check.py bench/checked/new-ik --modes iqk workers iqk-all \
+  --threads 6 --fa off --poll 10 --cooldown 30 --repeats 2 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+```
+
+### IQK rerun after CPU recovery
+
+The [rerun](checked/iq2-ik-fresh/results.jsonl) began with a 100% macOS CPU speed limit. It used the same IQ2 model, six threads, ten GPU blocks, fixed 25-token prompt, one slot, four-token warm-up and two greedy 32-token responses per mode. The cooldown allowance increased from 30 to 90 seconds per request. All six responses matched the CPU reference byte for byte, and all 12 GPU SSM checks passed.
+
+| Mode in test order | CPU speed limit before → after each request | Decode tokens/s | Mean decode tokens/s | End-to-end tokens/s |
+|---|---|---:|---:|---:|
+| [IQK experts](checked/iq2-ik-fresh/iqk-6-10.log) | 100% → 100%, 100% → 100% | 8.61, 8.58 | 8.59 | 6.30 |
+| [Worker baseline](checked/iq2-ik-fresh/workers-6-10.log) | 100% → 100%, 100% → 85% | 8.12, 7.41 | 7.76 | 5.62 |
+| [IQK experts and dense projections](checked/iq2-ik-fresh/iqk-all-6-10.log) | 83% → 68%, 75% → 60% | 8.81, 8.80 | 8.81 | 6.44 |
+
+Means use unrounded rates from 31 timed decode steps per response. End-to-end throughput divides 64 generated tokens by the [combined request duration](checked/iq2-ik-fresh/batches.jsonl), including prompt processing and HTTP. Both combined IQK requests exhausted their cooldown. The combined mode had the highest observed mean, but the different CPU limits, fixed test order and two responses per mode preclude a reliable speedup estimate.
