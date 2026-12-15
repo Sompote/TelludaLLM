@@ -24,6 +24,9 @@ def build(work, out, workers):
     subprocess.run(["patch", "-s", "-o", patched, source, HERE / patch],
                    cwd=work, check=True)
 
+    if workers:
+        shutil.copy2(HERE / "fused_moe.h", work)
+
     # Reuse the host ABI, include paths and optimizations. Keep all output local.
     original_obj = args[args.index("-o") + 1]
     flags = args[:args.index("-MD")]

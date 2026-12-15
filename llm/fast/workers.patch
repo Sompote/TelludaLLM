@@ -49,3 +49,32 @@
      if (ith == 0) {
          // initialize matrix_row_counts
          memset(matrix_row_counts, 0, n_as*sizeof(int64_t));
+@@ -3217,6 +3259,8 @@
+ }
+
+
++#include "fused_moe.h"
++
+ // Try to fuse the current node with subsequent nodes for better performance.
+ // Returns the number of nodes skipped by fusion (>=1), or 0 if no fusion was applied.
+ static bool ggml_cpu_disable_fusion = false;  // initialized once in ggml_cpu_init(), read-only afterwards
+@@ -3232,6 +3276,10 @@
+     }
+
+     struct ggml_tensor * node = cgraph->nodes[node_n];
++
++    if (telluda_fuse_moe && node->op == GGML_OP_MUL_MAT_ID && telluda_try_moe(cgraph, node_n, params)) {
++        return 2;
++    }
+
+     if (node->op == GGML_OP_RMS_NORM) {
+         // RMS_NORM + MUL fusion
+@@ -4091,6 +4139,8 @@
+         {
+             const char * env = getenv("GGML_CPU_DISABLE_FUSION");
+             ggml_cpu_disable_fusion = (env != NULL && atoi(env) == 1);
++            env = getenv("TELLUDA_FUSED_MOE");
++            telluda_fuse_moe = env && strcmp(env, "1") == 0;
+         }
+
+         is_first_call = false;

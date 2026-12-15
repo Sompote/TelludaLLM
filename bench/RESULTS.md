@@ -357,3 +357,56 @@ python3 bench/mtp/check.py bench/checked/new-repack --modes repacked workers \
   --threads 6 --fa off --poll 10 --cooldown 0 --repeats 2 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```
+
+## Fused CPU expert projections
+
+The [ik_llama.cpp CPU implementation](https://github.com/ikawrakow/ik_llama.cpp/blob/cbccaf356e139553a06ad11f0ff22e77378ab524/ggml/src/ggml.c#L20020) combines the gate and up projections and activation. Telluda’s [local adaptation](../llm/fast/fused_moe.h) quantizes one input once, distributes paired 64-row tiles across the CPU pool and applies the host SwiGLU routine to thread-local results. The down projection stays separate. The code uses the original llama.cpp dot products. It requires matching IQ2_XXS or IQ2_XS weights, eight selected experts, one token and no external use of either intermediate. Other graphs fall back to ordinary execution.
+
+After cooling, macOS reported a 100% CPU speed limit before and after a [synthetic six-worker test](checked/iq2-fused-ab/kernel.csv). Each type used eight distinct experts with repeated input and weights. After three warm-up calls per mode, 12 pairs alternated the execution order. Each observation averaged ten graph executions. Marking the gate as an output forces the unfused path. The test checks the intermediate and compares final outputs byte for byte.
+
+| Type | Median unfused µs | Median fused µs | Pairs favoring fusion |
+|---|---:|---:|---:|
+| IQ2_XXS | 490.99 | 480.36 | 7/12 |
+| IQ2_XS | 480.34 | 481.72 | 6/12 |
+
+These small mixed differences do not establish a consistent speedup. The earlier [full-model test](checked/iq2-fused-ab/results.jsonl) matched the CPU reference on all four responses. The CPU speed limit fell from 79% to 45% during fused execution and from 37% to 27% during the baseline. The [reverse run](checked/iq2-fused-ba/results.jsonl) stopped after one baseline request to allow cooling. The [fresh IQ2 benchmark](#fresh-iq2-benchmark) below repeats the comparison after CPU recovery.
+
+```sh
+python3 llm/fast/build.py --workers
+llm/fast/test_workers.sh
+TELLUDA_FUSED_MOE=1 llm/fast/build/test_workers "$PWD/llm/fast/build/workers/libggml-cpu.so" --bench
+```
+
+## Fresh IQ2 benchmark
+
+On 15 December 2026, the Mac reported a 100% CPU speed limit before the first run. I tested Qwen4-35B-A3B UD-IQ2_XXS with six CPU workers, ten GPU blocks, 3,225.71 MiB of GPU weights, one server slot and no weight repacking. The server logs confirmed that both modes used the worker queue and only `fused` activated gate, up and SwiGLU fusion. Each server generated four warm-up tokens, then answered the same 25-token prompt twice with prompt caching disabled and greedy decoding.
+
+### First run
+
+The [request records](checked/iq2-fresh-ab/results.jsonl) show 100% CPU speed limits before and after all four requests. The benchmark samples the boundaries of each request, so a brief change during generation could go undetected.
+
+| Mode | Decode tokens/s | Mean decode tokens/s | End-to-end tokens/s |
+|---|---:|---:|---:|
+| [workers](checked/iq2-fresh-ab/workers-6-10.log) | 9.43, 9.58 | 9.50 | 6.85 |
+| [fused](checked/iq2-fresh-ab/fused-6-10.log) | 9.34, 9.43 | 9.38 | 6.75 |
+
+Prompt processing provided the first token. Each decode rate divides 31 by the server’s decode time in seconds. The means use rates calculated before rounding. End-to-end rates divide 64 generated tokens by the [combined request time](checked/iq2-fresh-ab/batches.jsonl) including prompt processing and HTTP overhead. The 1.3% lower mean with fusion is too small to establish a consistent difference with two requests per mode.
+
+### Reverse order
+
+In the [second run](checked/iq2-fresh-ba/results.jsonl), fusion produced 9.25 and 9.65 tokens/s with CPU speed limits of 100% → 97% and 100% → 89%. The worker baseline produced 8.12 and 8.90 tokens/s at 62% → 52% and 64% → 56%. Both baseline requests exhausted the cooldown period. The unequal limits prevent a direct comparison, so these observations are excluded from the first table.
+
+Across both orders all eight generated responses matched the [IQ2 CPU reference](checked/quant2/cpu-8-10-0.txt) byte for byte. All 16 SSM checks passed. This test covers a single prompt and short responses.
+
+### Reproduction
+
+With `QWEN_MODEL` set to the first IQ2 shard and the worker plugin built, run each command in a fresh output directory. The benchmark waits up to 120 seconds before each request for the CPU speed limit to reach 100%. It records the request even if that wait expires.
+
+```sh
+for order in ab ba; do
+  if [ "$order" = ab ]; then set -- workers fused; else set -- fused workers; fi
+  python3 bench/mtp/check.py "bench/checked/new-fresh-$order" --modes "$@" \
+    --threads 6 --fa off --poll 10 --cooldown 120 --repeats 2 \
+    --reference bench/checked/quant2/cpu-8-10-0.txt
+done
+```

@@ -18,7 +18,9 @@ fi
 case ${MODE:-gpu} in
   cpu) DEV=(-dev none) ;;
   head) DEV=(-dev CUDA0 -ngl 1 --no-op-offload) ;;
-  resident|workers|repacked)
+  resident|workers|repacked|fused)
+    unset TELLUDA_FUSED_MOE
+    [[ $MODE == fused ]] && export TELLUDA_FUSED_MOE=1
     repack=(--no-repack)
     [[ $MODE == repacked ]] && repack=(--no-host --repack)
     if [[ $MODE != resident ]]; then

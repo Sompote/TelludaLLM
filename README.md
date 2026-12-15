@@ -6,9 +6,18 @@ TelludaLLM runs **Qwen4-35B-A3B** on a 2019 Intel MacBook Pro with 32 GB of RAM 
 
 ## Checked results
 
-**Six CPU workers and ten GPU blocks averaged 8.72 decode tokens/s** on two short IQ2 responses. The fastest response reached 9.05 tokens/s. Sustained performance remains unmeasured, and the 15 tokens/s target remains open.
+**Six CPU workers and ten GPU blocks averaged 9.50 decode tokens/s** in the [15 December 2026 IQ2 benchmark](bench/RESULTS.md#fresh-iq2-benchmark). The quick start uses `MODE=workers`. Fusing the expert gate, up projection and SwiGLU activation showed no clear speed advantage in this short test.
 
-### Single conversation with IQ2
+| Mode | Decode tokens/s by request | Mean decode tokens/s | End-to-end tokens/s |
+|---|---:|---:|---:|
+| [`workers`](bench/checked/iq2-fresh-ab/workers-6-10.log) | 9.43, 9.58 | **9.50** | 6.85 |
+| [`fused`](bench/checked/iq2-fresh-ab/fused-6-10.log) | 9.34, 9.43 | 9.38 | 6.75 |
+
+Each mode generated two 32-token responses to the same 25-token prompt in one server slot. The macOS CPU speed limit was 100% before and after each request. The mean uses the unrounded rates for 31 decode steps per response. [End-to-end throughput](bench/checked/iq2-fresh-ab/batches.jsonl) includes prompt processing and HTTP overhead.
+
+In the [reverse-order run](bench/RESULTS.md#reverse-order), the CPU speed limit fell during generation, so the table excludes that run. Across both orders, all eight responses matched the IQ2 CPU reference byte for byte and all 16 GPU kernel checks passed. Sustained performance remains unmeasured. The 15 tokens/s target remains open.
+
+### Earlier IQ2 scheduling and repacking tests
 
 | Mode | CPU scheduling | Decode tokens/s | Mean tokens/s |
 |---|---|---:|---:|
@@ -54,9 +63,22 @@ python3 bench/mtp/ask.py 8099 32 response.txt
 
 To return to the default model, stop the server and run `unset QWEN_MODEL` in its terminal. To run on the CPU, use `MODE=cpu FA=off bench/mtp/serve.sh -np 1 --poll 10`.
 
-### Reproduce the worker comparison
+### Reproduce the fused MoE comparison
 
 Stop the interactive server first to release GPU memory. With the IQ2 path still exported, use the [saved CPU reference](bench/checked/quant2/cpu-8-10-0.txt) for the fixed prompt.
+
+```sh
+llm/fast/test_workers.sh
+python3 bench/mtp/check.py bench/checked/new-iq2-fusion --modes workers fused \
+  --threads 6 --fa off --poll 10 --repeats 2 --cooldown 120 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+```
+
+The [kernel test](llm/fast/test_workers.sh) compares the worker plugin with the original CPU backend. The full-model benchmark checks that fusion activates only in `fused` mode. It waits up to 120 seconds before each request for the CPU speed limit to recover. If the wait expires, it still records the request. Inspect `cpu_limit` in `results.jsonl` before comparing speeds. See the [two-order benchmark instructions](bench/RESULTS.md#reproduction) to repeat both runs.
+
+### Reproduce the worker comparison
+
+To isolate the worker queue, compare `resident` and `workers` with fusion disabled in both modes.
 
 ```sh
 python3 bench/mtp/check.py bench/checked/new-workers --modes resident workers \
@@ -88,6 +110,7 @@ Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Qwe
 | `cpu` | CPU reference for the selected GGUF files. |
 | `resident` | The Radeon runs the final ten IQ2 blocks or six IQ3 blocks and the output layer. The CPU runs the earlier blocks. |
 | `workers` | Uses the same placement as `resident` and [shares CPU expert work](#parallel-cpu-workers) across the llama.cpp thread pool. |
+| `fused` | Experimental [CPU gate, up and SwiGLU fusion](bench/RESULTS.md#fused-cpu-expert-projections) for single-token IQ2_XXS and IQ2_XS expert pairs. Rebuild the worker plugin before use. |
 | `repacked` | Uses the worker queue and [repacks eligible CPU weights](bench/RESULTS.md#cpu-weight-repacking) for vector operations. Experimental. |
 | `experts` | Radeon evaluates the selected experts in all 40 blocks. The CPU manages a cache of expert weights on the GPU. |
 | `gpu` (default) | Radeon runs dense operations and routing. CPU evaluates the routed experts. |

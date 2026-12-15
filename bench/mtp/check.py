@@ -14,7 +14,7 @@ from ask import complete, format_timing
 
 HERE = Path(__file__).resolve().parent
 LLM = HERE.parents[1] / "llm"
-WORKER_MODES = ("workers", "repacked")
+WORKER_MODES = ("workers", "repacked", "fused")
 RESIDENT_MODES = ("resident", *WORKER_MODES)
 
 
@@ -152,6 +152,10 @@ def run(args, mode, reference):
                 placement = check_resident(warmup)
                 if mode in WORKER_MODES and f"Telluda CPU expert queue: {args.threads} workers," not in warmup:
                     raise RuntimeError(f"CPU expert queue inactive, inspect {prefix}.log")
+                fused = f"Telluda fused MoE: gate + up + SwiGLU, {args.threads} workers" in warmup
+                if fused != (mode == "fused"):
+                    raise RuntimeError(f"Unexpected MoE fusion state, inspect {prefix}.log")
+                placement["fused_moe"] = fused
                 packed = sum(map(float, re.findall(r"CPU_REPACK model buffer size\s*=\s*([\d.]+) MiB", warmup)))
                 if (packed > 0) != (mode == "repacked"):
                     raise RuntimeError(f"Unexpected CPU weight repacking, inspect {prefix}.log")
