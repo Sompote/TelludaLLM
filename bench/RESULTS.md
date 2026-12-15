@@ -149,3 +149,100 @@ The faulty state is also slow: warm Q8_0 2048x2048 mat-vec 415 us (healthy, 14 D
 - Hand-edited shader bisect of the Q8_0 kernel (t15/mslv_*): barriers 0 %, warp shuffles ~5 %, dp4a ~20 %, loop 85 %.
 - TELLUDA_KEEPALIVE no longer changes kernel time in this state. Telluda cannot hold more than ~6 whole layers
   (heap clamped to Metal max buffer length ~3.5 GB, ggml-cuda allocates the weights as one buffer).
+
+## Telluda after restart, 15 December 2026
+
+The fastest observed single-stream decode took 132.11 ms per step (7.57 tokens/s). The 20 tokens/s target requires 50 ms per step. That run passed both GPU checks and generated coherent text, but diverged from the CPU reference after “The user is”. The measurements below do not establish a speedup. CPU limits varied across runs and each GPU configuration has only one observation at each polling level.
+
+The test used the same two IQ3_XXS shards, llama.cpp b59625c, eight threads, one slot, 4096 context, the 25-token prompt in [ask.py](mtp/ask.py), greedy sampling, and prompt caching disabled. A four-token warm-up preceded measurement. The server's generation rate counts 31 decode steps for 32 output tokens because prompt processing produces the first token. Each timed Telluda request passed the AMD SSM test immediately before and after generation with zero NaNs and zero errors above 1e-4 in 65,536 values. The exact-match column compares the entire response against the first CPU response with the same requested flash attention (FA) flag. The server logged an FA fallback for the GPU attention path with FA requested.
+
+| Run directory | Configuration | FA requested | Poll | CPU limit (%) | Decode tokens/s | CPU text match |
+|---|---|---|---:|---|---:|---|
+| [base](checked/base/results.jsonl) | CPU | on | 50 | 100→100, 100→100 | 4.73, 7.19 | reference, yes |
+| base | Telluda dense | on | 50 | 100→87 | 7.57 | no |
+| [off](checked/off/results.jsonl) | CPU | off | 50 | 100→89, 100→85 | 6.07, 6.89 | reference, yes |
+| off | Telluda direct loads | off | 50 | 100→83 | 6.49 | no |
+| [lowpoll](checked/lowpoll/results.jsonl) | Telluda direct loads with CPU router | on | 0 | 45→39 | 4.40 | yes |
+| lowpoll | Telluda direct loads | on | 0 | 35→31 | 4.07 | no |
+| lowpoll | Telluda output layer only | on | 0 | 31→29 | 3.57 | yes |
+| [retest](checked/retest/results.jsonl) | Telluda direct loads with CPU router | on | 1 | 41→35 | 4.62 | yes |
+
+The CPU references themselves differed by one word with the FA flag changed. Direct loads with FA off matched the FA-on CPU text. With FA on, the standard Telluda and direct-load runs produced identical text. A single greedy comparison cannot determine the source of these differences or establish model-wide numerical accuracy.
+
+The [direct](checked/lowpoll/direct-8-0.log) and [CPU router](checked/lowpoll/router-8-0.log) modes each made 3,275 device-to-host reads across initialization, warm-up and the measured request. The [output-only](checked/lowpoll/head-8-0.log) configuration reduced this to 37 while leaving the transformer blocks on the CPU. Earlier, an [output-only attempt](checked/placement/head-8-50.log) ended before timing because the CPU limit stayed below 100 for 120 seconds. Subsequent runs record the actual limit after a bounded wait.
+
+To repeat the router retest against the saved reference, run from the repository root with a new output directory.
+
+```sh
+python3 bench/mtp/check.py bench/checked/repeat --modes router --poll 1 --cooldown 90 --fa on --reference bench/checked/base/cpu-8-50-0.txt
+```
+
+## Telluda transfer experiment
+
+Qwen4 uses 40 transformer blocks during ordinary decoding. Block 40 is the optional multi-token prediction block. With the router on the CPU, ggml requested two CPU copies of the same contiguous GPU activation in each ordinary block. The [scheduler change](../llm/fast/stream.patch) checks the backend, buffer, data address, type, layout and length before reusing one read for both inputs. It queues the transfer on the producing stream before synchronization. Telluda stages host writes immediately, so the GPU can execute those writes in the same command buffer as their consumers.
+
+An experimental CPU kernel assigned each routed expert to one thread through gate, up, SwiGLU and down projections. The [verification run](checked/fusiontest/verify-8-0.log) compared fused outputs byte for byte against the regular operations. The first [timing comparison](checked/ab/results.jsonl) showed a slowdown from 1.91 to 1.67 tokens/s with expert fusion and duplicate read elimination. Mean CPU split computation rose from 209 to 269 ms per decode step. The delivered stream mode uses the original CPU kernels.
+
+The final comparison used a single server slot, direct loads on the Radeon, CPU routing, no repacking, polling disabled, and the same 25-token prompt, 4-token warm-up and 32-token greedy response as above. Timings exclude prefill and use 31 decode steps per response. I ran two consecutive requests per server, stream first at eight threads and control first at four. The [CPU reference](checked/base/cpu-8-50-0.txt) was fixed across configurations. All results are diagnostic because macOS limited the CPU to 20% at measurement boundaries. Load varied during the tests.
+
+| Threads | Mode | Generation, tokens/s | Mean | Device-to-host reads per server |
+|---:|---|---|---:|---:|
+| 8 | [Control](checked/stream/control-8-0.log) | 1.91, 1.89 | 1.90 | 6,097 |
+| 8 | [Stream](checked/stream/stream-8-0.log) | 2.19, 1.75 | 1.97 | 3,220 |
+| 4 | [Control](checked/four/control-4-0.log) | 2.14, 1.31 | 1.72 | 6,097 |
+| 4 | [Stream](checked/four/stream-4-0.log) | 2.23, 1.70 | 1.97 | 3,220 |
+
+Means use unrounded rates from server timings. All eight responses matched the reference byte for byte, and all 16 SSM checks passed. The stream scheduler reused 40 transfers per decode step. The per-server counts include startup, warm-up and both timed requests. Total reads fell by 47.2%, with read volume falling from 426.5 to 380.5 MB. Much of the time spent waiting for reads includes the preceding GPU computation, so reducing the number of reads has a smaller effect on latency.
+
+Mean generation increased by 3.4% with eight threads and 14.1% with four. Two observations per configuration under varying load give limited evidence about the size or repeatability of either speed change. The fastest stream response took 449 ms per decode step, including about 220 ms in CPU graph execution and 158 ms waiting for inputs to CPU graph segments. The target is 50 ms per step. Full-speed performance remains unmeasured for the new scheduler.
+
+The eight-thread experiment used an isolated launcher with the experimental CPU fusion disabled. The four-thread experiment used the delivered scheduler library with the existing server and CPU plug-in. To reproduce the latter after running `python3 llm/fast/build.py`, use
+
+```sh
+python3 bench/mtp/check.py bench/checked/repeat-four --modes control stream --threads 4 --repeats 2 --poll 0 --cooldown 0 --fa on --reference bench/checked/base/cpu-8-50-0.txt
+```
+
+## GPU expert cache
+
+On 15 December 2026, I tested llama.cpp’s MoE cache through Telluda on the Radeon Pro 5500M. The [initial trial](checked/experts/experts-8-0.log) used a 640 MiB cache budget and a 32-token microbatch limit. Two groups had only 95 slots each, fewer than the 168 slots needed to guarantee coverage of a 21-token prompt segment with eight experts per token. The [single response](checked/experts/results.jsonl) matched the CPU reference at 3.14 tokens/s with the CPU speed limit falling from 37% to 29%.
+
+The delivered `MODE=experts` uses an 896 MiB budget and eight-token microbatches. The [server log](checked/experts896/experts-8-0.log) reports 893.60 MiB allocated across 40 blocks. The three groups had 406, 134 and 134 slots, each sufficient for the maximum of 64 selections in one block per microbatch. The CPU manages the cache and stages uploads. The GPU computes selected experts, including misses.
+
+The test used eight threads, one slot, a 4,096-token context, polling disabled and the same 25-token prompt as the transfer experiment. Flash attention fell back to disabled. A four-token warm-up took 147 seconds including prompt processing and cold compilation. Each measured response used greedy decoding with 31 timed decode steps for 32 output tokens.
+
+| Request | CPU speed limit | Prompt tokens/s | Decode tokens/s | CPU text match |
+|---|---|---:|---:|---|
+| [First](checked/experts896/experts-8-0-0.txt) | 25% → 20% | 3.69 | 2.03 | Yes |
+| [Second](checked/experts896/experts-8-0-1.txt) | 20% → 20% | 3.01 | 1.99 | Yes |
+
+Both [responses and kernel checks](checked/experts896/results.jsonl) passed against the [CPU text](checked/base/cpu-8-50-0.txt) and the SSM tolerance. Across warm-up and both requests, the cache recorded 14,082 hits and 20,320 misses, with zero misses computed on the CPU. The 40.93% hit rate left 26,817.93 MiB of expert uploads. The differing CPU limits and small sample preclude a speedup claim.
+
+```sh
+python3 bench/mtp/check.py bench/checked/repeat-experts --modes experts --reference bench/checked/base/cpu-8-50-0.txt --poll 0 --cooldown 0 --repeats 2
+```
+
+## Two-bit versus three-bit Qwen4
+
+The [Unsloth IQ2 release](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-IQ2_XXS) and [IQ3 release](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-IQ3_XXS) use mixed precision. Both have the same 11,520,258,240-byte embedding shard. The IQ2 first shard passed SHA-256 verification against the published LFS object ID `a3279790ac5ed52479275f9d7877f473f98261620541184d51a46d4414e2cc3b`.
+
+| Weight data | UD-IQ3_XXS | UD-IQ2_XXS |
+|---|---:|---:|
+| Both GGUF files, decimal GB | 28.74 | 23.40 |
+| Routed experts in 40 active blocks, MiB | 13,520 | 8,880 |
+| Selected expert weights per decode step, MiB | 422.5 | 277.5 |
+| Dense weights, router and output, MiB | 2,149.92 | 1,698.79 |
+| GPU model buffer with six complete blocks and output, MiB | 2,795.12 | 2,109.61 |
+
+For each tensor in the first shard, multiply the element count by the encoded bytes per quantization block and divide by the elements per block. Exclude `blk.40.*` and `token_embd.weight`. Sum tensors containing `_exps.` separately and multiply that sum by 8/256 to estimate the active expert weights. Adding the remaining dense, router and output tensors gives 2,572.42 versus 1,976.29 MiB per step, a 23.2% reduction in logical weight data. Runtime memory traffic also depends on caching, dequantization and kernel access patterns.
+
+For this test, `MODE=resident` sets `-ngl 8` because llama.cpp counts the output and the unused prediction block. The final six active blocks and output use GPU memory for the lifetime of the server. The first 34 blocks run on the CPU. Both quantizations produced two graph segments. The test used eight threads, one slot, polling at 10, flash attention disabled, a 4,096-token context, the same 25-token prompt, a four-token warm-up and 31 timed decode steps per 32-token greedy response. Each GPU response is compared with its own quantization’s CPU text. A mismatch stops further repeats of that mode.
+
+| Test order | CPU tokens/s | Telluda tokens/s | CPU speed limit during Telluda | GPU text matched same-quantization CPU |
+|---|---|---|---|---|
+| [IQ3 during IQ2 download](checked/quant3/results.jsonl) | 1.74, 2.10 | 2.14 | 20% → 20% | No |
+| [IQ2](checked/quant2/results.jsonl) | 3.81, 3.35 | 3.48, 3.52 | 22% → 22% both times | Yes, both |
+| [IQ3 after download](checked/quant3-repeat/results.jsonl) | 1.83, 2.67 | 2.25 | 22% → 20% | No |
+
+All GPU kernel checks passed. In both IQ3 tests, Telluda generated “one-dimensional theory” where the CPU generated “one-dimensional consolidation theory”. The two [IQ2 GPU responses](checked/quant2/resident-8-10.log) matched the [IQ2 CPU response](checked/quant2/cpu-8-10-0.txt) byte for byte. The IQ2 and IQ3 references themselves differed. One prompt cannot establish how quantization affects answer quality.
+
+IQ2 was faster in these throttled tests. Its mean Telluda rate of 3.50 tokens/s was similar to its CPU mean of 3.58 tokens/s. The sample size, background load and changing CPU limits preclude an estimate of full-speed performance. Reproduce the test with the [launcher instructions](../README.md#keep-six-complete-blocks-on-the-gpu) and `--cooldown 0` to skip waiting for CPU recovery.

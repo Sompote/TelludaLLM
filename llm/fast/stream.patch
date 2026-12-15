@@ -1,0 +1,114 @@
+--- ggml-backend.cpp
++++ ggml-backend.cpp
+@@ -2350,11 +2350,56 @@
+     }
+ }
+
++static bool is_telluda(ggml_backend_t backend) {
++    const char * description = ggml_backend_dev_description(ggml_backend_get_device(backend));
++    return description && strstr(description, "(Telluda") != nullptr;
++}
++
++// The CPU router and expert projections consume two shapes of the same state.
++// Queue the read on the producer's stream, so the kernels and the transfer
++// share a Metal command buffer. Wait once before touching the host copy.
++static bool telluda_read_pair(ggml_backend_sched_t sched, ggml_backend_sched_split * split) {
++    if (split->n_inputs != 2 || sched->n_copies != 1 || sched->n_prefetched ||
++        ggml_backend_dev_type(ggml_backend_get_device(sched->backends[split->backend_id])) != GGML_BACKEND_DEVICE_TYPE_CPU) {
++        return false;
++    }
++    ggml_tensor * first = split->inputs[0].tensor;
++    ggml_tensor * second = split->inputs[1].tensor;
++    if (first->data != second->data || !first->buffer || first->buffer != second->buffer ||
++        first->type != GGML_TYPE_F32 || second->type != GGML_TYPE_F32 ||
++        !ggml_is_contiguous(first) || !ggml_is_contiguous(second) ||
++        ggml_nelements(first) != ggml_nelements(second) ||
++        !ggml_backend_sched_split_input_requires_copy(sched, &split->inputs[1]) ||
++        ggml_backend_buffer_get_usage(first->buffer) != GGML_BACKEND_BUFFER_USAGE_COMPUTE) {
++        return false;
++    }
++    ggml_backend_t producer = ggml_backend_sched_get_tensor_backend(sched, first);
++    if (!producer || producer != ggml_backend_sched_get_tensor_backend(sched, second) ||
++        ggml_backend_buffer_get_type(first->buffer) != ggml_backend_get_default_buffer_type(producer) ||
++        !is_telluda(producer)) {
++        return false;
++    }
++    const ggml_tensor * src = split->inputs[0].copy;
++    ggml_tensor * dst = split->inputs[1].copy;
++    if (!ggml_backend_buffer_is_host(src->buffer) || !ggml_backend_buffer_is_host(dst->buffer)) {
++        return false;
++    }
++    const size_t size = ggml_nbytes(first);
++    ggml_backend_tensor_get_async(producer, first, src->data, 0, size);
++    ggml_backend_synchronize(producer);
++    memmove(dst->data, src->data, size);
++    return true;
++}
++
+ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t sched) {
+     GGML_ASSERT(sched);
+     struct ggml_backend_sched_split * splits = sched->splits;
+
+     int prev_backend_id = -1;
++    const bool optimize = getenv("TELLUDA_STREAM") != nullptr;
++    const bool profile = getenv("TELLUDA_STATS") != nullptr;
++    int64_t cpu_us = 0, read_us = 0, submit_us = 0;
++    int reused = 0;
+
+     for (int split_id = 0; split_id < sched->n_splits; split_id++) {
+         struct ggml_backend_sched_split * split = &splits[split_id];
+@@ -2373,15 +2418,24 @@
+
+         // copy the input tensors to the split backend
+         // the weights in host memory are copied last, so that the copy callback can read the other inputs of the split
++        const bool cpu = ggml_backend_dev_type(ggml_backend_get_device(split_backend)) == GGML_BACKEND_DEVICE_TYPE_CPU;
++        const int64_t start = profile ? ggml_time_us() : 0;
+         bool host_read_pending = false;
+         for (int input_id = 0; input_id < split->n_inputs; input_id++) {
+             struct ggml_tensor * input = split->inputs[input_id].tensor;
+             if (!ggml_backend_sched_is_host_weight(input) && ggml_backend_sched_split_input_requires_copy(sched, &split->inputs[input_id])) {
++                if (optimize && input_id == 0 && telluda_read_pair(sched, split)) {
++                    ++input_id;
++                    ++reused;
++                    continue;
++                }
+                 host_read_pending |= ggml_backend_sched_copy_input(sched, split, input_id);
+             }
+         }
+         // the host data of async copies can be overwritten by later splits or by the user after this function returns
+-        if (host_read_pending) {
++        // Telluda copies host inputs into its private staging ring during set_tensor_async.
++        // Queue that upload with its consuming kernels on the same Metal queue.
++        if (host_read_pending && !(optimize && is_telluda(split_backend))) {
+             ggml_backend_synchronize(split_backend);
+         }
+         // after the copies above, which may read host memory reused by the copies of the next split
+@@ -2394,6 +2448,7 @@
+             }
+         }
+
++        const int64_t ready = profile ? ggml_time_us() : 0;
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+@@ -2438,7 +2493,20 @@
+             ggml_backend_event_record(sched->events[split_backend_id][sched->cur_copy], split_backend);
+         }
+
++        if (profile) {
++            const int64_t done = ggml_time_us();
++            if (cpu) {
++                cpu_us += done - ready;
++                read_us += ready - start;
++            } else {
++                submit_us += done - start;
++            }
++        }
+         prev_backend_id = split_backend_id;
++    }
++    if (profile && sched->n_splits > 40) {
++        fprintf(stderr, "Telluda splits: cpu=%lld read=%lld submit=%lld us reuse=%d\n",
++                (long long) cpu_us, (long long) read_us, (long long) submit_us, reused);
+     }
+
+     return GGML_STATUS_SUCCESS;

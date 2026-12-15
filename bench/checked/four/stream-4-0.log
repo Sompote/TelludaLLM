@@ -1,0 +1,143 @@
+0.00.213.922 I srv  llama_server: initializing ...
+0.00.214.049 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.217.807 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.220.841 I srv    load_model: loading model '$HOME/models/qwen4-35b/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf'
+0.07.030.133 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.10.270.822 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.10.270.861 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.10.270.930 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.10.271.094 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.10.271.109 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.10.271.179 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.10.271.666 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.10.271.855 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.10.271.985 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.10.272.137 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.10.272.370 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.10.272.387 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.10.272.405 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.10.272.473 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.10.272.529 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.10.272.543 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.10.272.560 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.10.272.614 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.10.272.722 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.10.272.776 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.10.272.833 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.10.272.890 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.10.272.945 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.10.272.998 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.10.273.055 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.10.273.118 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.10.273.134 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.10.273.151 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.10.273.167 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.10.273.225 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.16.004.220 W resolve_fused_ops: layer 3 is assigned to device CUDA0 but Flash Attention over K/V rows is assigned to device CPU (usually due to missing support)
+0.16.004.238 W resolve_fused_ops: Flash Attention over K/V rows not supported, set to disabled
+0.16.169.776 I cmn          init: llama threadpool init, n_threads = 4
+Telluda splits: cpu=810437 read=443419 submit=8762223 us reuse=40
+0.26.944.801 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.26.968.948 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.26.969.293 I srv  server_run_i: model loaded
+0.26.970.077 I srv  server_on_li: listening on http://127.0.0.1:18099
+0.27.360.897 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.27.360.975 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Telluda splits: cpu=4736741 read=2176822 submit=392389 us reuse=40
+0.34.695.809 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     21, progress = 0.84, t =   7.33 s / 2.86 tokens per second
+Telluda splits: cpu=789265 read=484827 submit=84207 us reuse=40
+Telluda splits: cpu=225175 read=131406 submit=131564 us reuse=40
+Telluda splits: cpu=256477 read=142127 submit=49458 us reuse=40
+Telluda splits: cpu=301174 read=155768 submit=52082 us reuse=40
+0.37.850.213 I slot print_timing: id  0 | task 0 | prompt eval time =    8941.28 ms /    25 tokens (  357.65 ms per token,     2.80 tokens per second)
+0.37.850.229 I slot print_timing: id  0 | task 0 |        eval time =    1547.86 ms /     4 tokens (  515.95 ms per token,     1.94 tokens per second)
+0.37.850.232 I slot print_timing: id  0 | task 0 |       total time =   10489.15 ms /    29 tokens
+0.37.850.234 I slot print_timing: id  0 | task 0 |    graphs reused =          2
+0.37.850.236 I slot print_timing: id  0 | task 0 |   graph reallocs =          2    /     0        (same size) / (changed size)
+0.37.850.276 I slot      release: id  0 | task 0 | stop processing: n_tokens = 28, truncated = 0
+0.38.665.389 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.893
+0.38.666.121 I slot launch_slot_: id  0 | task 6 | processing task, is_child = 0
+Telluda splits: cpu=4539932 read=2467107 submit=93770 us reuse=40
+0.45.801.261 I slot print_timing: id  0 | task 6 | prompt processing, n_tokens =     21, progress = 0.84, t =   7.14 s / 2.94 tokens per second
+Telluda splits: cpu=657888 read=552523 submit=47824 us reuse=40
+Telluda splits: cpu=198491 read=138775 submit=43476 us reuse=40
+Telluda splits: cpu=192155 read=139468 submit=48975 us reuse=40
+Telluda splits: cpu=186900 read=153054 submit=45214 us reuse=40
+Telluda splits: cpu=221415 read=145750 submit=43597 us reuse=40
+Telluda splits: cpu=264845 read=143580 submit=47374 us reuse=40
+Telluda splits: cpu=229629 read=138290 submit=48277 us reuse=40
+Telluda splits: cpu=214304 read=138344 submit=43747 us reuse=40
+Telluda splits: cpu=209263 read=151348 submit=43700 us reuse=40
+Telluda splits: cpu=209892 read=138556 submit=45079 us reuse=40
+Telluda splits: cpu=201205 read=150773 submit=40344 us reuse=40
+Telluda splits: cpu=210036 read=138502 submit=51695 us reuse=40
+Telluda splits: cpu=212632 read=138226 submit=44097 us reuse=40
+Telluda splits: cpu=219409 read=134141 submit=49631 us reuse=40
+Telluda splits: cpu=218380 read=156645 submit=50902 us reuse=40
+Telluda splits: cpu=191799 read=150700 submit=49739 us reuse=40
+Telluda splits: cpu=205639 read=141563 submit=44657 us reuse=40
+Telluda splits: cpu=196368 read=153932 submit=43071 us reuse=40
+Telluda splits: cpu=230474 read=151541 submit=54423 us reuse=40
+Telluda splits: cpu=253540 read=167055 submit=49725 us reuse=40
+Telluda splits: cpu=208201 read=143186 submit=43751 us reuse=40
+Telluda splits: cpu=224084 read=150571 submit=47934 us reuse=40
+Telluda splits: cpu=226534 read=165001 submit=51506 us reuse=40
+Telluda splits: cpu=225436 read=186242 submit=42462 us reuse=40
+Telluda splits: cpu=239771 read=263331 submit=52827 us reuse=40
+Telluda splits: cpu=230244 read=170226 submit=46267 us reuse=40
+Telluda splits: cpu=238927 read=171480 submit=55666 us reuse=40
+Telluda splits: cpu=266624 read=189410 submit=53779 us reuse=40
+Telluda splits: cpu=239384 read=184701 submit=56632 us reuse=40
+Telluda splits: cpu=220081 read=198562 submit=47360 us reuse=40
+Telluda splits: cpu=217797 read=144693 submit=51891 us reuse=40
+Telluda splits: cpu=214844 read=147275 submit=44617 us reuse=40
+1.01.235.730 I slot print_timing: id  0 | task 6 | prompt eval time =    8665.23 ms /    25 tokens (  346.61 ms per token,     2.89 tokens per second)
+1.01.235.756 I slot print_timing: id  0 | task 6 |        eval time =   13904.33 ms /    32 tokens (  448.53 ms per token,     2.23 tokens per second)
+1.01.235.759 I slot print_timing: id  0 | task 6 |       total time =   22569.56 ms /    57 tokens
+1.01.235.761 I slot print_timing: id  0 | task 6 |    graphs reused =         32
+1.01.235.764 I slot print_timing: id  0 | task 6 |   graph reallocs =          4    /     0        (same size) / (changed size)
+1.01.235.805 I slot      release: id  0 | task 6 | stop processing: n_tokens = 56, truncated = 0
+1.02.885.030 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.446
+1.03.086.839 I slot launch_slot_: id  0 | task 40 | processing task, is_child = 0
+Telluda splits: cpu=3067183 read=2244550 submit=77419 us reuse=40
+1.08.495.865 I slot print_timing: id  0 | task 40 | prompt processing, n_tokens =     21, progress = 0.84, t =   5.41 s / 3.88 tokens per second
+Telluda splits: cpu=693886 read=480639 submit=53788 us reuse=40
+Telluda splits: cpu=250421 read=204528 submit=53003 us reuse=40
+Telluda splits: cpu=196297 read=167715 submit=44482 us reuse=40
+Telluda splits: cpu=230404 read=195938 submit=51068 us reuse=40
+Telluda splits: cpu=202112 read=157172 submit=45936 us reuse=40
+Telluda splits: cpu=237900 read=147819 submit=50441 us reuse=40
+Telluda splits: cpu=238535 read=210628 submit=60716 us reuse=40
+Telluda splits: cpu=243609 read=239274 submit=50153 us reuse=40
+Telluda splits: cpu=298819 read=310496 submit=50444 us reuse=40
+Telluda splits: cpu=261560 read=257527 submit=54430 us reuse=40
+Telluda splits: cpu=254489 read=212440 submit=50056 us reuse=40
+Telluda splits: cpu=282183 read=300380 submit=50282 us reuse=40
+Telluda splits: cpu=234675 read=277842 submit=56938 us reuse=40
+Telluda splits: cpu=225205 read=294404 submit=69416 us reuse=40
+Telluda splits: cpu=264416 read=276311 submit=51090 us reuse=40
+Telluda splits: cpu=233636 read=218415 submit=56869 us reuse=40
+Telluda splits: cpu=268267 read=273420 submit=52784 us reuse=40
+Telluda splits: cpu=255573 read=299802 submit=55379 us reuse=40
+Telluda splits: cpu=242465 read=306772 submit=49781 us reuse=40
+Telluda splits: cpu=282809 read=285922 submit=58989 us reuse=40
+Telluda splits: cpu=227525 read=293727 submit=62917 us reuse=40
+Telluda splits: cpu=310982 read=211986 submit=66934 us reuse=40
+Telluda splits: cpu=278704 read=264372 submit=57599 us reuse=40
+Telluda splits: cpu=276685 read=273299 submit=67597 us reuse=40
+Telluda splits: cpu=246603 read=250568 submit=70307 us reuse=40
+Telluda splits: cpu=311197 read=230270 submit=60551 us reuse=40
+Telluda splits: cpu=310765 read=210774 submit=61287 us reuse=40
+Telluda splits: cpu=263028 read=361419 submit=63931 us reuse=40
+Telluda splits: cpu=254991 read=217278 submit=49245 us reuse=40
+Telluda splits: cpu=286771 read=235588 submit=55521 us reuse=40
+Telluda splits: cpu=287599 read=245571 submit=65922 us reuse=40
+Telluda splits: cpu=247827 read=226922 submit=65625 us reuse=40
+1.28.200.071 I slot print_timing: id  0 | task 40 | prompt eval time =    6906.21 ms /    25 tokens (  276.25 ms per token,     3.62 tokens per second)
+1.28.200.086 I slot print_timing: id  0 | task 40 |        eval time =   18206.96 ms /    32 tokens (  587.32 ms per token,     1.70 tokens per second)
+1.28.200.089 I slot print_timing: id  0 | task 40 |       total time =   25113.17 ms /    57 tokens
+1.28.200.091 I slot print_timing: id  0 | task 40 |    graphs reused =         62
+1.28.200.093 I slot print_timing: id  0 | task 40 |   graph reallocs =          6    /     0        (same size) / (changed size)
+1.28.200.131 I slot      release: id  0 | task 40 | stop processing: n_tokens = 56, truncated = 0
+1.29.207.335 I srv    operator(): operator(): cleaning up before exit...
+telluda stats: launch 136734 calls 2128.6 ms host | sync 3275 waits 23593.7 ms | read 3220 x 380.5 MB 24061.6 ms | write 7612 x 3053.7 MB 6167.4 ms | dtod 1998 x 268.2 MB 74.3 ms | blit up 3053.8 MB down 380.5 MB | GPU busy 17878.0 ms

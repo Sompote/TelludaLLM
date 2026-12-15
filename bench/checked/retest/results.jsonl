@@ -1,0 +1,1 @@
+{"output": "router-8-1-0.txt", "fa": "on", "timing": "pp 10.61 tok/s  tg 4.62 tok/s  n=32  draft - accepted -", "cpu_limit": [41, 35], "matches_cpu": true, "before": "nan 0 bad 0 of 65536, max err 2.98023e-08", "after": "nan 0 bad 0 of 65536, max err 2.98023e-08"}

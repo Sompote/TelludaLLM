@@ -1,5 +1,6 @@
 # build products and large intermediates
 llm/obj/
+llm/fast/build/
 llm/ptx/
 llm/logs/
 llm/ologs/
@@ -19,4 +20,5 @@ llm/cuda-sdk/include/*
 bench/mtp/ec_*.txt
 # local Python envs
 venv*/
+__pycache__/
 .DS_Store

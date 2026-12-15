@@ -1,0 +1,1 @@
+{"output": "verify-8-1-0.txt", "fa": "on", "timing": "pp 3.72 tok/s  tg 1.59 tok/s  n=32  draft - accepted -", "cpu_limit": [20, 20], "matches_cpu": true, "before": "nan 0 bad 0 of 65536, max err 2.98023e-08", "after": "nan 0 bad 0 of 65536, max err 2.98023e-08"}

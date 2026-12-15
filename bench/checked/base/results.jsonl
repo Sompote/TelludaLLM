@@ -1,0 +1,3 @@
+{"output": "cpu-8-50-0.txt", "timing": "pp 19.73 tok/s  tg 4.73 tok/s  n=32  draft - accepted -", "cpu_limit": [100, 100], "matches_cpu": true, "before": null, "after": null}
+{"output": "cpu-8-50-1.txt", "timing": "pp 22.19 tok/s  tg 7.19 tok/s  n=32  draft - accepted -", "cpu_limit": [100, 100], "matches_cpu": true, "before": null, "after": null}
+{"output": "gpu-8-50-0.txt", "timing": "pp 14.81 tok/s  tg 7.57 tok/s  n=32  draft - accepted -", "cpu_limit": [100, 87], "matches_cpu": false, "before": "nan 0 bad 0 of 65536, max err 2.98023e-08", "after": "nan 0 bad 0 of 65536, max err 2.98023e-08"}

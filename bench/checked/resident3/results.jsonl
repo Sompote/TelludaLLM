@@ -1,0 +1,1 @@
+{"output": "resident-8-10-0.txt", "model": "UD-IQ3_XXS", "fa": "on", "timing": "pp 3.92 tok/s  tg 2.06 tok/s  n=32  draft - accepted -", "cpu_limit": [20, 20], "matches_cpu": false, "before": "nan 0 bad 0 of 65536, max err 2.98023e-08", "after": "nan 0 bad 0 of 65536, max err 2.98023e-08"}
