@@ -6,7 +6,21 @@ TelludaLLM runs **Qwen4-35B-A3B** on a 2019 Intel MacBook Pro with 32 GB of RAM 
 
 ## Checked results
 
-**IQ2 averaged 3.50 tokens/s on Telluda and 3.58 tokens/s on the CPU** in the 15 December 2026 comparison. Both IQ2 Telluda responses matched the IQ2 CPU reference byte for byte. These runs did not reach the 15 tokens/s target or establish a GPU speed advantage.
+**Six CPU workers and ten GPU blocks averaged 8.72 decode tokens/s** on two short IQ2 responses. The fastest response reached 9.05 tokens/s. Sustained performance remains unmeasured, and the 15 tokens/s target remains open.
+
+### Single conversation with IQ2
+
+| Mode | CPU scheduling | Decode tokens/s | Mean tokens/s |
+|---|---|---:|---:|
+| [`resident`](bench/checked/iq2-queue-ab/results.jsonl) | Standard llama.cpp | 6.20, 8.63 | 7.42 |
+| [`workers`](bench/checked/iq2-queue-ab/results.jsonl) | Shared queue for expert projections | 8.39, 9.05 | 8.72 |
+| [`repacked`](bench/checked/iq2-repack-host/results.jsonl) | Shared queue with 378 MiB of repacked weights | 8.42, 9.00 | 8.71 |
+
+All six responses matched the IQ2 CPU reference. Each used six CPU threads, ten complete GPU blocks, one server slot and the same 25-token prompt. The first token came from prompt processing. The rate covers the remaining 31 greedy decode steps. macOS reported a 100% CPU speed limit at each measurement boundary. The [worker comparison](bench/RESULTS.md#parallel-cpu-workers) and [repacking experiment](bench/RESULTS.md#cpu-weight-repacking) ran separately. Two responses per mode and substantial baseline variation limit conclusions about speedups.
+
+### Earlier comparison with six GPU blocks
+
+The [placement tests](bench/RESULTS.md#resident-gpu-blocks) explain the change from six to ten blocks for IQ2. The following runs used six blocks for both quantizations under much lower CPU speed limits. Compare rates within each experiment.
 
 | Quantization | GGUF size | GPU model buffer | CPU tokens/s | Telluda tokens/s | Telluda text match |
 |---|---:|---:|---:|---:|---|
@@ -18,7 +32,7 @@ The table uses `MODE=resident` for Telluda and excludes the [initial IQ3 trial](
 The CPU speed limit ranged from 20% to 27% during the tests. IQ2 reduced estimated active weight data per step by 23.2%, but load, throttling and the small sample limit the comparison. The IQ2 and IQ3 CPU responses also differed. One prompt cannot establish model quality. See the [quantization analysis and raw runs](bench/RESULTS.md#two-bit-versus-three-bit-qwen4).
 
 > [!WARNING]
-> The AMD GPU returned incorrect results in late tests on 14 December. Those GPU timings are invalid. The [benchmark log](bench/RESULTS.md#telluda-after-restart-15-december-2026) separates the later checked runs. The fastest individual Telluda result, 7.57 tokens/s, passed the kernel checks but differed from the CPU text.
+> The AMD GPU returned incorrect results in late tests on 14 December. Those GPU timings are invalid. The [benchmark log](bench/RESULTS.md#telluda-after-restart-15-december-2026) separates the later checked runs. An earlier IQ3 result of 7.57 tokens/s passed the kernel checks but differed from the CPU text.
 
 ## Quick start
 
@@ -28,7 +42,8 @@ To use IQ2, set `QWEN_MODEL` to the first shard. Adjust the path to match your i
 
 ```sh
 export QWEN_MODEL="$HOME/models/qwen4-35b/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
-MODE=resident FA=off bench/mtp/serve.sh -np 1 --poll 10
+python3 llm/fast/build.py --workers
+MODE=workers T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
 ```
 
 Once the server is ready, send the fixed prompt from a second terminal. The third argument saves the generated text.
@@ -39,12 +54,22 @@ python3 bench/mtp/ask.py 8099 32 response.txt
 
 To return to the default model, stop the server and run `unset QWEN_MODEL` in its terminal. To run on the CPU, use `MODE=cpu FA=off bench/mtp/serve.sh -np 1 --poll 10`.
 
-### Reproduce the comparison
+### Reproduce the worker comparison
+
+Stop the interactive server first to release GPU memory. With the IQ2 path still exported, use the [saved CPU reference](bench/checked/quant2/cpu-8-10-0.txt) for the fixed prompt.
+
+```sh
+python3 bench/mtp/check.py bench/checked/new-workers --modes resident workers \
+  --threads 6 --fa off --poll 10 --repeats 2 --cooldown 0 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+```
+
+### Reproduce the quantization comparison
 
 Keep the same `QWEN_MODEL` setting for the CPU and Telluda runs. The [benchmark](bench/mtp/check.py) starts its own server on port 18099. Choose a fresh output directory for each quantization.
 
 ```sh
-python3 bench/mtp/check.py bench/checked/new-comparison \
+RESIDENT_BLOCKS=6 python3 bench/mtp/check.py bench/checked/new-comparison \
   --modes cpu resident --fa off --poll 10 --repeats 2 --cooldown 0
 ```
 
@@ -61,7 +86,9 @@ Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Qwe
 | Mode | Placement and purpose |
 |---|---|
 | `cpu` | CPU reference for the selected GGUF files. |
-| `resident` | CPU runs the first 34 blocks. Radeon runs the final six complete blocks and the output layer. |
+| `resident` | The Radeon runs the final ten IQ2 blocks or six IQ3 blocks and the output layer. The CPU runs the earlier blocks. |
+| `workers` | Uses the same placement as `resident` and [shares CPU expert work](#parallel-cpu-workers) across the llama.cpp thread pool. |
+| `repacked` | Uses the worker queue and [repacks eligible CPU weights](bench/RESULTS.md#cpu-weight-repacking) for vector operations. Experimental. |
 | `experts` | Radeon evaluates the selected experts in all 40 blocks. The CPU manages a cache of expert weights on the GPU. |
 | `gpu` (default) | Radeon runs dense operations and routing. CPU evaluates the routed experts. |
 | `direct` | Uses the default placement with direct 8-bit and 16-bit loads in Telluda. |
@@ -69,9 +96,32 @@ Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Qwe
 | `control` / `stream` | Use the CPU router and disable weight repacking. Only `stream` reuses the duplicate activation read. Both require the [scheduler build](#telluda-transfer-optimization). |
 | `head` | Offloads the output layer only. |
 
-### Keep six complete blocks on the GPU
+### Keep complete blocks on the GPU
 
-In `resident` mode, the last six blocks keep their expert weights in VRAM. The scheduler divides the graph into two segments, so activations cross from CPU to GPU once before logits return. The launcher sets `-ngl 8` because llama.cpp counts the output and the unused prediction block. Use `FA=off` to match the attention setting supported by this Radeon.
+In `resident` mode the Radeon computes attention, routing, shared experts and selected experts for each block assigned to it. The scheduler keeps the blocks together so the CPU passes the hidden state to the GPU once before logits return. The launcher adds two to the active block count for llama.cpp’s `-ngl`, which includes the output and the unused prediction block.
+
+For the standard `Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` filename, the CPU runs blocks 0–29 and the GPU runs blocks 30–39. Other filenames default to six GPU blocks. Use `RESIDENT_BLOCKS` to override the count. The measured ten-block IQ2 configuration uses 3,226 MiB of GPU model weights. Use `FA=off` to match the attention setting supported by this Radeon.
+
+For a single conversation, use `-np 1`. For two independent requests, use `-np 2` to let llama.cpp batch their work. Consecutive blocks of a single token depend on one another. More slots can increase aggregate throughput but do not remove that dependency.
+
+```sh
+MODE=resident FA=off bench/mtp/serve.sh -np 2 --poll 10
+```
+
+### Parallel CPU workers
+
+For one IQ2 conversation, the [optional CPU plugin](llm/fast/workers.patch) divides each eligible expert projection into 64 tasks. The existing llama.cpp threads each take an initial task, then claim more rows as they finish. Each task reads one selected expert and writes a distinct range of output rows. This avoids scanning 256 experts per worker. Prompt batches and unsupported tensor shapes use the original implementation.
+
+The plugin uses the same Ninja build directory as the [stream scheduler](#telluda-transfer-optimization). With `QWEN_MODEL` set to the first IQ2 shard, build and run it from the repository root.
+
+```sh
+python3 llm/fast/build.py --workers
+MODE=workers T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
+```
+
+Here `T=6` sets the CPU worker count and `-np 1` selects a single server slot. The worker pool divides one projection across CPU cores. The GPU executes the last ten blocks after receiving the CPU result. The original CPU plugin remains available through `MODE=resident`. See the [worker and concurrency measurements](bench/RESULTS.md#parallel-cpu-workers).
+
+To test CPU weight repacking, substitute `MODE=repacked` in the launch command. On this Mac the loader repacked 378 MiB of Q4_K tensors. The two short IQ2 runs averaged 8.71 tokens/s, close to the earlier 8.72 tokens/s with `MODE=workers`. The [comparison](bench/RESULTS.md#cpu-weight-repacking) includes CPU speed limits and an estimate of active weights per token.
 
 ### Run routed experts on the GPU
 
@@ -89,7 +139,19 @@ python3 bench/mtp/check.py bench/checked/new-experts --modes cpu experts --poll 
 
 ## Qwen4 inference workflow
 
-Both diagrams show `MODE=stream` with IQ3. In [GPU expert mode](#run-routed-experts-on-the-gpu), expert IDs and missing weights cross the device boundary in place of the CPU expert inputs and outputs.
+The IQ2 quick start keeps the first 30 blocks on the CPU and the last ten on the GPU. The CPU workers share the selected expert projections within each eligible block. The GPU receives the hidden state after block 29 and computes the remaining blocks and output layer.
+
+```mermaid
+flowchart LR
+    A[Token input] --> B["CPU blocks 0–29<br/>6 workers share 64 tasks per eligible projection"]
+    B -->|Hidden state| C["Radeon blocks 30–39<br/>3,226 MiB including output weights"]
+    C --> D[Output logits] --> E[Select next token]
+    E --> A
+```
+
+### IQ3 stream mode
+
+The following diagrams show `MODE=stream` with IQ3. In [GPU expert mode](#run-routed-experts-on-the-gpu), expert IDs and missing weights cross the device boundary in place of the CPU expert inputs and outputs.
 
 ![Telluda stream mode for Qwen4. In each of 40 blocks, the Radeon GPU sends one activation to the Intel CPU, which routes it to 8 of 256 experts and returns their results to the GPU.](assets/telluda-qwen4-workflow.png)
 
@@ -248,7 +310,7 @@ NCPUMOE=41 bench/vk/serve.sh
 | `llm/census.py`, `llm/*.txt` | PTX instruction census and the build inventories used to plan the port |
 | `llm/telluda_wip_1814.patch` | Archived Telluda PTX translation and profiling changes |
 | `llm/kt/ssm.c` | Standalone driver-API repro of `ssm_conv_long_token_f32`, used to isolate the post-crash AMD shared-memory fault |
-| `llm/fast/` | Isolated stream scheduler build and patch |
+| `llm/fast/` | Isolated stream scheduler, CPU expert queue and comparison test |
 | `bench/checked/` | Server logs, generated text and timing records |
 | `bench/RESULTS.md` | Full results log |
 | `bench/ops/` | `test-backend-ops` operation tests |

@@ -245,4 +245,115 @@ For this test, `MODE=resident` sets `-ngl 8` because llama.cpp counts the output
 
 All GPU kernel checks passed. In both IQ3 tests, Telluda generated “one-dimensional theory” where the CPU generated “one-dimensional consolidation theory”. The two [IQ2 GPU responses](checked/quant2/resident-8-10.log) matched the [IQ2 CPU response](checked/quant2/cpu-8-10-0.txt) byte for byte. The IQ2 and IQ3 references themselves differed. One prompt cannot establish how quantization affects answer quality.
 
-IQ2 was faster in these throttled tests. Its mean Telluda rate of 3.50 tokens/s was similar to its CPU mean of 3.58 tokens/s. The sample size, background load and changing CPU limits preclude an estimate of full-speed performance. Reproduce the test with the [launcher instructions](../README.md#keep-six-complete-blocks-on-the-gpu) and `--cooldown 0` to skip waiting for CPU recovery.
+IQ2 was faster in these throttled tests. Its mean Telluda rate of 3.50 tokens/s was similar to its CPU mean of 3.58 tokens/s. The sample size, background load and changing CPU limits preclude an estimate of full-speed performance. Reproduce the test with the [launcher instructions](../README.md#reproduce-the-quantization-comparison) and `RESIDENT_BLOCKS=6`.
+
+## Resident GPU blocks
+
+With ten IQ2 blocks, the Radeon takes over at block 30. It computes the last ten blocks, including their routed experts, and the output layer. The CPU runs blocks 0–29. The [server log](checked/iq2-ten-repeat/resident-8-10.log) reports two graph segments, 3,225.71 MiB of GPU weights and 221 MiB free in the 3,500 MiB heap at shutdown. Block 29 alone would require about 262 MiB more for its weights.
+
+The table follows execution order. Each server used eight threads, one slot, a 4,096-token context, polling at 10 and flash attention disabled. After a four-token warm-up, the benchmark timed 31 decode steps for each 32-token greedy response to the fixed 25-token prompt. All six responses matched the [IQ2 CPU reference](checked/quant2/cpu-8-10-0.txt) byte for byte. All 12 SSM checks passed.
+
+| GPU blocks | GPU weight buffer | CPU limit at request boundaries | Decode tokens/s | Mean tokens/s |
+|---|---:|---|---|---:|
+| [10, initial](checked/iq2-ten/results.jsonl) | 3,225.71 MiB | 37% → 31%, 31% → 22% | 5.43, 3.47 | 4.45 |
+| [6](checked/iq2-six/results.jsonl) | 2,109.61 MiB | 20% at both ends | 2.92, 2.76 | 2.84 |
+| [10, repeat](checked/iq2-ten-repeat/results.jsonl) | 3,225.71 MiB | 20% at both ends | 3.43, 3.06 | 3.24 |
+
+At the same reported CPU limit of 20%, the ten-block mean was 14.2% higher, calculated from unrounded rates. Two requests per placement with uncontrolled background load provide limited evidence about repeatability. The initial 5.43 tokens/s observation occurred at a higher CPU limit.
+
+With `QWEN_MODEL` set to the first IQ2 shard, use a new directory for each run.
+
+```sh
+for blocks in 6 10; do
+  RESIDENT_BLOCKS="$blocks" python3 bench/mtp/check.py "bench/checked/repeat-iq2-$blocks" \
+    --modes resident --fa off --poll 10 --cooldown 0 --repeats 2 \
+    --reference bench/checked/quant2/cpu-8-10-0.txt
+done
+```
+
+## Parallel CPU workers
+
+The [worker plugin](../llm/fast/workers.patch) uses llama.cpp’s existing CPU thread pool to distribute rows from eight selected experts through one atomic counter. Each projection has 64 tasks. Gate and up projections use 64 output rows per task, while down projections use 256. The projections have different inner dimensions, so both task sizes process 131,072 weights. Workers use the original quantized dot products. Each writes its own rows without a cross-worker sum.
+
+The optimization applies to eligible single-token projections in the 30 CPU blocks. Multi-token inputs use llama.cpp’s original path. The ten GPU blocks and output layer are unchanged. The [benchmark](mtp/check.py) checks for the queue activation message, requested worker count, actual GPU placement, two graph segments, GPU kernel checks and byte equality against the IQ2 CPU reference.
+
+The initial [six-worker](checked/iq2-workers6/results.jsonl) and [eight-worker](checked/iq2-workers/results.jsonl) tests ran under different CPU limits. With six workers, the queue produced 6.13 and 5.47 tokens/s at 37% → 35% and 35% → 31%. With eight, it produced 3.74 and 3.53 at 25% → 22% and 22% → 20%. The [standard six-thread scheduler](checked/iq2-threads6/results.jsonl) ran at 3.32 and 3.23 tokens/s under a lower CPU limit than the six-worker queue.
+
+After the machine cooled, I compared the two schedulers at each worker count. Both used the same IQ2 weights, ten GPU blocks and one server slot. The six-thread run used no cooldown wait. The eight-thread run reversed the scheduler order and allowed up to 15 seconds for CPU recovery. Each row reports two responses of 31 timed decode steps each, with means calculated before rounding. All eight responses matched the CPU reference. All 16 GPU kernel checks passed.
+
+| Test order | CPU workers | Mode | CPU speed limit | Decode tokens/s | Mean tokens/s |
+|---|---:|---|---|---|---:|
+| [1](checked/iq2-queue-ab/results.jsonl) | 6 | resident | 100% at all boundaries | 6.20, 8.63 | 7.42 |
+| [2](checked/iq2-queue-ab/results.jsonl) | 6 | workers | 100% at all boundaries | 8.39, 9.05 | 8.72 |
+| [3](checked/iq2-queue-ba8/results.jsonl) | 8 | workers | 100% at all boundaries | 8.07, 8.15 | 8.11 |
+| [4](checked/iq2-queue-ba8/results.jsonl) | 8 | resident | 97% → 89%, 93% → 77% | 8.13, 7.95 | 8.04 |
+
+The six-worker queue gave the highest observed mean. The first baseline response was slower than the second, and the eight-worker means were close. These short runs do not establish a consistent speedup or a sustained token rate.
+
+### Concurrent requests
+
+In a separate [two-slot test](checked/iq2-pair/results.jsonl), two clients sent the same fixed prompt concurrently with prompt caching disabled. Each slot had a 2,048-token context. Both responses matched the reference in both rounds. The [combined throughput](checked/iq2-pair/batches.jsonl) was 3.33 and 2.81 output tokens/s, calculated as 64 generated tokens divided by elapsed wall time including prompt processing, HTTP and queuing. Each slot decoded at 2.63 tokens/s in round one and 2.27 in round two. CPU limits changed from 27% to 22% and from 22% to 20%. These are separate requests sharing one server. A single stream still generates tokens sequentially.
+
+With the IQ2 model selected, reproduce the comparison and the concurrency test in separate output directories.
+
+```sh
+python3 llm/fast/build.py --workers
+python3 bench/mtp/check.py bench/checked/new-queue --modes resident workers \
+  --threads 6 --fa off --poll 10 --cooldown 0 --repeats 2 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+python3 bench/mtp/check.py bench/checked/new-pair --modes resident \
+  --parallel 2 --fa off --poll 10 --cooldown 0 --repeats 2 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+```
+
+### CPU kernel comparison
+
+The [standalone test](../llm/fast/test_workers.cpp) checked both projection shapes with IQ2_XXS, IQ2_XS, IQ2_S and IQ3_XXS weights and one, four, six and eight threads. It includes a repeated expert ID, a masked slot and both boundary IDs. All 32 output tensors matched the original CPU plugin byte for byte. Run the following in a subshell after building the worker plugin.
+
+```sh
+(
+set -e
+src="$HOME/src/llama.cpp"
+bin="$src/build-host/bin"
+dest=llm/fast/build
+clang++ -std=c++17 -O2 -I"$src/ggml/include" llm/fast/test_workers.cpp \
+  -L"$bin" -lggml -lggml-base -Wl,-rpath,"$bin" -o "$dest/test_workers"
+"$dest/test_workers" "$bin/libggml-cpu.so" > "$dest/reference.bin"
+"$dest/test_workers" "$PWD/$dest/workers/libggml-cpu.so" > "$dest/workers.bin"
+cmp "$dest/reference.bin" "$dest/workers.bin"
+)
+```
+
+## CPU weight repacking
+
+The [Cloud Codes analysis](https://www.youtube.com/watch?v=gn29n8g6ed8) points to [Junk GPU Lab’s CPU benchmark](https://www.youtube.com/watch?v=Uzqa1tA9m38). The original description reports 18.8 decode tokens/s on a 14-core Xeon E5-2690 v4 with 80 GB of RAM. The author used ik_llama.cpp, Q4_K_M, repacking, fused MoE and disabled memory mapping, with 512 prompt tokens and 128 generated tokens in llama-bench. Several variables differ from this Mac. The reported rate cannot isolate the effect of repacking.
+
+Here I tested the local llama.cpp implementation while retaining memory mapping for the IQ2 model. The [first warm-up](checked/iq2-repack-ab/repacked-6-10.log) with `--repack` showed CPU support for repacking but no repacked weight allocation. With `--no-host --repack`, the [loader](checked/iq2-repack-host/repacked-6-10.log) allocated 378 MiB in CPU_REPACK. The benchmark checks this allocation separately from the CPU feature flags. Both modes used six workers, ten GPU blocks, 3,225.71 MiB of GPU weights, two graph segments, a four-token warm-up and one server slot.
+
+| Test order | Mode | CPU speed limit by request | Prompt tokens/s | Decode tokens/s |
+|---|---|---|---|---|
+| 1 | repacked | 100% → 100%, 100% → 100% | 19.13, 18.78 | 8.42, 9.00 |
+| 2 | workers | 85% → 62%, 60% → 47% | 17.84, 14.82 | 8.35, 7.46 |
+
+[All four responses](checked/iq2-repack-host/results.jsonl) matched the IQ2 CPU reference. Each used the same 25-token prompt and 32-token greedy response with 31 timed decode steps. The CPU speed limit fell during the second configuration. The repacked mean of 8.71 tokens/s was close to the [earlier worker mean](checked/iq2-queue-ab/results.jsonl) of 8.72 at 100% CPU limits. These short tests provide no clear evidence of a speedup. Repacking remains optional.
+
+For blocks 0–29 in the first IQ2 shard, summing encoded tensor sizes and counting 8/256 of each routed expert tensor gives the following estimate. It excludes embeddings, the output layer, GPU blocks, activations and caches.
+
+| CPU weight group | Logical MiB per decode step |
+|---|---:|
+| Q4_K | 378.00 |
+| Q6_K | 300.23 |
+| Q8_0 | 228.17 |
+| Other non-routed weights | 122.68 |
+| Selected routed experts | 197.63 |
+| Total | 1,226.71 |
+
+The three quantized non-routed groups account for 73.9% of estimated active CPU weight bytes. Routed experts account for 16.1%. These percentages describe logical weight volume. Actual memory traffic and kernel time require profiling. The next experiment should time the Q4_K attention and Q6_K output projections separately from the routed experts before selecting a kernel to optimize.
+
+To repeat the comparison with the IQ2 shard selected and the worker plugin built, use a new output directory. Reverse the mode order in a separate run to check for order effects.
+
+```sh
+python3 bench/mtp/check.py bench/checked/new-repack --modes repacked workers \
+  --threads 6 --fa off --poll 10 --cooldown 0 --repeats 2 \
+  --reference bench/checked/quant2/cpu-8-10-0.txt
+```

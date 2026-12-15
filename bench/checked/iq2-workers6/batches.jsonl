@@ -1,0 +1,2 @@
+{"batch": "workers-6-10-0", "requests": 1, "seconds": 7.414241093000783, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 4.3160182678991585}
+{"batch": "workers-6-10-1", "requests": 1, "seconds": 8.63060023900016, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 3.707737482197084}

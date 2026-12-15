@@ -1,0 +1,2 @@
+{"batch": "resident-6-10-0", "requests": 1, "seconds": 14.330319656999563, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 2.233027648086676}
+{"batch": "resident-6-10-1", "requests": 1, "seconds": 14.7943028159998, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 2.162994795901603}

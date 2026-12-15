@@ -1,0 +1,4 @@
+{"batch": "resident-6-10-0", "requests": 1, "seconds": 6.366636183000082, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.02620207597931}
+{"batch": "resident-6-10-1", "requests": 1, "seconds": 5.257906635999461, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.086072312677573}
+{"batch": "workers-6-10-0", "requests": 1, "seconds": 5.041778787999647, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.34696628820087}
+{"batch": "workers-6-10-1", "requests": 1, "seconds": 4.945968483998513, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.46991587259973}

@@ -18,12 +18,35 @@ fi
 case ${MODE:-gpu} in
   cpu) DEV=(-dev none) ;;
   head) DEV=(-dev CUDA0 -ngl 1 --no-op-offload) ;;
-  resident)
-    # llama.cpp counts the output and the unused prediction block in -ngl.
-    # Keep six complete decoding blocks in VRAM without per-token weight uploads.
+  resident|workers|repacked)
+    repack=(--no-repack)
+    [[ $MODE == repacked ]] && repack=(--no-host --repack)
+    if [[ $MODE != resident ]]; then
+      B=${0:A:h}/../../llm/fast/build/workers
+      if [[ ! -x $B/llama-server || ! -f $B/libggml-cpu.so ]]; then
+        print -u2 "Build the CPU plugin with python3 llm/fast/build.py --workers"
+        exit 1
+      fi
+    fi
+    # The IQ2 suffix is smaller than IQ3. Keep each suffix contiguous so
+    # the CPU hands off the hidden state to the GPU only once per step.
+    blocks=${RESIDENT_BLOCKS:-6}
+    if [[ ${M:t} == Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf ]]; then
+      blocks=${RESIDENT_BLOCKS:-10}
+    fi
+    if [[ $blocks != [1-9] && $blocks != 10 ]]; then
+      print -u2 "RESIDENT_BLOCKS must be an integer from 1 to 10"
+      exit 2
+    fi
+    if [[ ${M:t} == *-UD-IQ3_XXS-* && $blocks -gt 7 ]]; then
+      print -u2 "Use at most 7 resident IQ3 blocks with the 3500 MiB heap"
+      exit 2
+    fi
+    # llama.cpp counts both the output and the unused prediction block.
+    print -u2 "Telluda resident: $blocks active GPU blocks"
     export TELLUDA_DEVICE=${TELLUDA_DEVICE:-amd} TELLUDA_NARROW_DIRECT=1
-    DEV=(-dev CUDA0 -ngl 8 -ot per_layer_token_embd=CPU --no-op-offload
-         --no-repack -ub 8 -lv 4) ;;
+    DEV=(-dev CUDA0 -ngl $((blocks + 2)) -ot per_layer_token_embd=CPU --no-op-offload
+         "${repack[@]}" -ub 8 -lv 4) ;;
   experts)
     # Keep the backing tensors on the host. Cache selected experts on CUDA0.
     # Telluda's private heap cannot directly dereference mmap'd host weights.

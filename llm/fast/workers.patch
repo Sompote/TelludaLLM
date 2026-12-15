@@ -1,0 +1,51 @@
+--- ggml-cpu.c
++++ ggml-cpu.c
+@@ -1789,6 +1789,48 @@
+ #endif
+     }
+
++    // Qwen4 single-token decode. Share one queue of rows across the eight
++    // selected experts. The original input conversion above is unchanged.
++    if (n_as == 256 && n_ids == 8 && ids->ne[1] == 1 && ne12 == 1 &&
++        ne13 == 1 && (ne11 == 1 || ne11 == 8) && dst->src[3] == NULL &&
++        src1->type == GGML_TYPE_F32 && vec_dot_type == GGML_TYPE_Q8_K &&
++        ((ne00 == 2048 && ne01 == 512) || (ne00 == 512 && ne01 == 2048))) {
++        // Use the existing cache-line-aligned workspace. Each worker owns
++        // its first tile, then takes remaining tiles as it becomes free.
++        atomic_int * next = (atomic_int *) atomic_current_chunk;
++        if (ith == 0) {
++            static atomic_flag reported = ATOMIC_FLAG_INIT;
++            if (!atomic_flag_test_and_set_explicit(&reported, memory_order_relaxed)) {
++                fprintf(stderr, "Telluda CPU expert queue: %d workers, 8 selected experts\n", nth);
++            }
++            atomic_store_explicit(next, nth, memory_order_relaxed);
++        }
++        ggml_barrier(params->threadpool);
++
++        // Equal-size dot products per tile for gate/up and down projections.
++        const int rows = ne00 == 2048 ? 64 : 256;
++        const int tiles = ne01 / rows;
++        const size_t stride = ggml_row_size(vec_dot_type, ne10);
++        const ggml_vec_dot_t dot = type_traits_cpu[type].vec_dot;
++        for (int job = ith; job < n_ids * tiles; job = atomic_fetch_add_explicit(next, 1, memory_order_relaxed)) {
++            const int id = job / tiles;
++            const int first = (job % tiles) * rows;
++            const int32_t expert = *(const int32_t *) ((const char *) ids->data + id*ids->nb[0]);
++            float * out = (float *) ((char *) dst->data + id*nb1);
++            if (expert == -1) {
++                memset(out + first, 0, rows*sizeof(float));
++                continue;
++            }
++            GGML_ASSERT(expert >= 0 && expert < n_as);
++            const char * weights = (const char *) src0->data + expert*nb02;
++            const char * input = (const char *) params->wdata + (id % ne11)*stride;
++            for (int row = first; row < first + rows; ++row) {
++                dot(ne00, out + row, 0, weights + row*nb01, 0, input, 0, 1);
++            }
++        }
++        return;
++    }
++
+     if (ith == 0) {
+         // initialize matrix_row_counts
+         memset(matrix_row_counts, 0, n_as*sizeof(int64_t));
