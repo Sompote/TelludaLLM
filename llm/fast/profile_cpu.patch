@@ -1,0 +1,61 @@
+--- ggml-cpu.c
++++ ggml-cpu.c
+@@ -3303,6 +3303,8 @@
+     return 0;
+ }
+
++#include "profile_cpu.h"
++
+ static thread_ret_t ggml_graph_compute_thread(void * data) {
+     struct ggml_compute_state * state = (struct ggml_compute_state *) data;
+     struct ggml_threadpool    * tp    = state->threadpool;
+@@ -3331,6 +3333,12 @@
+     GGML_PRINT_DEBUG("thread #%d compute-start cplan %p last-graph %d\n", state->ith, (const void *)cplan, state->last_graph);
+ #endif
+
++    struct telluda_node_time * times = state->ith == 0 ?
++        malloc(sizeof(struct telluda_node_time)*cgraph->n_nodes) : NULL;
++    task_events_info_data_t vm_start = {0};
++    if (times) vm_start = telluda_vm();
++    int recorded = 0;
++    int64_t prev = times ? ggml_time_us() : 0;
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+         struct ggml_tensor * node = cgraph->nodes[node_n];
+
+@@ -3358,9 +3366,15 @@
+             tp->ec    = GGML_STATUS_ABORTED;
+         }
+
++        const int64_t before_wait = times ? ggml_time_us() : 0;
+         if (node_n + 1 < cgraph->n_nodes) {
+             ggml_barrier(state->threadpool);
+         }
++        if (times) {
++            const int64_t now = ggml_time_us();
++            times[recorded++] = (struct telluda_node_time){node, now - prev, now - before_wait};
++            prev = now;
++        }
+     }
+
+ #ifdef GGML_USE_OPENMP
+@@ -3370,6 +3384,20 @@
+ #endif
+
+     ggml_barrier(state->threadpool);
++    if (times) {
++        if (recorded) {
++            const int64_t tail = ggml_time_us() - prev;
++            times[recorded-1].wait += tail;
++            times[recorded-1].elapsed += tail;
++        }
++        const task_events_info_data_t vm_end = telluda_vm();
++        if (vm_end.faults >= 0 && vm_start.faults >= 0) {
++            fprintf(stderr, "TTRACE vm %d %d\n", vm_end.faults - vm_start.faults,
++                    vm_end.pageins - vm_start.pageins);
++        }
++        telluda_report_nodes(times, recorded);
++        free(times);
++    }
+
+ #ifdef GGML_USE_CPU_RISCV64_SPACEMIT
+     ggml_backend_cpu_riscv64_spacemit_clear_numa_thread_affinity_threaded(state->ith);

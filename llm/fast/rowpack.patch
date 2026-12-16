@@ -1,0 +1,62 @@
+--- ggml-cpu.c
++++ ggml-cpu.c
+@@ -1429,6 +1429,21 @@
+         GGML_ASSERT(src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_BF16 ||
+                     (src1->type == GGML_TYPE_F16 && vec_dot_type == GGML_TYPE_F32));
+
++        // Single-token adaptation of ggml-org/llama.cpp#29308. Let one
++        // worker own each packed row, then join at the existing barrier.
++        if (!params->use_ref && src1->type == GGML_TYPE_F32 && ne10 <= 8192 &&
++            (vec_dot_type == GGML_TYPE_Q8_K || vec_dot_type == GGML_TYPE_Q8_0) &&
++            ne11 == 1 && ne12 == 1 && ne13 == 1) {
++            if (ith == 0) {
++                static atomic_flag seen = ATOMIC_FLAG_INIT;
++                if (!atomic_flag_test_and_set_explicit(&seen, memory_order_relaxed)) {
++                    fprintf(stderr, "Telluda row packing: dense\n");
++                }
++            }
++            for (int64_t r = ith; r < ne11; r += nth) {
++                from_float((const float *) ((const char *) src1->data + r*nb11), wdata + r*nbw1, ne10);
++            }
++        } else {
+     #if 0
+         for (int64_t i13 = 0; i13 < ne13; ++i13) {
+             for (int64_t i12 = 0; i12 < ne12; ++i12) {
+@@ -1463,6 +1478,7 @@
+             }
+         }
+     #endif
++        }
+     }
+
+     if (ith == 0) {
+@@ -1759,6 +1775,21 @@
+         assert(params->wsize >= ne13*nbw3);
+         GGML_ASSERT(src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_BF16);
+
++        // Single-token adaptation of ggml-org/llama.cpp#29308. Let one
++        // worker own each packed row, then join at the existing barrier.
++        if (!params->use_ref && src1->type == GGML_TYPE_F32 && ne10 <= 8192 &&
++            (vec_dot_type == GGML_TYPE_Q8_K || vec_dot_type == GGML_TYPE_Q8_0) &&
++            (ne11 == 1 || ne11 == 8) && ne12 == 1 && ne13 == 1) {
++            if (ith == 0) {
++                static atomic_flag seen = ATOMIC_FLAG_INIT;
++                if (!atomic_flag_test_and_set_explicit(&seen, memory_order_relaxed)) {
++                    fprintf(stderr, "Telluda row packing: expert\n");
++                }
++            }
++            for (int64_t r = ith; r < ne11; r += nth) {
++                from_float((const float *) ((const char *) src1->data + r*nb11), wdata + r*nbw1, ne10);
++            }
++        } else {
+ #if 0
+         for (int64_t i13 = 0; i13 < ne13; ++i13) {
+             for (int64_t i12 = ith; i12 < ne12; i12 += nth) {
+@@ -1787,6 +1818,7 @@
+             }
+         }
+ #endif
++        }
+     }
+
+     if (ith == 0) {

@@ -1,0 +1,2 @@
+{"batch": "profile-6-10-0", "requests": 1, "seconds": 5.257545504999143, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.0864903536398804}
+{"batch": "profile-6-10-1", "requests": 1, "seconds": 4.966789628000697, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.442793513862011}

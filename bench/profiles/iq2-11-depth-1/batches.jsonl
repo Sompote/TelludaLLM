@@ -1,0 +1,2 @@
+{"batch": "mtp-dense-6-0-0", "requests": 1, "seconds": 7.1129280969980755, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 4.498850482335849}
+{"batch": "mtp-dense-6-0-1", "requests": 1, "seconds": 9.77252650900482, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 3.274485873280962}

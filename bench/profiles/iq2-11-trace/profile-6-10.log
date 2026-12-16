@@ -1,0 +1,3172 @@
+Telluda resident: 11 active GPU blocks
+0.00.051.296 I srv  llama_server: initializing ...
+0.00.051.318 I cmn  common_param: common_params_print_info: build 1 (b59625c) with AppleClang 15.0.0.15000309 for Darwin x86_64
+0.00.051.319 I cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+0.00.051.319 I cmn  common_param: device_info:
+0.00.051.320 I cmn  common_param:   - BLAS    : Accelerate (0 MiB, 0 MiB free)
+0.00.051.325 I cmn  common_param:   - CUDA0   : AMD Radeon Pro 5500M (Telluda) (3584 MiB, 3583 MiB free)
+0.00.051.338 I cmn  common_param:   - CPU     : Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz (32768 MiB, 32768 MiB free)
+0.00.051.373 I cmn  common_param: system_info: n_threads = 6 (n_threads_batch = 6) / 16 | CUDA : FORCE_MMQ = 1 | NO_VMM = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 |
+0.00.052.934 I srv  init_listene: running without SSL
+0.00.054.824 I srv          init: using 15 threads for HTTP server
+0.00.055.551 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.059.400 I srv    load_model: loading model '$IQ2_DIR/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.00.059.404 I srv    load_model: local path '$IQ2_DIR/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf'
+0.00.059.738 I cmn  common_fit_a: fitting params to device memory ...
+0.00.059.741 I cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.059.786 I common_params_fit_impl: getting device memory data for initial parameters:
+TTRACE sync 57
+TTRACE sync 1
+0.00.494.275 I common_memory_breakdown_print: | memory breakdown [MiB]          | total   free     self   model   context   compute    unaccounted |
+0.00.494.280 I common_memory_breakdown_print: |   - CUDA0 (Pro 5500M (Telluda)) |  3584 = 3583 + ( 3538 =  3487 +      46 +       3) +       -3538 |
+0.00.494.281 I common_memory_breakdown_print: |   - Host                        |                 18470 = 18350 +     116 +       3                |
+0.00.531.444 I common_params_fit_impl: projected to use 3538 MiB of device memory vs. 3583 MiB of free device memory
+0.00.531.449 I common_params_fit_impl: cannot meet free memory target of 1024 MiB, need to reduce device memory by 978 MiB
+0.00.531.449 I common_params_fit_impl: context size set by user to 4096 -> no change
+0.00.531.492 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 13, abort
+0.00.531.636 I common_fit_params: fitting params to free memory took 0.47 seconds
+0.00.627.382 I llama_model_loader: additional 1 GGUFs metadata loaded.
+0.00.627.387 I llama_model_loader: loaded meta data with 70 key-value pairs and 912 tensors from $IQ2_DIR/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf (version GGUF V3 (latest))
+0.00.627.427 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.627.429 I llama_model_loader: - kv   0:                       general.architecture str              = qwen4exp
+0.00.627.430 I llama_model_loader: - kv   1:                               general.type str              = model
+0.00.627.431 I llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 20
+0.00.627.433 I llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+0.00.627.434 I llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+0.00.627.434 I llama_model_loader: - kv   5:                               general.name str              = Qwen4-35B-A3B
+0.00.627.435 I llama_model_loader: - kv   6:                         general.size_label str              = 256x23B
+0.00.627.436 I llama_model_loader: - kv   7:                            general.license str              = apache-2.0
+0.00.627.436 I llama_model_loader: - kv   8:                       general.quantized_by str              = Unsloth
+0.00.627.437 I llama_model_loader: - kv   9:                           general.repo_url str              = https://huggingface.co/unsloth
+0.00.627.439 I llama_model_loader: - kv  10:                               general.tags arr[str,1]       = ["unsloth"]
+0.00.627.440 I llama_model_loader: - kv  11:                       qwen4exp.block_count u32              = 41
+0.00.627.440 I llama_model_loader: - kv  12:                    qwen4exp.context_length u32              = 1048576
+0.00.627.441 I llama_model_loader: - kv  13:                  qwen4exp.embedding_length u32              = 2048
+0.00.627.441 I llama_model_loader: - kv  14:              qwen4exp.attention.head_count u32              = 16
+0.00.627.442 I llama_model_loader: - kv  15:           qwen4exp.attention.head_count_kv u32              = 2
+0.00.627.444 I llama_model_loader: - kv  16:           qwen4exp.rope.dimension_sections arr[i32,4]       = [11, 11, 10, 0]
+0.00.627.445 I llama_model_loader: - kv  17:                    qwen4exp.rope.freq_base f32              = 10000000.000000
+0.00.627.446 I llama_model_loader: - kv  18:  qwen4exp.attention.layer_norm_rms_epsilon f32              = 0.000001
+0.00.627.447 I llama_model_loader: - kv  19:                      qwen4exp.expert_count u32              = 256
+0.00.627.447 I llama_model_loader: - kv  20:                 qwen4exp.expert_used_count u32              = 8
+0.00.627.448 I llama_model_loader: - kv  21:              qwen4exp.attention.key_length u32              = 256
+0.00.627.448 I llama_model_loader: - kv  22:            qwen4exp.attention.value_length u32              = 256
+0.00.627.449 I llama_model_loader: - kv  23:        qwen4exp.expert_feed_forward_length u32              = 512
+0.00.627.449 I llama_model_loader: - kv  24: qwen4exp.expert_shared_feed_forward_length u32              = 512
+0.00.627.450 I llama_model_loader: - kv  25:              qwen4exp.nextn_predict_layers u32              = 1
+0.00.627.450 I llama_model_loader: - kv  26:                   qwen4exp.ssm.conv_kernel u32              = 4
+0.00.627.451 I llama_model_loader: - kv  27:                    qwen4exp.ssm.state_size u32              = 128
+0.00.627.451 I llama_model_loader: - kv  28:                   qwen4exp.ssm.group_count u32              = 16
+0.00.627.452 I llama_model_loader: - kv  29:                qwen4exp.ssm.time_step_rank u32              = 32
+0.00.627.452 I llama_model_loader: - kv  30:                    qwen4exp.ssm.inner_size u32              = 4096
+0.00.627.456 I llama_model_loader: - kv  31:        qwen4exp.attention.recurrent_layers arr[bool,41]     = [true, true, true, false, true, true,...
+0.00.627.456 I llama_model_loader: - kv  32:           qwen4exp.full_attention_interval u32              = 4
+0.00.627.457 I llama_model_loader: - kv  33:              qwen4exp.rope.dimension_count u32              = 64
+0.00.627.457 I llama_model_loader: - kv  34:            qwen4exp.hyper_connection.count u32              = 4
+0.00.627.458 I llama_model_loader: - kv  35:         qwen4exp.hyper_connection.low_rank u32              = 256
+0.00.627.459 I llama_model_loader: - kv  36:      qwen4exp.attention.indexer.head_count u32              = 4
+0.00.627.459 I llama_model_loader: - kv  37:      qwen4exp.attention.indexer.key_length u32              = 128
+0.00.627.460 I llama_model_loader: - kv  38:           qwen4exp.attention.indexer.top_k u32              = 2048
+0.00.627.462 I llama_model_loader: - kv  39:         qwen4exp.attention.compress_ratios arr[i32,41]      = [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, ...
+0.00.627.464 I llama_model_loader: - kv  40:                        qwen4exp.ple.layers arr[i32,1]       = [1]
+0.00.627.464 I llama_model_loader: - kv  41:                    qwen4exp.ple.ngram_size u32              = 3
+0.00.627.465 I llama_model_loader: - kv  42:               qwen4exp.ple.heads_per_ngram u32              = 8
+0.00.627.465 I llama_model_loader: - kv  43:                   qwen4exp.ple.conv_kernel u32              = 4
+0.00.627.466 I llama_model_loader: - kv  44:                  qwen4exp.ple.eos_token_id u32              = 248044
+0.00.627.466 I llama_model_loader: - kv  45:                qwen4exp.ple.image_token_id u32              = 248056
+0.00.627.467 I llama_model_loader: - kv  46:  qwen4exp.embedding_length_per_layer_input u32              = 128
+0.00.627.469 I llama_model_loader: - kv  47:             qwen4exp.ple.layer_multipliers arr[u64,3]       = [23703573157769, 20109073645365, 8052...
+0.00.627.471 I llama_model_loader: - kv  48:                  qwen4exp.ple.head_offsets arr[u64,16]      = [0, 10000019, 20000098, 30000201, 400...
+0.00.627.473 I llama_model_loader: - kv  49:              qwen4exp.ple.head_vocab_sizes arr[u64,16]      = [10000019, 10000079, 10000103, 100001...
+0.00.627.474 I llama_model_loader: - kv  50:                       tokenizer.ggml.model str              = gpt2
+0.00.627.475 I llama_model_loader: - kv  51:                         tokenizer.ggml.pre str              = qwen4
+0.00.627.477 I llama_model_loader: - kv  52:                      tokenizer.ggml.tokens arr[str,248320]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+0.00.627.480 I llama_model_loader: - kv  53:                  tokenizer.ggml.token_type arr[i32,248320]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+0.00.627.482 I llama_model_loader: - kv  54:                      tokenizer.ggml.merges arr[str,247587]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+0.00.627.483 I llama_model_loader: - kv  55:                tokenizer.ggml.eos_token_id u32              = 248046
+0.00.627.484 I llama_model_loader: - kv  56:            tokenizer.ggml.padding_token_id u32              = 248044
+0.00.627.484 I llama_model_loader: - kv  57:               tokenizer.ggml.add_bos_token bool             = false
+0.00.627.485 I llama_model_loader: - kv  58:               tokenizer.ggml.add_eos_token bool             = false
+0.00.627.488 I llama_model_loader: - kv  59:                    tokenizer.chat_template str              = {#- Qwen4 Jinja chat template for com...
+0.00.627.489 I llama_model_loader: - kv  60:                tokenizer.ggml.clean_spaces bool             = false
+0.00.627.489 I llama_model_loader: - kv  61:               general.quantization_version u32              = 2
+0.00.627.490 I llama_model_loader: - kv  62:                          general.file_type u32              = 19
+0.00.627.494 I llama_model_loader: - kv  63:                      quantize.imatrix.file str              = Qwen4-35B-A3B-GGUF/imatrix_unsloth.gguf
+0.00.627.496 I llama_model_loader: - kv  64:                   quantize.imatrix.dataset str              = unsloth_calibration_Qwen4-35B-A3B.txt
+0.00.627.496 I llama_model_loader: - kv  65:             quantize.imatrix.entries_count u32              = 632
+0.00.627.497 I llama_model_loader: - kv  66:              quantize.imatrix.chunks_count u32              = 93
+0.00.627.497 I llama_model_loader: - kv  67:                                   split.no u16              = 0
+0.00.627.498 I llama_model_loader: - kv  68:                        split.tensors.count i32              = 912
+0.00.627.499 I llama_model_loader: - kv  69:                                split.count u16              = 2
+0.00.627.499 I llama_model_loader: - type  f32:  335 tensors
+0.00.627.500 I llama_model_loader: - type  f16:    1 tensors
+0.00.627.500 I llama_model_loader: - type q8_0:  232 tensors
+0.00.627.501 I llama_model_loader: - type q4_K:  127 tensors
+0.00.627.501 I llama_model_loader: - type q5_K:    1 tensors
+0.00.627.501 I llama_model_loader: - type q6_K:   70 tensors
+0.00.627.502 I llama_model_loader: - type iq2_xxs:   48 tensors
+0.00.627.502 I llama_model_loader: - type iq2_xs:   40 tensors
+0.00.627.502 I llama_model_loader: - type iq3_xxs:    8 tensors
+0.00.627.503 I llama_model_loader: - type iq4_nl:    2 tensors
+0.00.627.503 I llama_model_loader: - type iq2_s:   24 tensors
+0.00.627.503 I llama_model_loader: - type bf16:   24 tensors
+0.00.627.505 I print_info: file format = GGUF V3 (latest)
+0.00.627.505 I print_info: file type   = IQ2_XXS - 2.0625 bpw
+0.00.627.506 I print_info: file size   = 21.78 GiB (3.32 BPW)
+0.00.627.521 I llama_prepare_model_devices: using device CUDA0 (AMD Radeon Pro 5500M (Telluda)) (0000:01:00.0) - 3583 MiB free
+0.00.765.219 I load: 0 unused tokens
+0.00.805.289 I load: printing all EOG tokens:
+0.00.805.296 I load:   - 248044 ('<|endoftext|>')
+0.00.805.297 I load:   - 248046 ('<|im_end|>')
+0.00.805.298 I load:   - 248063 ('<|fim_pad|>')
+0.00.805.298 I load:   - 248064 ('<|repo_name|>')
+0.00.805.299 I load:   - 248065 ('<|file_sep|>')
+0.00.805.966 I load: special tokens cache size = 33
+0.00.859.330 I load: token to piece cache size = 1.7581 MB
+0.00.859.345 I print_info: arch                  = qwen4exp
+0.00.859.346 I print_info: vocab_only            = 0
+0.00.859.346 I print_info: no_alloc              = 0
+0.00.859.347 I print_info: n_ctx_train           = 1048576
+0.00.859.347 I print_info: n_embd_inp            = 2048
+0.00.859.365 I print_info: n_embd                = 2048
+0.00.859.366 I print_info: n_embd_out            = 8192
+0.00.859.367 I print_info: n_layer               = 40
+0.00.859.367 I print_info: n_layer_all           = 41
+0.00.859.376 I print_info: n_head                = 16
+0.00.859.378 I print_info: n_head_kv             = 2
+0.00.859.378 I print_info: n_rot                 = 64
+0.00.859.378 I print_info: n_swa                 = 0
+0.00.859.379 I print_info: is_swa_any            = 0
+0.00.859.379 I print_info: non_causal_type       = 0
+0.00.859.379 I print_info: n_embd_head_k         = 256
+0.00.859.380 I print_info: n_embd_head_v         = 256
+0.00.859.381 I print_info: n_gqa                 = 8
+0.00.859.383 I print_info: n_embd_k_gqa          = 512
+0.00.859.384 I print_info: n_embd_v_gqa          = 512
+0.00.859.385 I print_info: f_norm_eps            = 0.0e+00
+0.00.859.386 I print_info: f_norm_rms_eps        = 1.0e-06
+0.00.859.386 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.859.387 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.859.387 I print_info: f_logit_scale         = 0.0e+00
+0.00.859.387 I print_info: f_attn_scale          = 0.0e+00
+0.00.859.388 I print_info: f_attn_value_scale    = 0.0000
+0.00.859.389 I print_info: n_ff                  = 0
+0.00.859.390 I print_info: n_expert              = 256
+0.00.859.390 I print_info: n_expert_used         = 8
+0.00.859.390 I print_info: n_expert_groups       = 0
+0.00.859.391 I print_info: n_group_used          = 0
+0.00.859.391 I print_info: causal attn           = 1
+0.00.859.391 I print_info: pooling type          = -1
+0.00.859.392 I print_info: rope type             = 40
+0.00.859.392 I print_info: rope scaling          = linear
+0.00.859.393 I print_info: freq_base_train       = 10000000.0
+0.00.859.393 I print_info: freq_scale_train      = 1
+0.00.859.394 I print_info: n_ctx_orig_yarn       = 1048576
+0.00.859.394 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.859.394 I print_info: rope_finetuned        = unknown
+0.00.859.395 I print_info: mrope sections        = [11, 11, 10, 0]
+0.00.859.396 I print_info: model type            = 35B.A3B
+0.00.859.396 I print_info: model params          = 56.38 B
+0.00.859.397 I print_info: general.name          = Qwen4-35B-A3B
+0.00.859.398 I print_info: vocab type            = BPE
+0.00.859.398 I print_info: n_vocab               = 248320
+0.00.859.398 I print_info: n_merges              = 247587
+0.00.859.399 I print_info: BOS token             = 11 ','
+0.00.859.399 I print_info: EOS token             = 248046 '<|im_end|>'
+0.00.859.400 I print_info: EOT token             = 248044 '<|endoftext|>'
+0.00.859.400 I print_info: PAD token             = 248044 '<|endoftext|>'
+0.00.859.401 I print_info: LF token              = 198 'Ċ'
+0.00.859.401 I print_info: FIM PRE token         = 248060 '<|fim_prefix|>'
+0.00.859.401 I print_info: FIM SUF token         = 248062 '<|fim_suffix|>'
+0.00.859.402 I print_info: FIM MID token         = 248061 '<|fim_middle|>'
+0.00.859.402 I print_info: FIM PAD token         = 248063 '<|fim_pad|>'
+0.00.859.402 I print_info: FIM REP token         = 248064 '<|repo_name|>'
+0.00.859.403 I print_info: FIM SEP token         = 248065 '<|file_sep|>'
+0.00.859.403 I print_info: EOG token             = 248044 '<|endoftext|>'
+0.00.859.403 I print_info: EOG token             = 248046 '<|im_end|>'
+0.00.859.404 I print_info: EOG token             = 248063 '<|fim_pad|>'
+0.00.859.404 I print_info: EOG token             = 248064 '<|repo_name|>'
+0.00.859.405 I print_info: EOG token             = 248065 '<|file_sep|>'
+0.00.859.405 I print_info: max token length      = 256
+0.00.859.409 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.00.859.610 I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled
+0.00.884.908 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.884.918 W model has unused tensor blk.40.hc_attn_up.weight (size = 1179648 bytes) -- ignoring
+0.00.884.935 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.00.884.980 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.884.984 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1179648 bytes) -- ignoring
+0.00.885.003 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1198080 bytes) -- ignoring
+0.00.885.067 W model has unused tensor blk.40.attn_q.weight (size = 9437184 bytes) -- ignoring
+0.00.885.086 W model has unused tensor blk.40.attn_k.weight (size = 589824 bytes) -- ignoring
+0.00.885.104 W model has unused tensor blk.40.attn_v.weight (size = 589824 bytes) -- ignoring
+0.00.885.130 W model has unused tensor blk.40.attn_output.weight (size = 4718592 bytes) -- ignoring
+0.00.885.145 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.885.149 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.885.154 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.885.170 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.885.185 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.885.190 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.885.194 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.885.209 W model has unused tensor blk.40.ffn_down_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.885.239 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.885.254 W model has unused tensor blk.40.ffn_up_exps.weight (size = 150994944 bytes) -- ignoring
+0.00.885.273 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.885.289 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.885.307 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.885.322 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 589824 bytes) -- ignoring
+0.00.885.338 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 4718592 bytes) -- ignoring
+0.00.885.356 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.885.360 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.885.365 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.885.369 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1179648 bytes) -- ignoring
+0.00.885.386 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1179648 bytes) -- ignoring
+0.00.885.835 I load_tensors: enabling prefetch for 'per_layer_token_embd.weight'
+0.00.890.800 I load_tensors: offloading output layer to GPU
+0.00.890.805 I load_tensors: offloading 12 repeating layers to GPU
+0.00.890.805 I load_tensors: offloaded 13/42 layers to GPU
+0.00.890.807 I load_tensors:   CPU_Mapped model buffer size =   197.57 MiB
+0.00.890.808 I load_tensors:   CPU_Mapped model buffer size =     8.89 MiB
+0.00.890.809 I load_tensors:   CPU_Mapped model buffer size =    42.12 MiB
+0.00.890.809 I load_tensors:   CPU_Mapped model buffer size =  3908.00 MiB
+0.00.890.810 I load_tensors:   CPU_Mapped model buffer size =  2186.00 MiB
+0.00.890.826 I load_tensors:   CPU_Mapped model buffer size =    70.12 MiB
+0.00.890.828 I load_tensors:   CPU_Mapped model buffer size =     3.19 MiB
+0.00.890.829 I load_tensors:   CPU_Mapped model buffer size =   248.62 MiB
+0.00.890.830 I load_tensors:   CPU_Mapped model buffer size =   179.06 MiB
+0.00.890.830 I load_tensors:   CPU_Mapped model buffer size =   160.78 MiB
+0.00.890.831 I load_tensors:   CPU_Mapped model buffer size =    70.83 MiB
+0.00.890.831 I load_tensors:   CPU_Mapped model buffer size =     2.25 MiB
+0.00.890.832 I load_tensors:   CPU_Mapped model buffer size =    13.50 MiB
+0.00.890.832 I load_tensors:   CPU_Mapped model buffer size =   272.81 MiB
+0.00.890.833 I load_tensors:        CUDA0 model buffer size =  3487.85 MiB
+0.00.890.834 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+0.03.401.245 I cmn  common_init_: added <|endoftext|> logit bias = -inf
+0.03.401.249 I cmn  common_init_: added <|im_end|> logit bias = -inf
+0.03.401.250 I cmn  common_init_: added <|fim_pad|> logit bias = -inf
+0.03.401.251 I cmn  common_init_: added <|repo_name|> logit bias = -inf
+0.03.401.251 I cmn  common_init_: added <|file_sep|> logit bias = -inf
+0.03.401.305 I llama_context: constructing llama_context
+0.03.401.308 I llama_context: n_seq_max             = 1
+0.03.401.308 I llama_context: n_ctx                 = 4096
+0.03.401.308 I llama_context: n_ctx_seq             = 4096
+0.03.401.309 I llama_context: n_batch               = 2048
+0.03.401.309 I llama_context: n_ubatch              = 8
+0.03.401.309 I llama_context: causal_attn           = 1
+0.03.401.310 I llama_context: flash_attn            = disabled
+0.03.401.310 I llama_context: kv_unified            = false
+0.03.401.312 I llama_context: freq_base             = 10000000.0
+0.03.401.312 I llama_context: freq_scale            = 1
+0.03.401.312 I llama_context: n_rs_seq              = 0
+0.03.401.313 I llama_context: rs_replay             = false
+0.03.401.313 I llama_context: n_outputs_max         = 1
+0.03.401.313 I llama_context: n_outputs_max_per_seq = 1
+0.03.401.314 I llama_context: n_ctx_seq (4096) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.03.401.376 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.03.427.198 I llama_kv_cache:        CPU KV buffer size =    56.00 MiB
+0.03.439.194 I llama_kv_cache:      CUDA0 KV buffer size =    24.00 MiB
+0.03.439.203 I llama_kv_cache: size =   80.00 MiB (  4096 cells,  10 layers,  1/1 seqs), K (f16):   40.00 MiB, V (f16):   40.00 MiB
+0.03.439.205 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+0.03.439.206 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
+0.03.461.641 I llama_memory_recurrent:        CPU RS buffer size =    46.34 MiB
+0.03.465.043 I llama_memory_recurrent:      CUDA0 RS buffer size =    16.75 MiB
+0.03.465.055 I llama_memory_recurrent: size =   63.09 MiB (     1 cells,  40 layers,  1 seqs  0 rs_seq), R (f32):    2.81 MiB, S (f32):   60.00 MiB, P (f32):    0.28 MiB
+0.03.465.064 I operator(): creating indexer KV cache, size = 4096 cells
+0.03.471.435 I llama_kv_cache:        CPU KV buffer size =    14.00 MiB
+0.03.475.152 I llama_kv_cache:      CUDA0 KV buffer size =     6.00 MiB
+0.03.475.159 I llama_kv_cache: size =   20.00 MiB (  4096 cells,  10 layers,  1/1 seqs), K (f16):   20.00 MiB, V (f16):    0.00 MiB
+0.03.475.161 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
+0.03.475.161 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 0
+0.03.475.169 I sched_reserve: reserving ...
+0.03.487.261 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.03.491.613 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.03.494.917 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.03.498.147 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.03.498.152 I resolve_fused_ops: resolving fused top-k mask support:
+0.03.501.122 I resolve_fused_ops: fused top-k mask enabled
+0.03.504.570 I resolve_fused_ops: direct depthwise conv enabled
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 1
+0.03.517.550 I sched_reserve:      CUDA0 compute buffer size =     3.70 MiB
+0.03.517.556 I sched_reserve:  CUDA_Host compute buffer size =     4.00 MiB
+0.03.517.559 I sched_reserve: graph: nodes = 5439, splits = 2, input objects = 6, input tensors = 18
+0.03.517.560 I sched_reserve: reserve took 42.39 ms, sched copies = 1
+0.03.517.671 I cmn          init: llama threadpool init, n_threads = 6
+TTRACE vm 358036 137
+TTRACE op GET_ROWS - - 90 6510 119
+TTRACE op REPEAT - - 2 417 39
+TTRACE op RMS_NORM - - 155 1484 393
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 9604 396
+TTRACE op SCALE - - 168 178 81
+TTRACE op UNARY - - 244 2075 234
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 8431 56
+TTRACE op DSV4_HC_PRE - - 58 2053 265
+TTRACE op FILL - - 66 3802 18
+TTRACE op CPY - - 135 1963 533
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 43587 179
+TTRACE op CONCAT - - 30 298 22
+TTRACE op SSM_CONV - - 22 735 43
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 556 64
+TTRACE op ADD - - 277 411 138
+TTRACE op MUL - - 112 2086 343
+TTRACE op GATED_DELTA_NET - - 22 2649 375
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 19376 373
+TTRACE op DSV4_HC_POST - - 58 1791 280
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 8521 469
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 8763 89
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 7335 3
+TTRACE op SOFT_MAX - - 36 173 30
+TTRACE op ARGSORT - - 29 330 26
+TTRACE op SUM_ROWS - - 30 39 7
+TTRACE op CLAMP - - 30 25 6
+TTRACE op DIV - - 29 46 6
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 16514 404
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 15977 303
+TTRACE op GLU - - 58 182 84
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 20370 151
+TTRACE op MUL_MAT bf16 ple_value.weight 1 965 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 3737 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 4696 379
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 4215 283
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 4250 392
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 181 7
+TTRACE op SQRT - - 1 7 1
+TTRACE op CONV_2D_DW - - 1 843 5
+TTRACE op CONT - - 22 73 8
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 598 21
+TTRACE op SET_ROWS - - 28 86 32
+TTRACE op ROPE - - 28 151 68
+TTRACE op MUL_MAT q6_K attn_q.weight 7 12731 74
+TTRACE op MUL_MAT q6_K attn_v.weight 7 836 59
+TTRACE op MUL_MAT q6_K attn_k.weight 7 835 39
+TTRACE op MUL_MAT f16 activation 14 679 26
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 1820 3
+TTRACE op LIGHTNING_INDEXER - - 7 24 2
+TTRACE op TOP_K - - 7 18 3
+TTRACE op TOP_K_MASK - - 7 20 12
+TTRACE op MUL_MAT q6_K attn_output.weight 7 6107 195
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 3256 75
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 3344 68
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 4581 48
+TTRACE split CPU 0 0 1 242308
+TTRACE split CUDA0 1 14 98 1849716
+TTRACE get CUDA0 993280 19462
+0.05.654.665 I cmn  common_conte: the context does not support partial sequence removal
+TTRACE sync 1
+0.05.683.733 I srv    load_model: speculative decoding will use checkpoints
+0.05.683.740 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.05.683.752 I spec common_specu: no implementations specified for speculative decoding
+0.05.683.754 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 4096
+0.05.683.766 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+0.05.683.766 I srv    load_model: use `--cache-ram 0` to disable the prompt cache
+0.05.683.767 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+0.05.683.768 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+0.05.684.582 I srv          init: idle slots will be saved to prompt cache upon starting a new task
+0.05.690.909 I srv          init: init: chat template, example_format: '<|im_start|>system
+Reasoning effort is set to high.<|im_end|>
+<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+<think></think>Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+<think>'
+0.05.691.530 I srv          init: init: chat template, thinking = 1
+0.05.691.986 I srv          init: preserve_reasoning kwarg: true
+0.05.691.989 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.05.692.012 I srv  server_run_i: model loaded
+0.05.692.143 I srv  server_on_li: listening on http://127.0.0.1:18099
+0.05.692.167 I srv  update_slots: all slots are idle
+0.06.001.152 I srv  server_strea: conv_id= (empty=1)
+0.06.003.061 I slot       select: id  0 | task -1 |  - skipping, slot is empty
+0.06.003.066 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.06.003.074 I srv  update_promp: updating prompt cache
+0.06.003.079 I srv   find_better:  - looking for better prompt, base f_keep = -1.000, f_sim = 0.000
+0.06.003.081 I srv        update:  - cache state: 0 prompts, 0.000 MiB (limits: 8192.000 MiB, 4096 tokens, 8589934592 est)
+0.06.003.082 I srv  update_promp: prompt cache update took 0.01 ms
+0.06.003.111 I slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy
+0.06.003.119 I slot launch_slot_: id  0 | task -1 | sampler params:
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 1, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.06.003.121 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.003.145 I slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 0, task.n_tokens = 25
+0.06.003.506 I slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
+TTRACE vm 212375 37
+TTRACE op GET_ROWS - - 90 5205 136
+TTRACE op REPEAT - - 2 39 0
+TTRACE op RMS_NORM - - 155 2609 261
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 4995 627
+TTRACE op SCALE - - 168 247 123
+TTRACE op UNARY - - 244 1704 359
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 7677 472
+TTRACE op DSV4_HC_PRE - - 58 6123 555
+TTRACE op FILL - - 66 3391 27
+TTRACE op CPY - - 135 2133 810
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 50116 1730
+TTRACE op CONCAT - - 30 528 91
+TTRACE op SSM_CONV - - 22 870 82
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 417 55
+TTRACE op ADD - - 277 635 306
+TTRACE op MUL - - 112 4607 358
+TTRACE op GATED_DELTA_NET - - 22 8412 2091
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 23621 1900
+TTRACE op DSV4_HC_POST - - 58 6784 665
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 5070 479
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 6507 632
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2763 18
+TTRACE op SOFT_MAX - - 36 251 43
+TTRACE op ARGSORT - - 29 651 60
+TTRACE op SUM_ROWS - - 30 32 5
+TTRACE op CLAMP - - 30 29 13
+TTRACE op DIV - - 29 69 9
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 51716 326
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 50130 311
+TTRACE op GLU - - 58 298 50
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 63197 62
+TTRACE op MUL_MAT bf16 ple_value.weight 1 306 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1234 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2623 196
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2737 259
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 3242 253
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 106 9
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 173 6
+TTRACE op CONT - - 22 138 4
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 319 33
+TTRACE op SET_ROWS - - 28 107 8
+TTRACE op ROPE - - 28 180 28
+TTRACE op MUL_MAT q6_K attn_q.weight 7 12711 797
+TTRACE op MUL_MAT q6_K attn_v.weight 7 1248 115
+TTRACE op MUL_MAT q6_K attn_k.weight 7 1199 93
+TTRACE op MUL_MAT f16 activation 14 1452 12
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 695 2
+TTRACE op LIGHTNING_INDEXER - - 7 53 2
+TTRACE op TOP_K - - 7 28 3
+TTRACE op TOP_K_MASK - - 7 9 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 7489 488
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 11123 25
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 9778 94
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 14147 60
+TTRACE split CPU 0 0 0 382620
+TTRACE split CUDA0 1 14 85 386483
+TTRACE vm 78841 1
+TTRACE op GET_ROWS - - 90 194 78
+TTRACE op REPEAT - - 2 21 0
+TTRACE op RMS_NORM - - 155 1770 357
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 4127 317
+TTRACE op SCALE - - 168 129 40
+TTRACE op UNARY - - 244 1170 273
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 4280 58
+TTRACE op DSV4_HC_PRE - - 58 3835 300
+TTRACE op FILL - - 66 38 14
+TTRACE op CPY - - 135 1074 303
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 24351 57
+TTRACE op CONCAT - - 30 339 40
+TTRACE op SSM_CONV - - 22 402 53
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 391 17
+TTRACE op ADD - - 277 311 120
+TTRACE op MUL - - 112 2928 299
+TTRACE op GATED_DELTA_NET - - 22 6259 1254
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 10382 236
+TTRACE op DSV4_HC_POST - - 58 4263 542
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 4289 396
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 4266 38
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2824 18
+TTRACE op SOFT_MAX - - 36 202 62
+TTRACE op ARGSORT - - 29 392 86
+TTRACE op SUM_ROWS - - 30 35 13
+TTRACE op CLAMP - - 30 24 13
+TTRACE op DIV - - 29 60 24
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 28640 335
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 27135 117
+TTRACE op GLU - - 58 235 105
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 33574 77
+TTRACE op MUL_MAT bf16 ple_value.weight 1 347 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1300 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2442 290
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2361 252
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 2329 147
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 74 18
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 159 73
+TTRACE op CONT - - 22 251 160
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 227 1
+TTRACE op SET_ROWS - - 28 105 26
+TTRACE op ROPE - - 28 196 64
+TTRACE op MUL_MAT q6_K attn_q.weight 7 6526 115
+TTRACE op MUL_MAT q6_K attn_v.weight 7 703 71
+TTRACE op MUL_MAT q6_K attn_k.weight 7 653 33
+TTRACE op MUL_MAT f16 activation 14 1121 19
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 600 2
+TTRACE op LIGHTNING_INDEXER - - 7 31 2
+TTRACE op TOP_K - - 7 26 9
+TTRACE op TOP_K_MASK - - 7 11 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 3208 88
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 5163 80
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 5609 39
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 6562 14
+TTRACE split CPU 0 0 1 208503
+TTRACE split CUDA0 1 14 81 88420
+0.07.079.013 I slot   operator(): id  0 | task 0 | cached n_tokens = 13, memory_seq_rm [13, end)
+TTRACE sync 11
+0.07.133.787 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 12, pos_max = 12, n_tokens = 13, size = 63.094 MiB)
+TTRACE vm 90498 7
+TTRACE op GET_ROWS - - 90 186 29
+TTRACE op REPEAT - - 2 36 0
+TTRACE op RMS_NORM - - 155 2850 441
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 5381 493
+TTRACE op SCALE - - 168 213 99
+TTRACE op UNARY - - 244 1597 287
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 7205 501
+TTRACE op DSV4_HC_PRE - - 58 6611 915
+TTRACE op FILL - - 66 76 54
+TTRACE op CPY - - 135 1079 296
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 48544 2511
+TTRACE op CONCAT - - 30 624 117
+TTRACE op SSM_CONV - - 22 653 44
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 440 60
+TTRACE op ADD - - 277 666 362
+TTRACE op MUL - - 112 4709 500
+TTRACE op GATED_DELTA_NET - - 22 9494 2405
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 22418 2240
+TTRACE op DSV4_HC_POST - - 58 6298 508
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 4793 491
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 6734 516
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2760 6
+TTRACE op SOFT_MAX - - 36 218 26
+TTRACE op ARGSORT - - 29 570 13
+TTRACE op SUM_ROWS - - 30 36 7
+TTRACE op CLAMP - - 30 17 7
+TTRACE op DIV - - 29 46 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 42758 396
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 39772 319
+TTRACE op GLU - - 58 329 82
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 44831 108
+TTRACE op MUL_MAT bf16 ple_value.weight 1 349 1
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1388 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2625 276
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2765 301
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 3472 284
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 102 6
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 224 59
+TTRACE op CONT - - 22 166 25
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 332 2
+TTRACE op SET_ROWS - - 28 126 13
+TTRACE op ROPE - - 28 212 47
+TTRACE op MUL_MAT q6_K attn_q.weight 7 12783 625
+TTRACE op MUL_MAT q6_K attn_v.weight 7 1200 68
+TTRACE op MUL_MAT q6_K attn_k.weight 7 1124 92
+TTRACE op MUL_MAT f16 activation 14 1701 25
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 786 2
+TTRACE op LIGHTNING_INDEXER - - 7 52 5
+TTRACE op TOP_K - - 7 35 2
+TTRACE op TOP_K_MASK - - 7 13 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 7636 539
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 7861 53
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 8122 66
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 10328 17
+TTRACE split CPU 0 0 0 326075
+TTRACE split CUDA0 1 14 79 143104
+0.07.608.363 I slot   operator(): id  0 | task 0 | cached n_tokens = 21, memory_seq_rm [21, end)
+0.07.608.383 I slot init_sampler: id  0 | task 0 | init sampler, took 0.01 ms, tokens: text = 25, total = 25
+TTRACE sync 12
+0.07.650.034 I slot create_check: id  0 | task 0 | created context checkpoint 2 of 32 (pos_min = 20, pos_max = 20, n_tokens = 21, size = 63.094 MiB)
+TTRACE vm 26809 0
+TTRACE op GET_ROWS - - 90 137 59
+TTRACE op REPEAT - - 2 21 0
+TTRACE op RMS_NORM - - 155 1360 179
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3469 315
+TTRACE op SCALE - - 168 212 123
+TTRACE op UNARY - - 244 971 202
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 3599 23
+TTRACE op DSV4_HC_PRE - - 58 3087 362
+TTRACE op FILL - - 66 114 96
+TTRACE op CPY - - 135 891 173
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 20695 70
+TTRACE op CONCAT - - 30 376 84
+TTRACE op SSM_CONV - - 22 418 104
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 342 15
+TTRACE op ADD - - 277 397 211
+TTRACE op MUL - - 112 2981 497
+TTRACE op GATED_DELTA_NET - - 22 5971 1757
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 9247 190
+TTRACE op DSV4_HC_POST - - 58 3380 305
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3151 249
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 3870 24
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2563 2
+TTRACE op SOFT_MAX - - 36 340 206
+TTRACE op ARGSORT - - 29 415 71
+TTRACE op SUM_ROWS - - 30 29 5
+TTRACE op CLAMP - - 30 16 11
+TTRACE op DIV - - 29 39 13
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 18759 171
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 19298 387
+TTRACE op GLU - - 58 179 61
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 23062 82
+TTRACE op MUL_MAT bf16 ple_value.weight 1 380 1
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1103 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2310 234
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2156 259
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 2191 503
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 89 18
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 79 3
+TTRACE op CONT - - 22 74 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 250 1
+TTRACE op SET_ROWS - - 28 70 14
+TTRACE op ROPE - - 28 122 41
+TTRACE op MUL_MAT q6_K attn_q.weight 7 5179 23
+TTRACE op MUL_MAT q6_K attn_v.weight 7 431 34
+TTRACE op MUL_MAT q6_K attn_k.weight 7 499 24
+TTRACE op MUL_MAT f16 activation 14 865 36
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 719 12
+TTRACE op LIGHTNING_INDEXER - - 7 45 1
+TTRACE op TOP_K - - 7 19 2
+TTRACE op TOP_K_MASK - - 7 10 4
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2620 33
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 4292 34
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 4174 47
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 5000 12
+TTRACE split CPU 0 0 1 162674
+TTRACE split CUDA0 1 14 78 19585
+TTRACE get CUDA0 993280 47923
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+Telluda CPU expert queue: 6 workers, 8 selected experts
+TTRACE vm 6607 3
+TTRACE op GET_ROWS - - 90 145 105
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 511 158
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3035 282
+TTRACE op SCALE - - 168 122 54
+TTRACE op UNARY - - 244 564 104
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1589 78
+TTRACE op DSV4_HC_PRE - - 58 928 223
+TTRACE op FILL - - 66 31 13
+TTRACE op CPY - - 135 1020 268
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13381 152
+TTRACE op CONCAT - - 30 267 61
+TTRACE op SSM_CONV - - 22 138 20
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 174 14
+TTRACE op ADD - - 277 365 120
+TTRACE op MUL - - 112 1199 157
+TTRACE op GATED_DELTA_NET - - 22 2953 725
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7063 421
+TTRACE op DSV4_HC_POST - - 58 919 111
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2910 137
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1547 30
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2348 278
+TTRACE op SOFT_MAX - - 36 111 16
+TTRACE op ARGSORT - - 29 270 5
+TTRACE op SUM_ROWS - - 30 18 5
+TTRACE op CLAMP - - 30 11 5
+TTRACE op DIV - - 29 29 5
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5523 246
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5375 309
+TTRACE op GLU - - 58 175 120
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5726 175
+TTRACE op MUL_MAT bf16 ple_value.weight 1 333 27
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1263 23
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1446 125
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1487 82
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1376 129
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 57 2
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 27 2
+TTRACE op CONT - - 22 17 7
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 254 19
+TTRACE op SET_ROWS - - 28 67 24
+TTRACE op ROPE - - 28 78 7
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4036 65
+TTRACE op MUL_MAT q6_K attn_v.weight 7 310 4
+TTRACE op MUL_MAT q6_K attn_k.weight 7 294 12
+TTRACE op MUL_MAT f16 activation 14 402 32
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 690 32
+TTRACE op LIGHTNING_INDEXER - - 7 12 3
+TTRACE op TOP_K - - 7 16 0
+TTRACE op TOP_K_MASK - - 7 11 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 1966 57
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1192 47
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1135 69
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1255 94
+TTRACE split CPU 0 0 0 76737
+TTRACE split CUDA0 1 14 74 18571
+TTRACE get CUDA0 993280 28655
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 6307 0
+TTRACE op GET_ROWS - - 90 175 100
+TTRACE op REPEAT - - 2 4 0
+TTRACE op RMS_NORM - - 155 648 235
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2761 65
+TTRACE op SCALE - - 168 133 65
+TTRACE op UNARY - - 244 691 84
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1464 29
+TTRACE op DSV4_HC_PRE - - 58 973 210
+TTRACE op FILL - - 66 85 63
+TTRACE op CPY - - 135 1054 212
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13150 155
+TTRACE op CONCAT - - 30 258 36
+TTRACE op SSM_CONV - - 22 211 44
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 230 57
+TTRACE op ADD - - 277 379 133
+TTRACE op MUL - - 112 1159 129
+TTRACE op GATED_DELTA_NET - - 22 2961 391
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7141 202
+TTRACE op DSV4_HC_POST - - 58 975 185
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3081 213
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1712 179
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2406 194
+TTRACE op SOFT_MAX - - 36 129 19
+TTRACE op ARGSORT - - 29 319 10
+TTRACE op SUM_ROWS - - 30 77 60
+TTRACE op CLAMP - - 30 12 6
+TTRACE op DIV - - 29 49 6
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5836 313
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5925 245
+TTRACE op GLU - - 58 79 19
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5797 139
+TTRACE op MUL_MAT bf16 ple_value.weight 1 314 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1061 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1517 97
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1495 102
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1339 78
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 45 5
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 115 91
+TTRACE op CONT - - 22 43 28
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 255 25
+TTRACE op SET_ROWS - - 28 91 34
+TTRACE op ROPE - - 28 114 42
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4044 42
+TTRACE op MUL_MAT q6_K attn_v.weight 7 325 31
+TTRACE op MUL_MAT q6_K attn_k.weight 7 334 41
+TTRACE op MUL_MAT f16 activation 14 581 215
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 784 37
+TTRACE op LIGHTNING_INDEXER - - 7 13 4
+TTRACE op TOP_K - - 7 17 1
+TTRACE op TOP_K_MASK - - 7 10 2
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2296 105
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1074 94
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1054 42
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1148 37
+TTRACE split CPU 0 0 1 78634
+TTRACE split CUDA0 1 14 77 2840
+TTRACE get CUDA0 993280 24234
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 9392 0
+TTRACE op GET_ROWS - - 90 184 127
+TTRACE op REPEAT - - 2 5 1
+TTRACE op RMS_NORM - - 155 647 141
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3108 156
+TTRACE op SCALE - - 168 262 183
+TTRACE op UNARY - - 244 680 178
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1628 52
+TTRACE op DSV4_HC_PRE - - 58 1013 163
+TTRACE op FILL - - 66 33 18
+TTRACE op CPY - - 135 915 159
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13530 149
+TTRACE op CONCAT - - 30 243 22
+TTRACE op SSM_CONV - - 22 143 16
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 174 13
+TTRACE op ADD - - 277 387 155
+TTRACE op MUL - - 112 1443 266
+TTRACE op GATED_DELTA_NET - - 22 2891 354
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7018 344
+TTRACE op DSV4_HC_POST - - 58 1141 236
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2939 104
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1716 63
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2387 169
+TTRACE op SOFT_MAX - - 36 129 4
+TTRACE op ARGSORT - - 29 350 3
+TTRACE op SUM_ROWS - - 30 23 5
+TTRACE op CLAMP - - 30 10 4
+TTRACE op DIV - - 29 60 17
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 6315 299
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 6280 262
+TTRACE op GLU - - 58 99 33
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6867 231
+TTRACE op MUL_MAT bf16 ple_value.weight 1 301 19
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1063 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1623 135
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1620 144
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1521 109
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 75 19
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 26 2
+TTRACE op CONT - - 22 22 10
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 234 5
+TTRACE op SET_ROWS - - 28 69 5
+TTRACE op ROPE - - 28 103 30
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4349 41
+TTRACE op MUL_MAT q6_K attn_v.weight 7 377 43
+TTRACE op MUL_MAT q6_K attn_k.weight 7 329 23
+TTRACE op MUL_MAT f16 activation 14 553 48
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 707 33
+TTRACE op LIGHTNING_INDEXER - - 7 11 2
+TTRACE op TOP_K - - 7 19 1
+TTRACE op TOP_K_MASK - - 7 11 2
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2320 207
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1263 45
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1270 93
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1430 131
+TTRACE split CPU 0 0 0 82712
+TTRACE split CUDA0 1 14 87 3544
+TTRACE get CUDA0 993280 32270
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+0.08.239.652 I slot print_timing: id  0 | task 0 | prompt eval time =    1882.05 ms /    25 tokens (   75.28 ms per token,    13.28 tokens per second)
+0.08.239.657 I slot print_timing: id  0 | task 0 |        eval time =     354.45 ms /     4 tokens (  118.15 ms per token,     8.46 tokens per second)
+0.08.239.658 I slot print_timing: id  0 | task 0 |       total time =    2236.49 ms /    29 tokens
+0.08.239.659 I slot print_timing: id  0 | task 0 |    graphs reused =          2
+0.08.239.659 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.08.239.674 I slot      release: id  0 | task 0 | stop processing: n_tokens = 28, truncated = 0
+0.08.239.680 I srv  update_slots: all slots are idle
+0.08.456.992 I srv  server_strea: conv_id= (empty=1)
+0.08.457.120 I slot       select: id  0 | task -1 |  - checking sim = 1.000 (25/25) > 0.100
+0.08.457.124 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.893
+0.08.457.130 I srv   find_better:  - looking for better prompt, base f_keep = 0.893, f_sim = 1.000
+0.08.457.154 I slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy
+0.08.457.160 I slot launch_slot_: id  0 | task -1 | sampler params:
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 1, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.08.457.162 I slot launch_slot_: id  0 | task 7 | processing task, is_child = 0
+0.08.457.168 I slot   operator(): id  0 | task 7 | new prompt, n_ctx_slot = 4096, n_keep = 0, task.n_tokens = 25
+0.08.457.170 I slot   operator(): id  0 | task 7 | erased invalidated context checkpoint (pos_min = 12, pos_max = 12, n_tokens = 13, n_swa = 0, pos_next = 0, size = 63.094 MiB)
+0.08.461.514 I slot   operator(): id  0 | task 7 | erased invalidated context checkpoint (pos_min = 20, pos_max = 20, n_tokens = 21, n_swa = 0, pos_next = 0, size = 63.094 MiB)
+0.08.465.752 I slot   operator(): id  0 | task 7 | cached n_tokens = 0, memory_seq_rm [0, end)
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 5243 114
+TTRACE op REPEAT - - 2 35 1
+TTRACE op RMS_NORM - - 155 2647 275
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 4905 338
+TTRACE op SCALE - - 168 227 114
+TTRACE op UNARY - - 244 1630 274
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 7342 709
+TTRACE op DSV4_HC_PRE - - 58 6570 621
+TTRACE op FILL - - 66 3895 93
+TTRACE op CPY - - 135 1999 608
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 49395 2177
+TTRACE op CONCAT - - 30 652 191
+TTRACE op SSM_CONV - - 22 975 125
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 418 46
+TTRACE op ADD - - 277 542 219
+TTRACE op MUL - - 112 4746 341
+TTRACE op GATED_DELTA_NET - - 22 8499 1409
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 23872 2179
+TTRACE op DSV4_HC_POST - - 58 6600 650
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 5265 419
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 7034 591
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2670 2
+TTRACE op SOFT_MAX - - 36 206 18
+TTRACE op ARGSORT - - 29 540 16
+TTRACE op SUM_ROWS - - 30 45 11
+TTRACE op CLAMP - - 30 19 7
+TTRACE op DIV - - 29 46 8
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 32634 165
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 33457 228
+TTRACE op GLU - - 58 234 27
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 34620 76
+TTRACE op MUL_MAT bf16 ple_value.weight 1 308 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1174 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2546 198
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2767 228
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 3193 217
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 69 6
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 144 4
+TTRACE op CONT - - 22 161 21
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 297 0
+TTRACE op SET_ROWS - - 28 105 10
+TTRACE op ROPE - - 28 169 42
+TTRACE op MUL_MAT q6_K attn_q.weight 7 13046 1045
+TTRACE op MUL_MAT q6_K attn_v.weight 7 1183 66
+TTRACE op MUL_MAT q6_K attn_k.weight 7 1234 103
+TTRACE op MUL_MAT f16 activation 14 1531 36
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 723 0
+TTRACE op LIGHTNING_INDEXER - - 7 130 82
+TTRACE op TOP_K - - 7 29 3
+TTRACE op TOP_K_MASK - - 7 7 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 8005 453
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 6773 50
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 6246 34
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 8130 10
+TTRACE split CPU 0 0 0 305793
+TTRACE split CUDA0 1 14 76 105456
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 183 138
+TTRACE op REPEAT - - 2 38 1
+TTRACE op RMS_NORM - - 155 1665 257
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 4098 326
+TTRACE op SCALE - - 168 193 109
+TTRACE op UNARY - - 244 1133 285
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 4824 84
+TTRACE op DSV4_HC_PRE - - 58 3912 354
+TTRACE op FILL - - 66 24 13
+TTRACE op CPY - - 135 1057 242
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 25178 92
+TTRACE op CONCAT - - 30 404 55
+TTRACE op SSM_CONV - - 22 565 91
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 411 58
+TTRACE op ADD - - 277 293 140
+TTRACE op MUL - - 112 2839 228
+TTRACE op GATED_DELTA_NET - - 22 6665 1387
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 11067 165
+TTRACE op DSV4_HC_POST - - 58 4098 318
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 4244 430
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 4450 26
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2528 11
+TTRACE op SOFT_MAX - - 36 171 49
+TTRACE op ARGSORT - - 29 322 38
+TTRACE op SUM_ROWS - - 30 51 7
+TTRACE op CLAMP - - 30 19 6
+TTRACE op DIV - - 29 46 15
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 20991 356
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 21476 295
+TTRACE op GLU - - 58 248 134
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 22835 48
+TTRACE op MUL_MAT bf16 ple_value.weight 1 278 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1068 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2303 202
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2223 180
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 2358 155
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 53 7
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 138 24
+TTRACE op CONT - - 22 95 21
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 265 10
+TTRACE op SET_ROWS - - 28 134 57
+TTRACE op ROPE - - 28 202 73
+TTRACE op MUL_MAT q6_K attn_q.weight 7 6142 19
+TTRACE op MUL_MAT q6_K attn_v.weight 7 597 36
+TTRACE op MUL_MAT q6_K attn_k.weight 7 686 39
+TTRACE op MUL_MAT f16 activation 14 1048 12
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 638 1
+TTRACE op LIGHTNING_INDEXER - - 7 35 1
+TTRACE op TOP_K - - 7 18 3
+TTRACE op TOP_K_MASK - - 7 21 14
+TTRACE op MUL_MAT q6_K attn_output.weight 7 3226 77
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 4229 41
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 4252 38
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 4621 8
+TTRACE split CPU 0 0 1 181202
+TTRACE split CUDA0 1 14 85 76118
+0.09.142.083 I TTRACE sync 10
+slot   operator(): id  0 | task 7 | cached n_tokens = 13, memory_seq_rm [13, end)
+0.09.182.869 I slot create_check: id  0 | task 7 | created context checkpoint 1 of 32 (pos_min = 12, pos_max = 12, n_tokens = 13, size = 63.094 MiB)
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 106 57
+TTRACE op REPEAT - - 2 58 0
+TTRACE op RMS_NORM - - 155 2783 462
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 5322 613
+TTRACE op SCALE - - 168 236 108
+TTRACE op UNARY - - 244 1745 397
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 7078 647
+TTRACE op DSV4_HC_PRE - - 58 6683 997
+TTRACE op FILL - - 66 35 22
+TTRACE op CPY - - 135 1340 372
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 49104 2068
+TTRACE op CONCAT - - 30 635 86
+TTRACE op SSM_CONV - - 22 778 129
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 451 61
+TTRACE op ADD - - 277 558 203
+TTRACE op MUL - - 112 4954 355
+TTRACE op GATED_DELTA_NET - - 22 9589 2188
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 25529 1786
+TTRACE op DSV4_HC_POST - - 58 7466 1333
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 5215 470
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 6747 672
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2583 30
+TTRACE op SOFT_MAX - - 36 200 12
+TTRACE op ARGSORT - - 29 549 11
+TTRACE op SUM_ROWS - - 30 37 2
+TTRACE op CLAMP - - 30 22 8
+TTRACE op DIV - - 29 40 5
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 33289 236
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 33357 354
+TTRACE op GLU - - 58 264 49
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 35102 87
+TTRACE op MUL_MAT bf16 ple_value.weight 1 327 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1190 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2681 253
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2756 287
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 3610 474
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 124 9
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 139 3
+TTRACE op CONT - - 22 136 6
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 297 18
+TTRACE op SET_ROWS - - 28 106 10
+TTRACE op ROPE - - 28 240 22
+TTRACE op MUL_MAT q6_K attn_q.weight 7 13732 786
+TTRACE op MUL_MAT q6_K attn_v.weight 7 1145 117
+TTRACE op MUL_MAT q6_K attn_k.weight 7 1167 52
+TTRACE op MUL_MAT f16 activation 14 1459 21
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 677 0
+TTRACE op LIGHTNING_INDEXER - - 7 52 5
+TTRACE op TOP_K - - 7 34 3
+TTRACE op TOP_K_MASK - - 7 13 3
+TTRACE op MUL_MAT q6_K attn_output.weight 7 6983 681
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 7704 72
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 6938 29
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 7458 4
+TTRACE split CPU 0 0 0 301606
+TTRACE split CUDA0 1 14 81 122628
+0.09.610.864 I slot   operator(): id  0 | task 7 | cached n_tokens = 21, memory_seq_rm [21, end)
+0.09.610.882 I slot init_sampler: id  0 | task 7 | init sampler, took 0.01 ms, tokens: text = 25, total = 25
+TTRACE sync 10
+0.09.650.902 I slot create_check: id  0 | task 7 | created context checkpoint 2 of 32 (pos_min = 20, pos_max = 20, n_tokens = 21, size = 63.094 MiB)
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 134 106
+TTRACE op REPEAT - - 2 19 0
+TTRACE op RMS_NORM - - 155 1286 148
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3116 220
+TTRACE op SCALE - - 168 186 113
+TTRACE op UNARY - - 244 1036 259
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 3655 31
+TTRACE op DSV4_HC_PRE - - 58 3166 414
+TTRACE op FILL - - 66 29 13
+TTRACE op CPY - - 135 1046 271
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 21465 73
+TTRACE op CONCAT - - 30 335 24
+TTRACE op SSM_CONV - - 22 439 26
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 328 26
+TTRACE op ADD - - 277 327 161
+TTRACE op MUL - - 112 2808 335
+TTRACE op GATED_DELTA_NET - - 22 6166 1953
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 9329 156
+TTRACE op DSV4_HC_POST - - 58 3424 432
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3491 368
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 3683 14
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2556 6
+TTRACE op SOFT_MAX - - 36 173 59
+TTRACE op ARGSORT - - 29 297 29
+TTRACE op SUM_ROWS - - 30 27 3
+TTRACE op CLAMP - - 30 30 17
+TTRACE op DIV - - 29 36 11
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 16583 183
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 17506 150
+TTRACE op GLU - - 58 146 37
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 19017 41
+TTRACE op MUL_MAT bf16 ple_value.weight 1 435 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1259 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 2224 432
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 2113 346
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1904 265
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 67 14
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 79 2
+TTRACE op CONT - - 22 77 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 238 0
+TTRACE op SET_ROWS - - 28 82 6
+TTRACE op ROPE - - 28 191 59
+TTRACE op MUL_MAT q6_K attn_q.weight 7 5364 53
+TTRACE op MUL_MAT q6_K attn_v.weight 7 497 20
+TTRACE op MUL_MAT q6_K attn_k.weight 7 514 33
+TTRACE op MUL_MAT f16 activation 14 943 22
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 603 1
+TTRACE op LIGHTNING_INDEXER - - 7 51 1
+TTRACE op TOP_K - - 7 19 1
+TTRACE op TOP_K_MASK - - 7 7 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2771 18
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 3632 21
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 3343 39
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 3829 9
+TTRACE split CPU 0 0 0 152732
+TTRACE split CUDA0 1 14 133 4674
+TTRACE get CUDA0 993280 45982
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 214 181
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 502 127
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2906 167
+TTRACE op SCALE - - 168 258 188
+TTRACE op UNARY - - 244 562 76
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1679 137
+TTRACE op DSV4_HC_PRE - - 58 1007 256
+TTRACE op FILL - - 66 53 34
+TTRACE op CPY - - 135 1122 235
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12925 113
+TTRACE op CONCAT - - 30 280 38
+TTRACE op SSM_CONV - - 22 151 23
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 166 13
+TTRACE op ADD - - 277 291 40
+TTRACE op MUL - - 112 1093 62
+TTRACE op GATED_DELTA_NET - - 22 3241 702
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6863 523
+TTRACE op DSV4_HC_POST - - 58 913 127
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2879 279
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1664 82
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2353 200
+TTRACE op SOFT_MAX - - 36 114 14
+TTRACE op ARGSORT - - 29 317 5
+TTRACE op SUM_ROWS - - 30 53 25
+TTRACE op CLAMP - - 30 12 4
+TTRACE op DIV - - 29 30 7
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 4606 125
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 4803 242
+TTRACE op GLU - - 58 92 21
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 4865 149
+TTRACE op MUL_MAT bf16 ple_value.weight 1 294 1
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1249 3
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1454 94
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1367 71
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1330 104
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 56 5
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 26 2
+TTRACE op CONT - - 22 20 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 244 32
+TTRACE op SET_ROWS - - 28 70 7
+TTRACE op ROPE - - 28 84 15
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3840 46
+TTRACE op MUL_MAT q6_K attn_v.weight 7 264 13
+TTRACE op MUL_MAT q6_K attn_k.weight 7 339 19
+TTRACE op MUL_MAT f16 activation 14 397 29
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 669 45
+TTRACE op LIGHTNING_INDEXER - - 7 12 3
+TTRACE op TOP_K - - 7 18 0
+TTRACE op TOP_K_MASK - - 7 10 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2122 139
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 893 1
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 884 16
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1072 36
+TTRACE split CPU 0 0 0 73294
+TTRACE split CUDA0 1 14 76 3557
+TTRACE get CUDA0 993280 33698
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 135 109
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 517 119
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3110 152
+TTRACE op SCALE - - 168 126 61
+TTRACE op UNARY - - 244 653 100
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1600 76
+TTRACE op DSV4_HC_PRE - - 58 944 191
+TTRACE op FILL - - 66 20 8
+TTRACE op CPY - - 135 1116 252
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13878 137
+TTRACE op CONCAT - - 30 347 85
+TTRACE op SSM_CONV - - 22 143 21
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 193 37
+TTRACE op ADD - - 277 445 172
+TTRACE op MUL - - 112 1275 158
+TTRACE op GATED_DELTA_NET - - 22 3059 337
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6852 236
+TTRACE op DSV4_HC_POST - - 58 922 91
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2701 125
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1615 43
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2342 174
+TTRACE op SOFT_MAX - - 36 129 23
+TTRACE op ARGSORT - - 29 299 5
+TTRACE op SUM_ROWS - - 30 23 4
+TTRACE op CLAMP - - 30 13 6
+TTRACE op DIV - - 29 31 5
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 4868 277
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5504 252
+TTRACE op GLU - - 58 98 26
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5574 132
+TTRACE op MUL_MAT bf16 ple_value.weight 1 532 27
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1588 15
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1520 121
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1701 218
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1433 134
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 96 15
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 30 3
+TTRACE op CONT - - 22 19 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 231 7
+TTRACE op SET_ROWS - - 28 53 8
+TTRACE op ROPE - - 28 84 15
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4131 72
+TTRACE op MUL_MAT q6_K attn_v.weight 7 311 26
+TTRACE op MUL_MAT q6_K attn_k.weight 7 382 36
+TTRACE op MUL_MAT f16 activation 14 423 47
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 815 50
+TTRACE op LIGHTNING_INDEXER - - 7 14 3
+TTRACE op TOP_K - - 7 20 3
+TTRACE op TOP_K_MASK - - 7 9 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2203 121
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 922 38
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 912 43
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1129 60
+TTRACE split CPU 0 0 1 77820
+TTRACE split CUDA0 1 14 72 3073
+TTRACE get CUDA0 993280 34356
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 0 0
+TTRACE op GET_ROWS - - 90 121 96
+TTRACE op REPEAT - - 2 6 1
+TTRACE op RMS_NORM - - 155 624 206
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3170 245
+TTRACE op SCALE - - 168 176 100
+TTRACE op UNARY - - 244 709 162
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1794 62
+TTRACE op DSV4_HC_PRE - - 58 1090 286
+TTRACE op FILL - - 66 50 34
+TTRACE op CPY - - 135 993 240
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13874 118
+TTRACE op CONCAT - - 30 265 29
+TTRACE op SSM_CONV - - 22 222 80
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 206 14
+TTRACE op ADD - - 277 416 163
+TTRACE op MUL - - 112 1453 322
+TTRACE op GATED_DELTA_NET - - 22 3093 462
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7070 345
+TTRACE op DSV4_HC_POST - - 58 1067 142
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3008 126
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1713 54
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2295 87
+TTRACE op SOFT_MAX - - 36 119 17
+TTRACE op ARGSORT - - 29 302 6
+TTRACE op SUM_ROWS - - 30 35 2
+TTRACE op CLAMP - - 30 13 7
+TTRACE op DIV - - 29 36 10
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 4694 244
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5131 168
+TTRACE op GLU - - 58 91 18
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5696 291
+TTRACE op MUL_MAT bf16 ple_value.weight 1 389 32
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1333 28
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1583 150
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1564 117
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1466 106
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 54 6
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 30 2
+TTRACE op CONT - - 22 19 6
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 233 4
+TTRACE op SET_ROWS - - 28 86 31
+TTRACE op ROPE - - 28 135 34
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3865 94
+TTRACE op MUL_MAT q6_K attn_v.weight 7 337 78
+TTRACE op MUL_MAT q6_K attn_k.weight 7 340 22
+TTRACE op MUL_MAT f16 activation 14 636 224
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 694 45
+TTRACE op LIGHTNING_INDEXER - - 7 16 5
+TTRACE op TOP_K - - 7 17 1
+TTRACE op TOP_K_MASK - - 7 32 22
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2169 194
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 997 8
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1048 58
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1204 36
+TTRACE split CPU 0 0 0 78453
+TTRACE split CUDA0 1 14 81 3540
+TTRACE get CUDA0 993280 31857
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4003 0
+TTRACE op GET_ROWS - - 90 77 37
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 467 90
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3269 220
+TTRACE op SCALE - - 168 225 150
+TTRACE op UNARY - - 244 609 94
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1760 77
+TTRACE op DSV4_HC_PRE - - 58 1114 224
+TTRACE op FILL - - 66 55 38
+TTRACE op CPY - - 135 1018 272
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 14237 152
+TTRACE op CONCAT - - 30 314 74
+TTRACE op SSM_CONV - - 22 177 50
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 212 11
+TTRACE op ADD - - 277 461 222
+TTRACE op MUL - - 112 1258 120
+TTRACE op GATED_DELTA_NET - - 22 2800 353
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6944 290
+TTRACE op DSV4_HC_POST - - 58 1020 237
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2836 139
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1724 128
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2269 35
+TTRACE op SOFT_MAX - - 36 119 10
+TTRACE op ARGSORT - - 29 278 4
+TTRACE op SUM_ROWS - - 30 35 2
+TTRACE op CLAMP - - 30 15 9
+TTRACE op DIV - - 29 30 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5131 195
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5232 279
+TTRACE op GLU - - 58 128 70
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5799 179
+TTRACE op MUL_MAT bf16 ple_value.weight 1 327 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1327 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1666 188
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1599 107
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1505 139
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 50 4
+TTRACE op SQRT - - 1 14 13
+TTRACE op CONV_2D_DW - - 1 44 19
+TTRACE op CONT - - 22 22 9
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 226 6
+TTRACE op SET_ROWS - - 28 116 71
+TTRACE op ROPE - - 28 92 22
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4236 34
+TTRACE op MUL_MAT q6_K attn_v.weight 7 337 28
+TTRACE op MUL_MAT q6_K attn_k.weight 7 354 35
+TTRACE op MUL_MAT f16 activation 14 502 94
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 870 146
+TTRACE op LIGHTNING_INDEXER - - 7 12 2
+TTRACE op TOP_K - - 7 20 3
+TTRACE op TOP_K_MASK - - 7 8 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2191 24
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1029 39
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 990 21
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1147 41
+TTRACE split CPU 0 0 0 79013
+TTRACE split CUDA0 1 14 73 3508
+TTRACE get CUDA0 993280 27700
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 10861 0
+TTRACE op GET_ROWS - - 90 179 128
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 481 89
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3206 207
+TTRACE op SCALE - - 168 180 56
+TTRACE op UNARY - - 244 663 142
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1908 149
+TTRACE op DSV4_HC_PRE - - 58 1044 275
+TTRACE op FILL - - 66 40 23
+TTRACE op CPY - - 135 1079 214
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 14200 67
+TTRACE op CONCAT - - 30 309 68
+TTRACE op SSM_CONV - - 22 148 15
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 179 10
+TTRACE op ADD - - 277 333 79
+TTRACE op MUL - - 112 1269 44
+TTRACE op GATED_DELTA_NET - - 22 3146 368
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7119 307
+TTRACE op DSV4_HC_POST - - 58 1017 207
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2884 208
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1566 51
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2228 127
+TTRACE op SOFT_MAX - - 36 124 22
+TTRACE op ARGSORT - - 29 283 5
+TTRACE op SUM_ROWS - - 30 18 6
+TTRACE op CLAMP - - 30 24 14
+TTRACE op DIV - - 29 42 16
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5891 303
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 6315 285
+TTRACE op GLU - - 58 96 32
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6655 306
+TTRACE op MUL_MAT bf16 ple_value.weight 1 410 1
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1490 21
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1645 151
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1786 279
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1477 91
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 47 4
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 49 2
+TTRACE op CONT - - 22 19 6
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 278 9
+TTRACE op SET_ROWS - - 28 68 4
+TTRACE op ROPE - - 28 82 12
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4401 74
+TTRACE op MUL_MAT q6_K attn_v.weight 7 309 22
+TTRACE op MUL_MAT q6_K attn_k.weight 7 325 8
+TTRACE op MUL_MAT f16 activation 14 464 51
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 712 39
+TTRACE op LIGHTNING_INDEXER - - 7 11 0
+TTRACE op TOP_K - - 7 20 0
+TTRACE op TOP_K_MASK - - 7 10 2
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2008 24
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1166 49
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1372 95
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1426 52
+TTRACE split CPU 0 0 1 82982
+TTRACE split CUDA0 1 14 108 3472
+TTRACE get CUDA0 993280 33596
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 2
+TTRACE sync 0
+TTRACE vm 7011 0
+TTRACE op GET_ROWS - - 90 102 62
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 540 137
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2998 259
+TTRACE op SCALE - - 168 218 129
+TTRACE op UNARY - - 244 632 145
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1515 30
+TTRACE op DSV4_HC_PRE - - 58 911 157
+TTRACE op FILL - - 66 32 14
+TTRACE op CPY - - 135 1093 205
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12977 151
+TTRACE op CONCAT - - 30 345 137
+TTRACE op SSM_CONV - - 22 143 17
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 254 66
+TTRACE op ADD - - 277 315 97
+TTRACE op MUL - - 112 1120 141
+TTRACE op GATED_DELTA_NET - - 22 2996 745
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7065 337
+TTRACE op DSV4_HC_POST - - 58 930 136
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3023 143
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1741 117
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2322 98
+TTRACE op SOFT_MAX - - 36 118 21
+TTRACE op ARGSORT - - 29 376 4
+TTRACE op SUM_ROWS - - 30 17 2
+TTRACE op CLAMP - - 30 14 6
+TTRACE op DIV - - 29 28 2
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5274 322
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5488 295
+TTRACE op GLU - - 58 109 53
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6481 377
+TTRACE op MUL_MAT bf16 ple_value.weight 1 339 24
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1199 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1680 130
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1400 65
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1427 104
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 49 3
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 26 2
+TTRACE op CONT - - 22 20 9
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 231 1
+TTRACE op SET_ROWS - - 28 51 3
+TTRACE op ROPE - - 28 69 7
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3845 44
+TTRACE op MUL_MAT q6_K attn_v.weight 7 252 7
+TTRACE op MUL_MAT q6_K attn_k.weight 7 262 6
+TTRACE op MUL_MAT f16 activation 14 373 31
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 653 20
+TTRACE op LIGHTNING_INDEXER - - 7 12 2
+TTRACE op TOP_K - - 7 18 1
+TTRACE op TOP_K_MASK - - 7 8 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2136 50
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1140 23
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1003 30
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1413 15
+TTRACE split CPU 0 0 0 77445
+TTRACE split CUDA0 1 14 65 2843
+TTRACE get CUDA0 993280 30060
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 6316 0
+TTRACE op GET_ROWS - - 90 129 98
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 562 98
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3317 274
+TTRACE op SCALE - - 168 133 72
+TTRACE op UNARY - - 244 577 97
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1639 29
+TTRACE op DSV4_HC_PRE - - 58 1063 252
+TTRACE op FILL - - 66 22 7
+TTRACE op CPY - - 135 911 237
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12945 130
+TTRACE op CONCAT - - 30 311 74
+TTRACE op SSM_CONV - - 22 143 13
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 292 74
+TTRACE op ADD - - 277 336 102
+TTRACE op MUL - - 112 1286 179
+TTRACE op GATED_DELTA_NET - - 22 2662 424
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6715 404
+TTRACE op DSV4_HC_POST - - 58 1040 182
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2689 81
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1572 40
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2163 129
+TTRACE op SOFT_MAX - - 36 134 4
+TTRACE op ARGSORT - - 29 299 5
+TTRACE op SUM_ROWS - - 30 23 7
+TTRACE op CLAMP - - 30 25 19
+TTRACE op DIV - - 29 31 3
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5289 216
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5391 335
+TTRACE op GLU - - 58 136 77
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6000 208
+TTRACE op MUL_MAT bf16 ple_value.weight 1 412 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1703 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1559 91
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1552 53
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1609 153
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 59 10
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 28 2
+TTRACE op CONT - - 22 19 3
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 251 3
+TTRACE op SET_ROWS - - 28 66 22
+TTRACE op ROPE - - 28 132 57
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4257 40
+TTRACE op MUL_MAT q6_K attn_v.weight 7 351 79
+TTRACE op MUL_MAT q6_K attn_k.weight 7 334 32
+TTRACE op MUL_MAT f16 activation 14 484 98
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 711 27
+TTRACE op LIGHTNING_INDEXER - - 7 13 3
+TTRACE op TOP_K - - 7 19 3
+TTRACE op TOP_K_MASK - - 7 9 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2048 82
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1029 56
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1214 153
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1282 43
+TTRACE split CPU 0 0 0 77773
+TTRACE split CUDA0 1 14 70 2880
+TTRACE get CUDA0 993280 29979
+TTRACE sync 3
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4081 0
+TTRACE op GET_ROWS - - 90 116 76
+TTRACE op REPEAT - - 2 17 0
+TTRACE op RMS_NORM - - 155 438 56
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2966 163
+TTRACE op SCALE - - 168 278 201
+TTRACE op UNARY - - 244 652 179
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1729 110
+TTRACE op DSV4_HC_PRE - - 58 1012 170
+TTRACE op FILL - - 66 28 13
+TTRACE op CPY - - 135 969 273
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12996 134
+TTRACE op CONCAT - - 30 327 92
+TTRACE op SSM_CONV - - 22 168 28
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 172 22
+TTRACE op ADD - - 277 312 78
+TTRACE op MUL - - 112 1250 119
+TTRACE op GATED_DELTA_NET - - 22 2882 561
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6917 402
+TTRACE op DSV4_HC_POST - - 58 1031 176
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2703 200
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1607 109
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2315 232
+TTRACE op SOFT_MAX - - 36 100 2
+TTRACE op ARGSORT - - 29 306 3
+TTRACE op SUM_ROWS - - 30 19 5
+TTRACE op CLAMP - - 30 15 8
+TTRACE op DIV - - 29 25 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5252 255
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5091 184
+TTRACE op GLU - - 58 75 18
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5552 180
+TTRACE op MUL_MAT bf16 ple_value.weight 1 395 46
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1171 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1461 127
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1546 172
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1390 81
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 60 8
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 30 3
+TTRACE op CONT - - 22 20 9
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 237 4
+TTRACE op SET_ROWS - - 28 91 52
+TTRACE op ROPE - - 28 84 16
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4485 41
+TTRACE op MUL_MAT q6_K attn_v.weight 7 268 21
+TTRACE op MUL_MAT q6_K attn_k.weight 7 327 17
+TTRACE op MUL_MAT f16 activation 14 429 56
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 668 21
+TTRACE op LIGHTNING_INDEXER - - 7 14 4
+TTRACE op TOP_K - - 7 16 0
+TTRACE op TOP_K_MASK - - 7 9 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 1940 109
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1127 38
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1103 47
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1268 18
+TTRACE split CPU 0 0 0 76171
+TTRACE split CUDA0 1 14 98 2789
+TTRACE get CUDA0 993280 33952
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 5073 0
+TTRACE op GET_ROWS - - 90 139 95
+TTRACE op REPEAT - - 2 22 0
+TTRACE op RMS_NORM - - 155 550 175
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3089 205
+TTRACE op SCALE - - 168 174 94
+TTRACE op UNARY - - 244 721 156
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1635 44
+TTRACE op DSV4_HC_PRE - - 58 1011 235
+TTRACE op FILL - - 66 38 25
+TTRACE op CPY - - 135 1149 315
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13519 151
+TTRACE op CONCAT - - 30 304 30
+TTRACE op SSM_CONV - - 22 172 37
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 258 38
+TTRACE op ADD - - 277 366 133
+TTRACE op MUL - - 112 1205 100
+TTRACE op GATED_DELTA_NET - - 22 2989 245
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6974 430
+TTRACE op DSV4_HC_POST - - 58 916 83
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2808 244
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1527 47
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2295 161
+TTRACE op SOFT_MAX - - 36 114 14
+TTRACE op ARGSORT - - 29 311 4
+TTRACE op SUM_ROWS - - 30 23 7
+TTRACE op CLAMP - - 30 10 5
+TTRACE op DIV - - 29 34 9
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5197 221
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5349 272
+TTRACE op GLU - - 58 78 18
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6075 344
+TTRACE op MUL_MAT bf16 ple_value.weight 1 301 24
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1101 19
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1506 84
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1599 162
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1373 75
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 53 6
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 30 3
+TTRACE op CONT - - 22 17 3
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 242 21
+TTRACE op SET_ROWS - - 28 50 9
+TTRACE op ROPE - - 28 80 9
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4071 30
+TTRACE op MUL_MAT q6_K attn_v.weight 7 267 27
+TTRACE op MUL_MAT q6_K attn_k.weight 7 299 21
+TTRACE op MUL_MAT f16 activation 14 434 62
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 770 104
+TTRACE op LIGHTNING_INDEXER - - 7 14 6
+TTRACE op TOP_K - - 7 17 2
+TTRACE op TOP_K_MASK - - 7 10 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2124 54
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1043 98
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1002 24
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1179 64
+TTRACE split CPU 0 0 0 77413
+TTRACE split CUDA0 1 14 113 3338
+TTRACE get CUDA0 993280 30563
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 2531 0
+TTRACE op GET_ROWS - - 90 182 149
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 493 112
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2887 142
+TTRACE op SCALE - - 168 118 55
+TTRACE op UNARY - - 244 688 178
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1557 42
+TTRACE op DSV4_HC_PRE - - 58 933 157
+TTRACE op FILL - - 66 28 11
+TTRACE op CPY - - 135 964 271
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13371 69
+TTRACE op CONCAT - - 30 232 22
+TTRACE op SSM_CONV - - 22 138 12
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 217 12
+TTRACE op ADD - - 277 287 43
+TTRACE op MUL - - 112 1186 142
+TTRACE op GATED_DELTA_NET - - 22 3124 651
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6802 332
+TTRACE op DSV4_HC_POST - - 58 1036 241
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2820 187
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1617 59
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2518 170
+TTRACE op SOFT_MAX - - 36 108 17
+TTRACE op ARGSORT - - 29 355 46
+TTRACE op SUM_ROWS - - 30 40 22
+TTRACE op CLAMP - - 30 66 57
+TTRACE op DIV - - 29 28 3
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5069 234
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5301 309
+TTRACE op GLU - - 58 88 28
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5218 133
+TTRACE op MUL_MAT bf16 ple_value.weight 1 319 21
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1129 17
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1499 153
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1673 254
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1364 107
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 64 18
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 30 0
+TTRACE op CONT - - 22 19 4
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 234 2
+TTRACE op SET_ROWS - - 28 50 5
+TTRACE op ROPE - - 28 111 42
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3749 59
+TTRACE op MUL_MAT q6_K attn_v.weight 7 268 12
+TTRACE op MUL_MAT q6_K attn_k.weight 7 307 7
+TTRACE op MUL_MAT f16 activation 14 449 56
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 789 89
+TTRACE op LIGHTNING_INDEXER - - 7 12 3
+TTRACE op TOP_K - - 7 18 1
+TTRACE op TOP_K_MASK - - 7 12 3
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2112 80
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1072 53
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1370 98
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1311 123
+TTRACE split CPU 0 0 1 76131
+TTRACE split CUDA0 1 14 86 3201
+TTRACE get CUDA0 993280 29034
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 1
+TTRACE vm 2691 0
+TTRACE op GET_ROWS - - 90 104 69
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 589 118
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2963 122
+TTRACE op SCALE - - 168 107 47
+TTRACE op UNARY - - 244 735 106
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1612 54
+TTRACE op DSV4_HC_PRE - - 58 952 111
+TTRACE op FILL - - 66 98 79
+TTRACE op CPY - - 135 1071 296
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13698 175
+TTRACE op CONCAT - - 30 293 78
+TTRACE op SSM_CONV - - 22 142 15
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 172 10
+TTRACE op ADD - - 277 314 81
+TTRACE op MUL - - 112 1311 220
+TTRACE op GATED_DELTA_NET - - 22 3145 542
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7351 393
+TTRACE op DSV4_HC_POST - - 58 1067 208
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2815 59
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1623 35
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2329 131
+TTRACE op SOFT_MAX - - 36 142 41
+TTRACE op ARGSORT - - 29 297 8
+TTRACE op SUM_ROWS - - 30 19 5
+TTRACE op CLAMP - - 30 17 10
+TTRACE op DIV - - 29 44 1
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 4800 183
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 4874 240
+TTRACE op GLU - - 58 142 82
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5215 166
+TTRACE op MUL_MAT bf16 ple_value.weight 1 510 1
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1528 4
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1506 84
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1504 105
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1574 173
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 45 4
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 29 3
+TTRACE op CONT - - 22 18 6
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 246 1
+TTRACE op SET_ROWS - - 28 119 39
+TTRACE op ROPE - - 28 108 28
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4093 30
+TTRACE op MUL_MAT q6_K attn_v.weight 7 264 13
+TTRACE op MUL_MAT q6_K attn_k.weight 7 314 52
+TTRACE op MUL_MAT f16 activation 14 582 68
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 843 19
+TTRACE op LIGHTNING_INDEXER - - 7 14 2
+TTRACE op TOP_K - - 7 46 1
+TTRACE op TOP_K_MASK - - 7 11 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2185 83
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1208 10
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1143 65
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1396 62
+TTRACE split CPU 0 0 0 78026
+TTRACE split CUDA0 1 14 68 2982
+TTRACE get CUDA0 993280 27205
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 5721 0
+TTRACE op GET_ROWS - - 90 111 74
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 616 223
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3311 261
+TTRACE op SCALE - - 168 137 50
+TTRACE op UNARY - - 244 687 122
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1824 104
+TTRACE op DSV4_HC_PRE - - 58 936 145
+TTRACE op FILL - - 66 32 16
+TTRACE op CPY - - 135 1034 208
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13224 196
+TTRACE op CONCAT - - 30 370 104
+TTRACE op SSM_CONV - - 22 194 45
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 218 33
+TTRACE op ADD - - 277 575 191
+TTRACE op MUL - - 112 1375 195
+TTRACE op GATED_DELTA_NET - - 22 3045 544
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6726 317
+TTRACE op DSV4_HC_POST - - 58 1093 214
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2893 109
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1697 134
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2194 56
+TTRACE op SOFT_MAX - - 36 124 15
+TTRACE op ARGSORT - - 29 307 4
+TTRACE op SUM_ROWS - - 30 25 7
+TTRACE op CLAMP - - 30 9 4
+TTRACE op DIV - - 29 29 3
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5424 341
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5641 309
+TTRACE op GLU - - 58 234 180
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6248 251
+TTRACE op MUL_MAT bf16 ple_value.weight 1 395 19
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1225 4
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1878 135
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1614 100
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1486 93
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 52 2
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 51 25
+TTRACE op CONT - - 22 20 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 233 12
+TTRACE op SET_ROWS - - 28 50 4
+TTRACE op ROPE - - 28 95 20
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4393 72
+TTRACE op MUL_MAT q6_K attn_v.weight 7 290 3
+TTRACE op MUL_MAT q6_K attn_k.weight 7 376 27
+TTRACE op MUL_MAT f16 activation 14 461 70
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 747 26
+TTRACE op LIGHTNING_INDEXER - - 7 14 2
+TTRACE op TOP_K - - 7 21 3
+TTRACE op TOP_K_MASK - - 7 59 50
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2246 116
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1054 7
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1077 37
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1291 59
+TTRACE split CPU 0 0 0 80302
+TTRACE split CUDA0 1 14 82 3751
+TTRACE get CUDA0 993280 30060
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4625 0
+TTRACE op GET_ROWS - - 90 164 124
+TTRACE op REPEAT - - 2 7 0
+TTRACE op RMS_NORM - - 155 538 126
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2980 157
+TTRACE op SCALE - - 168 171 111
+TTRACE op UNARY - - 244 702 124
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1727 64
+TTRACE op DSV4_HC_PRE - - 58 1058 219
+TTRACE op FILL - - 66 32 20
+TTRACE op CPY - - 135 1089 294
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 14463 129
+TTRACE op CONCAT - - 30 355 61
+TTRACE op SSM_CONV - - 22 207 79
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 256 64
+TTRACE op ADD - - 277 359 104
+TTRACE op MUL - - 112 1281 119
+TTRACE op GATED_DELTA_NET - - 22 2797 338
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7221 262
+TTRACE op DSV4_HC_POST - - 58 1013 142
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3032 87
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1734 80
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2453 265
+TTRACE op SOFT_MAX - - 36 150 28
+TTRACE op ARGSORT - - 29 307 5
+TTRACE op SUM_ROWS - - 30 22 8
+TTRACE op CLAMP - - 30 27 20
+TTRACE op DIV - - 29 33 6
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5802 242
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5534 333
+TTRACE op GLU - - 58 84 20
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5834 263
+TTRACE op MUL_MAT bf16 ple_value.weight 1 433 33
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1302 23
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1518 111
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1576 110
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1404 89
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 78 5
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 54 0
+TTRACE op CONT - - 22 19 6
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 233 3
+TTRACE op SET_ROWS - - 28 52 10
+TTRACE op ROPE - - 28 81 9
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4121 68
+TTRACE op MUL_MAT q6_K attn_v.weight 7 267 11
+TTRACE op MUL_MAT q6_K attn_k.weight 7 302 8
+TTRACE op MUL_MAT f16 activation 14 498 68
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 763 95
+TTRACE op LIGHTNING_INDEXER - - 7 27 16
+TTRACE op TOP_K - - 7 22 3
+TTRACE op TOP_K_MASK - - 7 9 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2106 92
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1227 66
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1198 19
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1219 9
+TTRACE split CPU 0 0 0 80779
+TTRACE split CUDA0 1 14 75 3229
+TTRACE get CUDA0 993280 30366
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 2945 0
+TTRACE op GET_ROWS - - 90 129 98
+TTRACE op REPEAT - - 2 7 1
+TTRACE op RMS_NORM - - 155 576 163
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2693 111
+TTRACE op SCALE - - 168 134 65
+TTRACE op UNARY - - 244 653 109
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1559 59
+TTRACE op DSV4_HC_PRE - - 58 996 151
+TTRACE op FILL - - 66 77 64
+TTRACE op CPY - - 135 1154 401
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13213 138
+TTRACE op CONCAT - - 30 296 72
+TTRACE op SSM_CONV - - 22 138 12
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 163 10
+TTRACE op ADD - - 277 388 93
+TTRACE op MUL - - 112 1215 87
+TTRACE op GATED_DELTA_NET - - 22 3040 413
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6875 338
+TTRACE op DSV4_HC_POST - - 58 884 111
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2817 217
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1666 64
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2203 192
+TTRACE op SOFT_MAX - - 36 117 22
+TTRACE op ARGSORT - - 29 304 6
+TTRACE op SUM_ROWS - - 30 21 4
+TTRACE op CLAMP - - 30 10 5
+TTRACE op DIV - - 29 33 6
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5300 258
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5491 203
+TTRACE op GLU - - 58 88 15
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5774 153
+TTRACE op MUL_MAT bf16 ple_value.weight 1 345 13
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1320 25
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1453 73
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1415 120
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1338 99
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 45 3
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 27 3
+TTRACE op CONT - - 22 17 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 219 2
+TTRACE op SET_ROWS - - 28 43 3
+TTRACE op ROPE - - 28 117 42
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3904 83
+TTRACE op MUL_MAT q6_K attn_v.weight 7 275 8
+TTRACE op MUL_MAT q6_K attn_k.weight 7 336 18
+TTRACE op MUL_MAT f16 activation 14 471 66
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 686 31
+TTRACE op LIGHTNING_INDEXER - - 7 10 0
+TTRACE op TOP_K - - 7 20 0
+TTRACE op TOP_K_MASK - - 7 10 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2101 175
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 976 31
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1058 34
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1196 7
+TTRACE split CPU 0 0 1 76103
+TTRACE split CUDA0 1 14 70 2712
+TTRACE get CUDA0 993280 32617
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 670 0
+TTRACE op GET_ROWS - - 90 123 90
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 485 112
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2759 239
+TTRACE op SCALE - - 168 164 106
+TTRACE op UNARY - - 244 824 299
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1571 37
+TTRACE op DSV4_HC_PRE - - 58 1014 261
+TTRACE op FILL - - 66 46 35
+TTRACE op CPY - - 135 1110 350
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13607 219
+TTRACE op CONCAT - - 30 329 74
+TTRACE op SSM_CONV - - 22 155 15
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 251 69
+TTRACE op ADD - - 277 367 106
+TTRACE op MUL - - 112 1276 154
+TTRACE op GATED_DELTA_NET - - 22 3003 495
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7110 308
+TTRACE op DSV4_HC_POST - - 58 1293 416
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2810 176
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1613 76
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2182 50
+TTRACE op SOFT_MAX - - 36 111 7
+TTRACE op ARGSORT - - 29 309 15
+TTRACE op SUM_ROWS - - 30 30 16
+TTRACE op CLAMP - - 30 14 3
+TTRACE op DIV - - 29 32 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5027 180
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5059 170
+TTRACE op GLU - - 58 105 48
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5247 95
+TTRACE op MUL_MAT bf16 ple_value.weight 1 303 25
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1330 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1483 99
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1449 115
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1440 129
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 86 6
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 28 1
+TTRACE op CONT - - 22 18 7
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 232 1
+TTRACE op SET_ROWS - - 28 47 6
+TTRACE op ROPE - - 28 76 6
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3649 66
+TTRACE op MUL_MAT q6_K attn_v.weight 7 271 14
+TTRACE op MUL_MAT q6_K attn_k.weight 7 314 7
+TTRACE op MUL_MAT f16 activation 14 411 30
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 663 14
+TTRACE op LIGHTNING_INDEXER - - 7 14 3
+TTRACE op TOP_K - - 7 19 0
+TTRACE op TOP_K_MASK - - 7 27 19
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2098 191
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 968 14
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1131 106
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1172 34
+TTRACE split CPU 0 0 0 75967
+TTRACE split CUDA0 1 14 105 3131
+TTRACE get CUDA0 993280 32898
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 3175 0
+TTRACE op GET_ROWS - - 90 139 116
+TTRACE op REPEAT - - 2 6 1
+TTRACE op RMS_NORM - - 155 448 70
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2826 141
+TTRACE op SCALE - - 168 165 91
+TTRACE op UNARY - - 244 693 103
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1582 74
+TTRACE op DSV4_HC_PRE - - 58 1037 236
+TTRACE op FILL - - 66 43 25
+TTRACE op CPY - - 135 1023 290
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12851 138
+TTRACE op CONCAT - - 30 252 47
+TTRACE op SSM_CONV - - 22 166 28
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 185 12
+TTRACE op ADD - - 277 418 185
+TTRACE op MUL - - 112 1265 207
+TTRACE op GATED_DELTA_NET - - 22 2968 552
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6958 271
+TTRACE op DSV4_HC_POST - - 58 856 120
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2915 272
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1537 26
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2211 205
+TTRACE op SOFT_MAX - - 36 94 5
+TTRACE op ARGSORT - - 29 302 4
+TTRACE op SUM_ROWS - - 30 13 4
+TTRACE op CLAMP - - 30 16 5
+TTRACE op DIV - - 29 44 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5263 165
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5109 214
+TTRACE op GLU - - 58 124 64
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5536 332
+TTRACE op MUL_MAT bf16 ple_value.weight 1 400 22
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1228 23
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1470 119
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1621 200
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1328 103
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 47 5
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 29 2
+TTRACE op CONT - - 22 19 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 244 3
+TTRACE op SET_ROWS - - 28 47 6
+TTRACE op ROPE - - 28 80 12
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3874 67
+TTRACE op MUL_MAT q6_K attn_v.weight 7 266 18
+TTRACE op MUL_MAT q6_K attn_k.weight 7 283 17
+TTRACE op MUL_MAT f16 activation 14 443 115
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 708 48
+TTRACE op LIGHTNING_INDEXER - - 7 35 26
+TTRACE op TOP_K - - 7 20 0
+TTRACE op TOP_K_MASK - - 7 10 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2098 69
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1087 20
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1093 57
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1190 26
+TTRACE split CPU 0 0 0 75443
+TTRACE split CUDA0 1 14 72 3226
+TTRACE get CUDA0 993280 14656
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 1477 0
+TTRACE op GET_ROWS - - 90 105 77
+TTRACE op REPEAT - - 2 18 1
+TTRACE op RMS_NORM - - 155 505 134
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2791 89
+TTRACE op SCALE - - 168 99 35
+TTRACE op UNARY - - 244 648 106
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1526 44
+TTRACE op DSV4_HC_PRE - - 58 848 84
+TTRACE op FILL - - 66 44 22
+TTRACE op CPY - - 135 833 143
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12972 145
+TTRACE op CONCAT - - 30 298 98
+TTRACE op SSM_CONV - - 22 172 9
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 207 20
+TTRACE op ADD - - 277 559 291
+TTRACE op MUL - - 112 1267 210
+TTRACE op GATED_DELTA_NET - - 22 2799 397
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6791 422
+TTRACE op DSV4_HC_POST - - 58 918 79
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2753 145
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1602 86
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2400 263
+TTRACE op SOFT_MAX - - 36 110 12
+TTRACE op ARGSORT - - 29 313 2
+TTRACE op SUM_ROWS - - 30 22 7
+TTRACE op CLAMP - - 30 8 3
+TTRACE op DIV - - 29 63 19
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5557 207
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5053 250
+TTRACE op GLU - - 58 78 20
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5270 182
+TTRACE op MUL_MAT bf16 ple_value.weight 1 479 27
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1315 6
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1512 132
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1413 128
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1377 91
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 52 2
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 29 2
+TTRACE op CONT - - 22 18 4
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 241 4
+TTRACE op SET_ROWS - - 28 58 17
+TTRACE op ROPE - - 28 125 41
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4024 62
+TTRACE op MUL_MAT q6_K attn_v.weight 7 293 22
+TTRACE op MUL_MAT q6_K attn_k.weight 7 368 35
+TTRACE op MUL_MAT f16 activation 14 449 64
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 823 40
+TTRACE op LIGHTNING_INDEXER - - 7 13 2
+TTRACE op TOP_K - - 7 39 4
+TTRACE op TOP_K_MASK - - 7 15 6
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2300 95
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1023 10
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 998 64
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1151 63
+TTRACE split CPU 0 0 0 75440
+TTRACE split CUDA0 1 14 75 2907
+TTRACE get CUDA0 993280 31545
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4289 0
+TTRACE op GET_ROWS - - 90 149 116
+TTRACE op REPEAT - - 2 11 5
+TTRACE op RMS_NORM - - 155 437 80
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2959 108
+TTRACE op SCALE - - 168 127 79
+TTRACE op UNARY - - 244 644 98
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1569 76
+TTRACE op DSV4_HC_PRE - - 58 826 82
+TTRACE op FILL - - 66 67 48
+TTRACE op CPY - - 135 968 266
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 12655 107
+TTRACE op CONCAT - - 30 331 63
+TTRACE op SSM_CONV - - 22 153 15
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 170 14
+TTRACE op ADD - - 277 278 37
+TTRACE op MUL - - 112 1219 121
+TTRACE op GATED_DELTA_NET - - 22 2935 586
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6859 439
+TTRACE op DSV4_HC_POST - - 58 912 142
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2785 121
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1675 59
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2302 151
+TTRACE op SOFT_MAX - - 36 132 17
+TTRACE op ARGSORT - - 29 294 7
+TTRACE op SUM_ROWS - - 30 19 3
+TTRACE op CLAMP - - 30 24 13
+TTRACE op DIV - - 29 32 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5260 176
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5603 228
+TTRACE op GLU - - 58 131 74
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5571 209
+TTRACE op MUL_MAT bf16 ple_value.weight 1 389 25
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1322 22
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1683 155
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1519 58
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1341 110
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 98 47
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 28 2
+TTRACE op CONT - - 22 17 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 334 13
+TTRACE op SET_ROWS - - 28 54 6
+TTRACE op ROPE - - 28 106 18
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4169 66
+TTRACE op MUL_MAT q6_K attn_v.weight 7 303 8
+TTRACE op MUL_MAT q6_K attn_k.weight 7 320 16
+TTRACE op MUL_MAT f16 activation 14 397 29
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 722 9
+TTRACE op LIGHTNING_INDEXER - - 7 12 3
+TTRACE op TOP_K - - 7 18 1
+TTRACE op TOP_K_MASK - - 7 10 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2234 109
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1179 27
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1216 55
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1757 68
+TTRACE split CPU 0 0 0 77135
+TTRACE split CUDA0 1 14 108 3306
+TTRACE get CUDA0 993280 25805
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 2349 0
+TTRACE op GET_ROWS - - 90 139 109
+TTRACE op REPEAT - - 2 8 4
+TTRACE op RMS_NORM - - 155 526 88
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3162 236
+TTRACE op SCALE - - 168 130 46
+TTRACE op UNARY - - 244 624 109
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1732 124
+TTRACE op DSV4_HC_PRE - - 58 973 188
+TTRACE op FILL - - 66 58 41
+TTRACE op CPY - - 135 1043 310
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13634 103
+TTRACE op CONCAT - - 30 408 157
+TTRACE op SSM_CONV - - 22 160 19
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 202 13
+TTRACE op ADD - - 277 351 108
+TTRACE op MUL - - 112 1227 83
+TTRACE op GATED_DELTA_NET - - 22 3265 622
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7102 417
+TTRACE op DSV4_HC_POST - - 58 1103 342
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3142 350
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1851 151
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2282 121
+TTRACE op SOFT_MAX - - 36 116 11
+TTRACE op ARGSORT - - 29 300 6
+TTRACE op SUM_ROWS - - 30 25 8
+TTRACE op CLAMP - - 30 13 7
+TTRACE op DIV - - 29 30 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5147 180
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 4997 189
+TTRACE op GLU - - 58 90 20
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5649 177
+TTRACE op MUL_MAT bf16 ple_value.weight 1 403 7
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1929 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1705 223
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1480 106
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1411 103
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 55 4
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 29 3
+TTRACE op CONT - - 22 16 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 228 2
+TTRACE op SET_ROWS - - 28 83 38
+TTRACE op ROPE - - 28 121 52
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3920 67
+TTRACE op MUL_MAT q6_K attn_v.weight 7 265 18
+TTRACE op MUL_MAT q6_K attn_k.weight 7 333 25
+TTRACE op MUL_MAT f16 activation 14 516 123
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 755 38
+TTRACE op LIGHTNING_INDEXER - - 7 11 3
+TTRACE op TOP_K - - 7 21 1
+TTRACE op TOP_K_MASK - - 7 9 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2300 70
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1134 11
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1256 32
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1286 34
+TTRACE split CPU 0 0 0 79701
+TTRACE split CUDA0 1 14 81 2739
+TTRACE get CUDA0 993280 27915
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 1
+TTRACE vm 6793 0
+TTRACE op GET_ROWS - - 90 145 80
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 584 180
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2800 224
+TTRACE op SCALE - - 168 125 69
+TTRACE op UNARY - - 244 809 239
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1597 87
+TTRACE op DSV4_HC_PRE - - 58 890 149
+TTRACE op FILL - - 66 89 71
+TTRACE op CPY - - 135 1069 214
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13635 113
+TTRACE op CONCAT - - 30 291 69
+TTRACE op SSM_CONV - - 22 149 18
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 230 46
+TTRACE op ADD - - 277 401 130
+TTRACE op MUL - - 112 1303 166
+TTRACE op GATED_DELTA_NET - - 22 3031 530
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7598 417
+TTRACE op DSV4_HC_POST - - 58 1129 245
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3025 286
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1577 41
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2221 139
+TTRACE op SOFT_MAX - - 36 116 15
+TTRACE op ARGSORT - - 29 289 6
+TTRACE op SUM_ROWS - - 30 18 4
+TTRACE op CLAMP - - 30 11 4
+TTRACE op DIV - - 29 30 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5428 221
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5336 178
+TTRACE op GLU - - 58 113 55
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5645 147
+TTRACE op MUL_MAT bf16 ple_value.weight 1 326 23
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1319 31
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1512 108
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1563 130
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1340 91
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 68 5
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 27 3
+TTRACE op CONT - - 22 17 3
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 254 29
+TTRACE op SET_ROWS - - 28 55 10
+TTRACE op ROPE - - 28 201 57
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4769 90
+TTRACE op MUL_MAT q6_K attn_v.weight 7 345 49
+TTRACE op MUL_MAT q6_K attn_k.weight 7 348 51
+TTRACE op MUL_MAT f16 activation 14 455 97
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 760 43
+TTRACE op LIGHTNING_INDEXER - - 7 13 2
+TTRACE op TOP_K - - 7 20 1
+TTRACE op TOP_K_MASK - - 7 12 2
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2145 195
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1099 59
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1105 46
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1284 84
+TTRACE split CPU 0 0 0 79485
+TTRACE split CUDA0 1 14 108 3293
+TTRACE get CUDA0 993280 28493
+TTRACE sync 2
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 10316 0
+TTRACE op GET_ROWS - - 90 188 142
+TTRACE op REPEAT - - 2 4 0
+TTRACE op RMS_NORM - - 155 576 161
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2946 168
+TTRACE op SCALE - - 168 164 98
+TTRACE op UNARY - - 244 636 103
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1537 36
+TTRACE op DSV4_HC_PRE - - 58 1116 286
+TTRACE op FILL - - 66 72 51
+TTRACE op CPY - - 135 995 202
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13527 160
+TTRACE op CONCAT - - 30 262 30
+TTRACE op SSM_CONV - - 22 142 20
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 166 13
+TTRACE op ADD - - 277 359 98
+TTRACE op MUL - - 112 1137 74
+TTRACE op GATED_DELTA_NET - - 22 3187 657
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7247 281
+TTRACE op DSV4_HC_POST - - 58 953 146
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2975 122
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1786 98
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2520 171
+TTRACE op SOFT_MAX - - 36 113 3
+TTRACE op ARGSORT - - 29 305 3
+TTRACE op SUM_ROWS - - 30 37 20
+TTRACE op CLAMP - - 30 11 5
+TTRACE op DIV - - 29 35 5
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 6011 364
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5810 310
+TTRACE op GLU - - 58 79 12
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6231 196
+TTRACE op MUL_MAT bf16 ple_value.weight 1 440 29
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1772 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1426 88
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1449 116
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1396 101
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 82 25
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 28 3
+TTRACE op CONT - - 22 20 5
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 247 15
+TTRACE op SET_ROWS - - 28 49 8
+TTRACE op ROPE - - 28 102 28
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4372 84
+TTRACE op MUL_MAT q6_K attn_v.weight 7 371 56
+TTRACE op MUL_MAT q6_K attn_k.weight 7 355 61
+TTRACE op MUL_MAT f16 activation 14 508 67
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 772 94
+TTRACE op LIGHTNING_INDEXER - - 7 13 3
+TTRACE op TOP_K - - 7 20 1
+TTRACE op TOP_K_MASK - - 7 10 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2245 48
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1212 93
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1182 96
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1396 67
+TTRACE split CPU 0 0 0 81235
+TTRACE split CUDA0 1 14 66 2910
+TTRACE get CUDA0 993280 29706
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4845 0
+TTRACE op GET_ROWS - - 90 199 157
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 612 220
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3034 207
+TTRACE op SCALE - - 168 111 47
+TTRACE op UNARY - - 244 702 106
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1652 47
+TTRACE op DSV4_HC_PRE - - 58 1170 341
+TTRACE op FILL - - 66 45 25
+TTRACE op CPY - - 135 1162 286
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13630 191
+TTRACE op CONCAT - - 30 287 44
+TTRACE op SSM_CONV - - 22 184 45
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 197 13
+TTRACE op ADD - - 277 351 104
+TTRACE op MUL - - 112 1258 136
+TTRACE op GATED_DELTA_NET - - 22 3160 533
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7265 281
+TTRACE op DSV4_HC_POST - - 58 1101 268
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3107 295
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1830 35
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2556 372
+TTRACE op SOFT_MAX - - 36 123 12
+TTRACE op ARGSORT - - 29 291 10
+TTRACE op SUM_ROWS - - 30 23 6
+TTRACE op CLAMP - - 30 31 22
+TTRACE op DIV - - 29 41 14
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5711 334
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 6102 446
+TTRACE op GLU - - 58 125 54
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6201 261
+TTRACE op MUL_MAT bf16 ple_value.weight 1 346 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1391 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1656 139
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1646 242
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1531 88
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 94 16
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 28 2
+TTRACE op CONT - - 22 21 8
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 217 4
+TTRACE op SET_ROWS - - 28 51 9
+TTRACE op ROPE - - 28 148 74
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4130 28
+TTRACE op MUL_MAT q6_K attn_v.weight 7 318 16
+TTRACE op MUL_MAT q6_K attn_k.weight 7 369 7
+TTRACE op MUL_MAT f16 activation 14 528 88
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 762 81
+TTRACE op LIGHTNING_INDEXER - - 7 14 4
+TTRACE op TOP_K - - 7 20 1
+TTRACE op TOP_K_MASK - - 7 13 3
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2130 120
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1310 91
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1269 43
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1687 83
+TTRACE split CPU 0 0 0 82819
+TTRACE split CUDA0 1 14 142 3896
+TTRACE get CUDA0 993280 26101
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 2
+TTRACE vm 1655 0
+TTRACE op GET_ROWS - - 90 191 144
+TTRACE op REPEAT - - 2 7 1
+TTRACE op RMS_NORM - - 155 568 111
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3434 378
+TTRACE op SCALE - - 168 160 83
+TTRACE op UNARY - - 244 667 140
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1872 72
+TTRACE op DSV4_HC_PRE - - 58 1032 167
+TTRACE op FILL - - 66 44 24
+TTRACE op CPY - - 135 1087 298
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13526 151
+TTRACE op CONCAT - - 30 304 41
+TTRACE op SSM_CONV - - 22 160 27
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 204 23
+TTRACE op ADD - - 277 332 80
+TTRACE op MUL - - 112 1341 140
+TTRACE op GATED_DELTA_NET - - 22 2879 308
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 6824 377
+TTRACE op DSV4_HC_POST - - 58 1070 227
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2860 209
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1603 51
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2359 270
+TTRACE op SOFT_MAX - - 36 118 12
+TTRACE op ARGSORT - - 29 309 5
+TTRACE op SUM_ROWS - - 30 47 27
+TTRACE op CLAMP - - 30 11 2
+TTRACE op DIV - - 29 35 3
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5451 277
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5344 363
+TTRACE op GLU - - 58 145 44
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5942 188
+TTRACE op MUL_MAT bf16 ple_value.weight 1 314 22
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1358 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1696 184
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1732 253
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1543 144
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 109 11
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 33 2
+TTRACE op CONT - - 22 18 11
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 260 38
+TTRACE op SET_ROWS - - 28 53 14
+TTRACE op ROPE - - 28 126 53
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4174 75
+TTRACE op MUL_MAT q6_K attn_v.weight 7 314 53
+TTRACE op MUL_MAT q6_K attn_k.weight 7 305 15
+TTRACE op MUL_MAT f16 activation 14 401 50
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 721 18
+TTRACE op LIGHTNING_INDEXER - - 7 17 4
+TTRACE op TOP_K - - 7 20 1
+TTRACE op TOP_K_MASK - - 7 11 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2145 113
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 940 15
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 925 20
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1191 81
+TTRACE split CPU 0 0 0 79267
+TTRACE split CUDA0 1 14 66 2945
+TTRACE get CUDA0 993280 28718
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE vm 2338 0
+TTRACE op GET_ROWS - - 90 148 114
+TTRACE op REPEAT - - 2 7 1
+TTRACE op RMS_NORM - - 155 495 105
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3017 257
+TTRACE op SCALE - - 168 115 50
+TTRACE op UNARY - - 244 699 118
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1645 35
+TTRACE op DSV4_HC_PRE - - 58 1015 185
+TTRACE op FILL - - 66 28 12
+TTRACE op CPY - - 135 1078 236
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13812 100
+TTRACE op CONCAT - - 30 276 46
+TTRACE op SSM_CONV - - 22 148 13
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 219 32
+TTRACE op ADD - - 277 369 137
+TTRACE op MUL - - 112 1263 148
+TTRACE op GATED_DELTA_NET - - 22 3005 485
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7141 350
+TTRACE op DSV4_HC_POST - - 58 955 138
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2979 183
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1770 97
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2377 150
+TTRACE op SOFT_MAX - - 36 138 34
+TTRACE op ARGSORT - - 29 297 24
+TTRACE op SUM_ROWS - - 30 50 12
+TTRACE op CLAMP - - 30 30 24
+TTRACE op DIV - - 29 31 2
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5203 248
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5135 268
+TTRACE op GLU - - 58 136 69
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5544 216
+TTRACE op MUL_MAT bf16 ple_value.weight 1 347 26
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1299 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1554 166
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1556 103
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1491 154
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 87 5
+TTRACE op SQRT - - 1 10 9
+TTRACE op CONV_2D_DW - - 1 59 19
+TTRACE op CONT - - 22 21 8
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 234 14
+TTRACE op SET_ROWS - - 28 53 5
+TTRACE op ROPE - - 28 87 17
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4569 46
+TTRACE op MUL_MAT q6_K attn_v.weight 7 331 27
+TTRACE op MUL_MAT q6_K attn_k.weight 7 436 107
+TTRACE op MUL_MAT f16 activation 14 614 161
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 830 57
+TTRACE op LIGHTNING_INDEXER - - 7 14 5
+TTRACE op TOP_K - - 7 19 0
+TTRACE op TOP_K_MASK - - 7 19 8
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2211 104
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 959 46
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1079 44
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1236 50
+TTRACE split CPU 0 0 0 78900
+TTRACE split CUDA0 1 14 76 3433
+TTRACE get CUDA0 993280 27050
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 3011 0
+TTRACE op GET_ROWS - - 90 101 72
+TTRACE op REPEAT - - 2 5 1
+TTRACE op RMS_NORM - - 155 577 185
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3082 167
+TTRACE op SCALE - - 168 124 45
+TTRACE op UNARY - - 244 656 114
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1633 53
+TTRACE op DSV4_HC_PRE - - 58 1090 237
+TTRACE op FILL - - 66 63 48
+TTRACE op CPY - - 135 1095 219
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13477 127
+TTRACE op CONCAT - - 30 325 29
+TTRACE op SSM_CONV - - 22 175 20
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 186 9
+TTRACE op ADD - - 277 419 169
+TTRACE op MUL - - 112 1347 187
+TTRACE op GATED_DELTA_NET - - 22 2931 444
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7227 466
+TTRACE op DSV4_HC_POST - - 58 1194 312
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3242 181
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1827 32
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2569 218
+TTRACE op SOFT_MAX - - 36 161 27
+TTRACE op ARGSORT - - 29 316 1
+TTRACE op SUM_ROWS - - 30 28 16
+TTRACE op CLAMP - - 30 14 3
+TTRACE op DIV - - 29 31 2
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5649 236
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5642 272
+TTRACE op GLU - - 58 98 13
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5845 264
+TTRACE op MUL_MAT bf16 ple_value.weight 1 368 42
+TTRACE op MUL_MAT bf16 ple_key.weight 1 2194 5
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1811 167
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1607 69
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1503 113
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 50 4
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 50 1
+TTRACE op CONT - - 22 19 4
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 236 5
+TTRACE op SET_ROWS - - 28 51 6
+TTRACE op ROPE - - 28 118 13
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4188 63
+TTRACE op MUL_MAT q6_K attn_v.weight 7 325 11
+TTRACE op MUL_MAT q6_K attn_k.weight 7 340 12
+TTRACE op MUL_MAT f16 activation 14 480 92
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 757 72
+TTRACE op LIGHTNING_INDEXER - - 7 12 3
+TTRACE op TOP_K - - 7 22 1
+TTRACE op TOP_K_MASK - - 7 10 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2288 117
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1495 54
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1432 53
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1730 22
+TTRACE split CPU 0 0 0 82900
+TTRACE split CUDA0 1 14 79 3249
+TTRACE get CUDA0 993280 27898
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 4462 0
+TTRACE op GET_ROWS - - 90 116 81
+TTRACE op REPEAT - - 2 5 1
+TTRACE op RMS_NORM - - 155 475 83
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2940 176
+TTRACE op SCALE - - 168 145 78
+TTRACE op UNARY - - 244 713 204
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1615 57
+TTRACE op DSV4_HC_PRE - - 58 921 81
+TTRACE op FILL - - 66 27 12
+TTRACE op CPY - - 135 1008 215
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13229 188
+TTRACE op CONCAT - - 30 331 57
+TTRACE op SSM_CONV - - 22 166 34
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 174 11
+TTRACE op ADD - - 277 322 97
+TTRACE op MUL - - 112 1239 104
+TTRACE op GATED_DELTA_NET - - 22 3171 465
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7290 219
+TTRACE op DSV4_HC_POST - - 58 1054 243
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2809 122
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1587 51
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2213 59
+TTRACE op SOFT_MAX - - 36 146 7
+TTRACE op ARGSORT - - 29 301 3
+TTRACE op SUM_ROWS - - 30 19 3
+TTRACE op CLAMP - - 30 26 5
+TTRACE op DIV - - 29 49 20
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5474 219
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5438 175
+TTRACE op GLU - - 58 117 40
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5789 286
+TTRACE op MUL_MAT bf16 ple_value.weight 1 278 11
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1311 5
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1611 73
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1731 149
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1497 178
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 51 6
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 27 3
+TTRACE op CONT - - 22 22 17
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 248 15
+TTRACE op SET_ROWS - - 28 63 19
+TTRACE op ROPE - - 28 149 60
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4098 175
+TTRACE op MUL_MAT q6_K attn_v.weight 7 363 64
+TTRACE op MUL_MAT q6_K attn_k.weight 7 398 47
+TTRACE op MUL_MAT f16 activation 14 534 56
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 762 26
+TTRACE op LIGHTNING_INDEXER - - 7 12 1
+TTRACE op TOP_K - - 7 21 0
+TTRACE op TOP_K_MASK - - 7 11 2
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2065 132
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1088 19
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1104 59
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1320 40
+TTRACE split CPU 0 0 0 78375
+TTRACE split CUDA0 1 14 106 3270
+TTRACE get CUDA0 993280 26906
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 8223 0
+TTRACE op GET_ROWS - - 90 121 82
+TTRACE op REPEAT - - 2 63 58
+TTRACE op RMS_NORM - - 155 500 137
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 2874 127
+TTRACE op SCALE - - 168 140 72
+TTRACE op UNARY - - 244 643 131
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1571 34
+TTRACE op DSV4_HC_PRE - - 58 864 85
+TTRACE op FILL - - 66 33 11
+TTRACE op CPY - - 135 1081 347
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13004 132
+TTRACE op CONCAT - - 30 254 22
+TTRACE op SSM_CONV - - 22 149 28
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 190 10
+TTRACE op ADD - - 277 323 74
+TTRACE op MUL - - 112 1134 100
+TTRACE op GATED_DELTA_NET - - 22 3150 712
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7200 291
+TTRACE op DSV4_HC_POST - - 58 937 128
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2852 144
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1669 65
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2347 188
+TTRACE op SOFT_MAX - - 36 126 9
+TTRACE op ARGSORT - - 29 296 26
+TTRACE op SUM_ROWS - - 30 20 3
+TTRACE op CLAMP - - 30 40 32
+TTRACE op DIV - - 29 34 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 6209 273
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 6125 320
+TTRACE op GLU - - 58 115 52
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 6230 229
+TTRACE op MUL_MAT bf16 ple_value.weight 1 530 92
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1456 1
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1615 97
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1438 82
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1366 110
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 65 4
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 30 3
+TTRACE op CONT - - 22 37 25
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 271 27
+TTRACE op SET_ROWS - - 28 46 7
+TTRACE op ROPE - - 28 94 18
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4017 47
+TTRACE op MUL_MAT q6_K attn_v.weight 7 288 17
+TTRACE op MUL_MAT q6_K attn_k.weight 7 433 77
+TTRACE op MUL_MAT f16 activation 14 489 54
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 753 8
+TTRACE op LIGHTNING_INDEXER - - 7 15 2
+TTRACE op TOP_K - - 7 20 0
+TTRACE op TOP_K_MASK - - 7 11 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2076 101
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1183 115
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1077 57
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1298 46
+TTRACE split CPU 0 0 0 79545
+TTRACE split CUDA0 1 14 67 3235
+TTRACE get CUDA0 993280 27931
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 3971 0
+TTRACE op GET_ROWS - - 90 148 111
+TTRACE op REPEAT - - 2 5 0
+TTRACE op RMS_NORM - - 155 492 111
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3101 310
+TTRACE op SCALE - - 168 134 79
+TTRACE op UNARY - - 244 630 132
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1737 37
+TTRACE op DSV4_HC_PRE - - 58 1068 236
+TTRACE op FILL - - 66 56 35
+TTRACE op CPY - - 135 1170 370
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 14164 267
+TTRACE op CONCAT - - 30 250 45
+TTRACE op SSM_CONV - - 22 188 32
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 163 8
+TTRACE op ADD - - 277 329 68
+TTRACE op MUL - - 112 1229 111
+TTRACE op GATED_DELTA_NET - - 22 3198 538
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7063 427
+TTRACE op DSV4_HC_POST - - 58 1056 163
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2792 185
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1696 116
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2267 126
+TTRACE op SOFT_MAX - - 36 114 5
+TTRACE op ARGSORT - - 29 311 8
+TTRACE op SUM_ROWS - - 30 23 5
+TTRACE op CLAMP - - 30 31 13
+TTRACE op DIV - - 29 34 7
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5487 426
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5690 221
+TTRACE op GLU - - 58 126 64
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5613 235
+TTRACE op MUL_MAT bf16 ple_value.weight 1 316 0
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1243 0
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1663 105
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1558 91
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1572 176
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 52 8
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 26 2
+TTRACE op CONT - - 22 26 12
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 338 45
+TTRACE op SET_ROWS - - 28 51 8
+TTRACE op ROPE - - 28 119 47
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4027 51
+TTRACE op MUL_MAT q6_K attn_v.weight 7 263 17
+TTRACE op MUL_MAT q6_K attn_k.weight 7 313 16
+TTRACE op MUL_MAT f16 activation 14 436 80
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 683 31
+TTRACE op LIGHTNING_INDEXER - - 7 17 10
+TTRACE op TOP_K - - 7 21 3
+TTRACE op TOP_K_MASK - - 7 10 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 1956 59
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 934 27
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 997 35
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1306 65
+TTRACE split CPU 0 0 0 79045
+TTRACE split CUDA0 1 14 81 2753
+TTRACE get CUDA0 993280 30523
+TTRACE sync 1
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 1505 0
+TTRACE op GET_ROWS - - 90 151 99
+TTRACE op REPEAT - - 2 4 0
+TTRACE op RMS_NORM - - 155 517 132
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3017 225
+TTRACE op SCALE - - 168 144 84
+TTRACE op UNARY - - 244 917 358
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1600 40
+TTRACE op DSV4_HC_PRE - - 58 1006 141
+TTRACE op FILL - - 66 42 24
+TTRACE op CPY - - 135 1312 435
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 14279 102
+TTRACE op CONCAT - - 30 334 65
+TTRACE op SSM_CONV - - 22 190 39
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 198 14
+TTRACE op ADD - - 277 397 141
+TTRACE op MUL - - 112 1236 104
+TTRACE op GATED_DELTA_NET - - 22 3262 549
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7745 504
+TTRACE op DSV4_HC_POST - - 58 1054 257
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 3413 451
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1855 90
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2549 156
+TTRACE op SOFT_MAX - - 36 110 4
+TTRACE op ARGSORT - - 29 311 4
+TTRACE op SUM_ROWS - - 30 37 23
+TTRACE op CLAMP - - 30 24 13
+TTRACE op DIV - - 29 32 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5201 193
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5292 169
+TTRACE op GLU - - 58 167 89
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5370 176
+TTRACE op MUL_MAT bf16 ple_value.weight 1 388 21
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1268 32
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1580 77
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1964 481
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1510 124
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 204 5
+TTRACE op SQRT - - 1 0 0
+TTRACE op CONV_2D_DW - - 1 28 3
+TTRACE op CONT - - 22 77 63
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 250 12
+TTRACE op SET_ROWS - - 28 85 43
+TTRACE op ROPE - - 28 93 16
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4077 156
+TTRACE op MUL_MAT q6_K attn_v.weight 7 336 25
+TTRACE op MUL_MAT q6_K attn_k.weight 7 368 31
+TTRACE op MUL_MAT f16 activation 14 642 82
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 939 32
+TTRACE op LIGHTNING_INDEXER - - 7 12 2
+TTRACE op TOP_K - - 7 40 1
+TTRACE op TOP_K_MASK - - 7 45 34
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2505 135
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1072 36
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1027 51
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1196 66
+TTRACE split CPU 0 0 1 82458
+TTRACE split CUDA0 1 14 76 2871
+TTRACE get CUDA0 993280 30304
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 5038 0
+TTRACE op GET_ROWS - - 90 189 144
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 528 108
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3235 186
+TTRACE op SCALE - - 168 204 127
+TTRACE op UNARY - - 244 755 177
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1694 72
+TTRACE op DSV4_HC_PRE - - 58 1030 250
+TTRACE op FILL - - 66 55 39
+TTRACE op CPY - - 135 1095 287
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13850 100
+TTRACE op CONCAT - - 30 237 14
+TTRACE op SSM_CONV - - 22 136 11
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 165 10
+TTRACE op ADD - - 277 439 186
+TTRACE op MUL - - 112 1257 76
+TTRACE op GATED_DELTA_NET - - 22 2759 370
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7032 475
+TTRACE op DSV4_HC_POST - - 58 1059 196
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2923 178
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1735 90
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2253 81
+TTRACE op SOFT_MAX - - 36 113 11
+TTRACE op ARGSORT - - 29 316 1
+TTRACE op SUM_ROWS - - 30 17 3
+TTRACE op CLAMP - - 30 14 5
+TTRACE op DIV - - 29 54 24
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5855 247
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5894 413
+TTRACE op GLU - - 58 119 48
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5869 295
+TTRACE op MUL_MAT bf16 ple_value.weight 1 408 13
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1405 26
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1472 99
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1579 130
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1464 71
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 53 6
+TTRACE op SQRT - - 1 1 0
+TTRACE op CONV_2D_DW - - 1 50 2
+TTRACE op CONT - - 22 17 4
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 267 2
+TTRACE op SET_ROWS - - 28 129 57
+TTRACE op ROPE - - 28 86 11
+TTRACE op MUL_MAT q6_K attn_q.weight 7 3845 36
+TTRACE op MUL_MAT q6_K attn_v.weight 7 330 63
+TTRACE op MUL_MAT q6_K attn_k.weight 7 288 28
+TTRACE op MUL_MAT f16 activation 14 494 51
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 684 47
+TTRACE op LIGHTNING_INDEXER - - 7 13 1
+TTRACE op TOP_K - - 7 19 0
+TTRACE op TOP_K_MASK - - 7 13 1
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2099 76
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 1003 41
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 1046 68
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1298 71
+TTRACE split CPU 0 0 0 79720
+TTRACE split CUDA0 1 14 68 2849
+TTRACE get CUDA0 993280 30552
+TTRACE sync 2
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+TTRACE vm 1712 0
+TTRACE op GET_ROWS - - 90 144 93
+TTRACE op REPEAT - - 2 6 0
+TTRACE op RMS_NORM - - 155 549 129
+TTRACE op MUL_MAT q8_0 hc_attn_down_inject.weight 29 3249 380
+TTRACE op SCALE - - 168 273 197
+TTRACE op UNARY - - 244 635 90
+TTRACE op MUL_MAT q4_K hc_attn_up.weight 29 1619 42
+TTRACE op DSV4_HC_PRE - - 58 945 173
+TTRACE op FILL - - 66 28 13
+TTRACE op CPY - - 135 1152 283
+TTRACE op MUL_MAT q4_K attn_qkv_gate.weight 22 13204 180
+TTRACE op CONCAT - - 30 289 44
+TTRACE op SSM_CONV - - 22 179 26
+TTRACE op MUL_MAT q8_0 ssm_beta_alpha.weight 22 193 16
+TTRACE op ADD - - 277 418 104
+TTRACE op MUL - - 112 1230 104
+TTRACE op GATED_DELTA_NET - - 22 3160 582
+TTRACE op MUL_MAT q6_K ssm_out.weight 22 7129 430
+TTRACE op DSV4_HC_POST - - 58 1033 265
+TTRACE op MUL_MAT q8_0 hc_ffn_down_inject.weight 29 2854 156
+TTRACE op MUL_MAT q4_K hc_ffn_up.weight 29 1620 58
+TTRACE op MUL_MAT f32 ffn_gate_inp.weight 29 2311 214
+TTRACE op SOFT_MAX - - 36 131 36
+TTRACE op ARGSORT - - 29 327 3
+TTRACE op SUM_ROWS - - 30 19 3
+TTRACE op CLAMP - - 30 15 4
+TTRACE op DIV - - 29 34 4
+TTRACE op MUL_MAT_ID iq2_xxs ffn_gate_exps.weight 24 5176 170
+TTRACE op MUL_MAT_ID iq2_xxs ffn_up_exps.weight 24 5371 214
+TTRACE op GLU - - 58 107 36
+TTRACE op MUL_MAT_ID iq2_xs ffn_down_exps.weight 24 5797 229
+TTRACE op MUL_MAT bf16 ple_value.weight 1 292 2
+TTRACE op MUL_MAT bf16 ple_key.weight 1 1216 17
+TTRACE op MUL_MAT q8_0 ffn_gate_shexp.weight 29 1516 134
+TTRACE op MUL_MAT q8_0 ffn_up_shexp.weight 29 1759 276
+TTRACE op MUL_MAT q8_0 ffn_down_shexp.weight 29 1484 156
+TTRACE op MUL_MAT f32 ffn_gate_inp_shexp.weight 29 65 5
+TTRACE op SQRT - - 1 1 1
+TTRACE op CONV_2D_DW - - 1 46 21
+TTRACE op CONT - - 22 20 7
+TTRACE op MUL_MAT bf16 indexer.k_proj.weight 7 268 6
+TTRACE op SET_ROWS - - 28 95 57
+TTRACE op ROPE - - 28 98 19
+TTRACE op MUL_MAT q6_K attn_q.weight 7 4041 123
+TTRACE op MUL_MAT q6_K attn_v.weight 7 365 41
+TTRACE op MUL_MAT q6_K attn_k.weight 7 295 11
+TTRACE op MUL_MAT f16 activation 14 442 89
+TTRACE op MUL_MAT bf16 indexer.q_proj.weight 7 808 65
+TTRACE op LIGHTNING_INDEXER - - 7 25 16
+TTRACE op TOP_K - - 7 22 1
+TTRACE op TOP_K_MASK - - 7 12 0
+TTRACE op MUL_MAT q6_K attn_output.weight 7 2014 101
+TTRACE op MUL_MAT_ID iq2_xs ffn_gate_exps.weight 5 982 21
+TTRACE op MUL_MAT_ID iq2_xs ffn_up_exps.weight 5 962 13
+TTRACE op MUL_MAT_ID iq2_s ffn_down_exps.weight 5 1110 69
+TTRACE split CPU 0 0 1 77813
+TTRACE split CUDA0 1 14 69 2978
+TTRACE get CUDA0 993280 26062
+TTRACE sync 1
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 0
+TTRACE sync 1
+0.13.353.759 I slot print_timing: id  0 | task 7 | prompt eval time =    1401.89 ms /    25 tokens (   56.08 ms per token,    17.83 tokens per second)
+0.13.353.766 I slot print_timing: id  0 | task 7 |        eval time =    3494.67 ms /    32 tokens (  112.73 ms per token,     8.87 tokens per second)
+0.13.353.767 I slot print_timing: id  0 | task 7 |       total time =    4896.56 ms /    57 tokens
+0.13.353.769 I slot print_timing: id  0 | task 7 |    graphs reused =         32
+0.13.353.770 I slot print_timing: id  0 | task 7 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.13.353.793 I slot      release: id  0 | task 7 | stop processing: n_tokens = 56, truncated = 0
+0.13.353.805 I srv  update_slots: all slots are idle
+0.13.531.128 I srv    operator(): operator(): cleaning up before exit...
+0.13.531.585 I common_memory_breakdown_print: | memory breakdown [MiB]          | total   free     self   model   context   compute    unaccounted |
+0.13.531.590 I common_memory_breakdown_print: |   - CUDA0 (Pro 5500M (Telluda)) |  3584 =   40 + ( 3538 =  3487 +      46 +       3) +           4 |
+0.13.531.590 I common_memory_breakdown_print: |   - Host                        |                 18470 = 18350 +     116 +       3                |
+TTRACE sync 2
+telluda stats: launch 37859 calls 127.1 ms host | sync 352 waits 2346.8 ms | read 269 x 108.1 MB 1811.6 ms | write 1029 x 3807.7 MB 2533.3 ms | dtod 481 x 54.8 MB 4.0 ms | blit up 3807.8 MB down 108.1 MB | GPU busy 1280.0 ms

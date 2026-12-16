@@ -298,10 +298,10 @@ With the IQ2 model selected, reproduce the comparison and the concurrency test i
 
 ```sh
 python3 llm/fast/build.py --workers
-python3 bench/mtp/check.py bench/checked/new-queue --modes resident workers \
+python3 bench/mtp/check.py bench/checked/new-queue --blocks 10 --modes resident workers \
   --threads 6 --fa off --poll 10 --cooldown 0 --repeats 2 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
-python3 bench/mtp/check.py bench/checked/new-pair --modes resident \
+python3 bench/mtp/check.py bench/checked/new-pair --blocks 10 --modes resident \
   --parallel 2 --fa off --poll 10 --cooldown 0 --repeats 2 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```
@@ -348,12 +348,12 @@ For blocks 0–29 in the first IQ2 shard, summing encoded tensor sizes and count
 | Selected routed experts | 197.63 |
 | Total | 1,226.71 |
 
-The three quantized non-routed groups account for 73.9% of estimated active CPU weight bytes. Routed experts account for 16.1%. These percentages describe logical weight volume. Actual memory traffic and kernel time require profiling. The next experiment should time the Q4_K attention and Q6_K output projections separately from the routed experts before selecting a kernel to optimize.
+The three quantized non-routed groups account for 73.9% of estimated active CPU weight bytes. Routed experts account for 16.1%. These percentages describe logical weight volume. The [subsequent decode profile](profiles/README.md) measures elapsed time for these projections separately. Physical memory traffic remains unmeasured.
 
 To repeat the comparison with the IQ2 shard selected and the worker plugin built, use a new output directory. Reverse the mode order in a separate run to check for order effects.
 
 ```sh
-python3 bench/mtp/check.py bench/checked/new-repack --modes repacked workers \
+python3 bench/mtp/check.py bench/checked/new-repack --blocks 10 --modes repacked workers \
   --threads 6 --fa off --poll 10 --cooldown 0 --repeats 2 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```
@@ -405,7 +405,7 @@ With `QWEN_MODEL` set to the first IQ2 shard and the worker plugin built, run ea
 ```sh
 for order in ab ba; do
   if [ "$order" = ab ]; then set -- workers fused; else set -- fused workers; fi
-  python3 bench/mtp/check.py "bench/checked/new-fresh-$order" --modes "$@" \
+  python3 bench/mtp/check.py "bench/checked/new-fresh-$order" --blocks 10 --modes "$@" \
     --threads 6 --fa off --poll 10 --cooldown 120 --repeats 2 \
     --reference bench/checked/quant2/cpu-8-10-0.txt
 done
@@ -447,7 +447,7 @@ Every request exhausted the 30-second cooldown. The CPU speed limits varied with
 With both plugins built and the first IQ2 shard selected, reproduce the diagnostic run in a fresh directory.
 
 ```sh
-python3 bench/mtp/check.py bench/checked/new-ik --modes iqk workers iqk-all \
+python3 bench/mtp/check.py bench/checked/new-ik --blocks 10 --modes iqk workers iqk-all \
   --threads 6 --fa off --poll 10 --cooldown 30 --repeats 2 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```

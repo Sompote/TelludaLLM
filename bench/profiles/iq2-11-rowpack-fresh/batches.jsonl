@@ -1,0 +1,4 @@
+{"batch": "rowpack-6-10-0", "requests": 1, "seconds": 5.975164668001526, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.355500940646516}
+{"batch": "rowpack-6-10-1", "requests": 1, "seconds": 5.28726167500281, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.0522822525107935}
+{"batch": "workers-6-10-0", "requests": 1, "seconds": 5.994483135997143, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.338241725602421}
+{"batch": "workers-6-10-1", "requests": 1, "seconds": 5.403339263997623, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.922263703339076}

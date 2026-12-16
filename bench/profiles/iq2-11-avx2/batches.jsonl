@@ -1,0 +1,4 @@
+{"batch": "dense-6-0-0", "requests": 1, "seconds": 6.990990491998673, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 4.577319914341842}
+{"batch": "workers-6-0-0", "requests": 1, "seconds": 11.56463597999391, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 2.767056399817338}
+{"batch": "mtp-6-0-0", "requests": 1, "seconds": 15.642190161001054, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 2.045749327340494}
+{"batch": "mtp-dense-6-0-0", "requests": 1, "seconds": 14.173318141998607, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 2.257763473549435}

@@ -1,0 +1,74 @@
+--- ggml-cpu.c
++++ ggml-cpu.c
+@@ -1690,6 +1690,8 @@
+     }
+ }
+
++static bool telluda_batch_moe = false;
++
+ static void ggml_compute_forward_mul_mat_id(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1851,6 +1853,53 @@
+                 matrix_row_counts[i02] += 1;
+             }
+         }
++    }
++
++    // Small speculative verification batches. Group by expert as above,
++    // then let any worker claim a row tile for all tokens using that expert.
++    if (telluda_batch_moe && !params->use_ref && n_as == 256 && n_ids == 8 &&
++        ids->ne[1] == ne12 && ne12 >= 2 && ne12 <= 8 && ne13 == 1 &&
++        (ne11 == 1 || ne11 == 8) && !dst->src[3] && src1->type == GGML_TYPE_F32 &&
++        vec_dot_type == GGML_TYPE_Q8_K &&
++        ((ne00 == 2048 && ne01 == 512) || (ne00 == 512 && ne01 == 2048))) {
++        // Reuse cache lines reserved for 256 per-expert counters. The first
++        // line holds the queue head, the rest store the count and <=64 IDs.
++        atomic_int * next = (atomic_int *) atomic_current_chunk;
++        int * active = (int *) (atomic_current_chunk + 1);
++        if (ith == 0) {
++            static atomic_flag reported = ATOMIC_FLAG_INIT;
++            if (!atomic_flag_test_and_set_explicit(&reported, memory_order_relaxed)) {
++                fprintf(stderr, "Telluda batch queue: %d workers, up to 8 tokens\n", nth);
++            }
++            int count = 0;
++            for (int e = 0; e < n_as; ++e) {
++                if (matrix_row_counts[e]) active[++count] = e;
++            }
++            active[0] = count;
++            atomic_store_explicit(next, nth, memory_order_relaxed);
++        }
++        ggml_barrier(params->threadpool);
++        // Preserve the host tiled kernels and their summation order when
++        // enough tokens choose the same expert. All threads see the same list.
++        int pending[8*8], count = 0;
++        for (int i = 1; i <= active[0]; ++i) {
++            const int e = active[i];
++            if (!ggml_compute_forward_mul_mat_id_tiled(params, dst, e, matrix_row_counts[e],
++                        (const int32_t *) &MMID_MATRIX_ROW(e, 0), tiled_scratch)) {
++                pending[count++] = e;
++            }
++        }
++        const int tile = ne00 == 2048 ? 32 : 128;
++        const int tiles = ne01 / tile;
++        const size_t stride = ggml_row_size(vec_dot_type, ne10);
++        for (int j = ith; j < count*tiles; j = atomic_fetch_add_explicit(next, 1, memory_order_relaxed)) {
++            const int e = pending[j/tiles];
++            const int first = (j%tiles)*tile;
++            ggml_compute_forward_mul_mat_id_one_chunk(dst, src0, src1, ids, e,
++                    first, first + tile, 0, matrix_row_counts[e],
++                    (const char *) src0->data + e*nb02, matrix_rows, stride, src1_cont, params->wdata);
++        }
++        return;
+     }
+
+     // reset current_chunk
+@@ -4139,6 +4188,8 @@
+         {
+             const char * env = getenv("GGML_CPU_DISABLE_FUSION");
+             ggml_cpu_disable_fusion = (env != NULL && atoi(env) == 1);
++            env = getenv("TELLUDA_BATCH_MOE");
++            telluda_batch_moe = env && strcmp(env, "1") == 0;
+             env = getenv("TELLUDA_FUSED_MOE");
+             telluda_fuse_moe = env && strcmp(env, "1") == 0;
+         }

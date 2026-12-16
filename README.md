@@ -6,7 +6,13 @@ TelludaLLM runs **Qwen4-35B-A3B** on a 2019 Intel MacBook Pro with 32 GB of RAM 
 
 ## Checked results
 
-**Telluda with six CPU workers averaged 9.50 decode tokens/s** in a [two-request IQ2 session](bench/RESULTS.md#fresh-iq2-benchmark). Across all five qualifying worker requests, it averaged **8.91 tokens/s**. The quick start uses this configuration. Sustained performance remains unmeasured, and the 15 tokens/s target remains open.
+The IQ2 quick start now puts **11 blocks on the Radeon** and runs 29 blocks on six CPU workers. Two [11-block requests](bench/profiles/blocks-11-fresh/results.jsonl) reached 8.95 and 9.39 decode tokens/s. The first recorded a 100% CPU speed limit at both endpoints. The second ended at 91%. The 15 tokens/s target remains open.
+
+The latest [11-block CPU comparison](bench/profiles/rowpack/README.md#repeat-with-100-cpu-limits) measured 130.71 ms/token with row packing and 133.68 ms/token with standard workers. The 2.22% difference was smaller than the variation between requests. Row packing remains optional.
+
+The table below uses the earlier ten-block placement. Its [two-request worker session](bench/RESULTS.md#fresh-iq2-benchmark) averaged 9.50 tokens/s. These short runs do not establish a consistent advantage for either placement.
+
+The [decode profile](bench/profiles/README.md) shows where the time goes. In a 9.29 tokens/s request, CPU matrix operations outside the routed experts took 42.52 ms per step, routed expert projections took 19.79 ms, and GPU submission plus output retrieval took 32.57 ms. A separate test traced most of the retrieval delay to waiting for queued work.
 
 ### What runs on Telluda
 
@@ -72,7 +78,7 @@ Stop the interactive server first to release GPU memory. With the IQ2 path still
 
 ```sh
 llm/fast/test_workers.sh
-python3 bench/mtp/check.py bench/checked/new-iq2-fusion --modes workers fused \
+python3 bench/mtp/check.py bench/checked/new-iq2-fusion --blocks 10 --modes workers fused \
   --threads 6 --fa off --poll 10 --repeats 2 --cooldown 120 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```
@@ -84,7 +90,7 @@ The [kernel test](llm/fast/test_workers.sh) compares the worker plugin with the 
 To isolate the worker queue, compare `resident` and `workers` with fusion disabled in both modes.
 
 ```sh
-python3 bench/mtp/check.py bench/checked/new-workers --modes resident workers \
+python3 bench/mtp/check.py bench/checked/new-workers --blocks 10 --modes resident workers \
   --threads 6 --fa off --poll 10 --repeats 2 --cooldown 0 \
   --reference bench/checked/quant2/cpu-8-10-0.txt
 ```
@@ -106,12 +112,17 @@ The command above reproduces the no-wait protocol. Omit `--cooldown 0` to wait u
 
 ## Execution modes
 
-Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Every mode in this launcher except `cpu` uses Telluda. The [Vulkan launcher](bench/vk/serve.sh) is separate. Qwen4 routes each token to eight of 256 experts in each of 40 active blocks. The optional prediction block is inactive in these runs.
+Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Every mode in this launcher except `cpu` uses Telluda. The [Vulkan launcher](bench/vk/serve.sh) is separate. Qwen4 routes each token to eight of 256 experts in each of 40 active blocks. The optional prediction block runs in `mtp` and `mtp-dense` modes.
 
 | Mode | Placement and purpose |
 |---|---|
 | `cpu` | CPU reference for the selected GGUF files. |
-| `resident` | The Radeon runs the final ten IQ2 blocks or six IQ3 blocks and the output layer. The CPU runs the earlier blocks. |
+| `resident` | The Radeon runs the final eleven IQ2 blocks or six IQ3 blocks and the output layer. The CPU runs the earlier blocks. |
+| `dense` | Uses the [AVX2 CPU projections](#avx2-cpu-projections) with the ordinary worker queue. |
+| `rowpack` | Packs each single-token input row on one CPU worker before parallel matrix multiplication. See the [paired timings](bench/profiles/rowpack/README.md). |
+| `mtp-dense` | Combines the same AVX2 kernels with speculative verification of up to three proposed tokens. |
+| `mtp` | [Speculative decoding](#speculative-decoding) with the IQ2 prediction block and short batches of expert projections. |
+| `profile` | Times the worker queue, other CPU operators and Telluda through the [diagnostic build](bench/profiles/README.md#reproduction). |
 | `workers` | Uses the same placement as `resident` and [shares CPU expert work](#parallel-cpu-workers) across the llama.cpp thread pool. |
 | `fused` | Experimental [CPU gate, up and SwiGLU fusion](bench/RESULTS.md#fused-cpu-expert-projections) for single-token IQ2_XXS and IQ2_XS expert pairs. Rebuild the worker plugin before use. |
 | `iqk` | Runs eligible expert matrix-vector products with [ik_llama.cpp CPU kernels](#native-iqk-kernels). |
@@ -126,9 +137,17 @@ Choose a mode through the `MODE` variable in [serve.sh](bench/mtp/serve.sh). Eve
 
 ### Keep complete blocks on the GPU
 
-In `resident` mode the Radeon computes attention, routing, shared experts and selected experts for each block assigned to it. The scheduler keeps the blocks together so the CPU passes the hidden state to the GPU once before logits return. The launcher adds two to the active block count for llama.cpp’s `-ngl`, which includes the output and the unused prediction block.
+In `resident` mode the Radeon computes attention, routing, shared experts and selected experts for each block assigned to it. The scheduler keeps the blocks together so the CPU passes the hidden state to the GPU once before logits return. The launcher adds two to the active block count for llama.cpp’s `-ngl`, which includes the output and the optional prediction block.
 
-For the standard `Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` filename, the CPU runs blocks 0–29 and the GPU runs blocks 30–39. Other filenames default to six GPU blocks. Use `RESIDENT_BLOCKS` to override the count. The measured ten-block IQ2 configuration uses 3,226 MiB of GPU model weights. Use `FA=off` to match the attention setting supported by this Radeon.
+For the standard `Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf` filename, the CPU runs blocks 0–28 and the GPU runs blocks 29–39. Other filenames default to six GPU blocks. Use `RESIDENT_BLOCKS` to override the count. The eleven-block IQ2 configuration uses 3,488 MiB of GPU model weights. Use `FA=off` to match the attention setting supported by this Radeon.
+
+To restore the previous allocation, set `RESIDENT_BLOCKS=10`. To try a larger allocation, set `RESIDENT_BLOCKS=14` after exporting `QWEN_MODEL` and building the worker plugin in [Quick start](#quick-start). Run one server at a time.
+
+```sh
+MODE=workers RESIDENT_BLOCKS=10 T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
+```
+
+Eleven blocks use one 3,584 MiB heap with about 40 MiB free at the tested context size. Fourteen blocks use two 2,450 MiB private heaps on the same Radeon. The second mode requires a Telluda build that exposes `TELLUDA_POOLS` through the CUDA runtime. See the [GPU placement measurements](bench/profiles/README.md#increasing-the-gpu-workload) for the CPU limits and timing protocol. Use ten blocks if larger batches or contexts exhaust the heap.
 
 For a single conversation, use `-np 1`. For two independent requests, use `-np 2` to let llama.cpp batch their work. Consecutive blocks of a single token depend on one another. More slots can increase aggregate throughput but do not remove that dependency.
 
@@ -138,7 +157,7 @@ MODE=resident FA=off bench/mtp/serve.sh -np 2 --poll 10
 
 ### Parallel CPU workers
 
-For one IQ2 conversation, the [optional CPU plugin](llm/fast/workers.patch) divides each eligible expert projection into 64 tasks. The existing llama.cpp threads each take an initial task, then claim more rows as they finish. Each task reads one selected expert and writes a distinct range of output rows. This avoids scanning 256 experts per worker. Prompt batches and unsupported tensor shapes use the original implementation.
+For one IQ2 conversation, the [optional CPU plugin](llm/fast/workers.patch) divides each eligible expert projection into 64 tasks. The existing llama.cpp threads each take an initial task, then claim more rows as they finish. Each task reads one selected expert and writes a distinct range of output rows. This avoids scanning 256 experts per worker. In `workers` mode, prompt batches and unsupported tensor shapes use the original implementation.
 
 The plugin uses the same Ninja build directory as the [stream scheduler](#telluda-transfer-optimization). With `QWEN_MODEL` set to the first IQ2 shard, build and run it from the repository root.
 
@@ -147,9 +166,37 @@ python3 llm/fast/build.py --workers
 MODE=workers T=6 FA=off bench/mtp/serve.sh -np 1 --poll 10
 ```
 
-Here `T=6` sets the CPU worker count and `-np 1` selects a single server slot. The worker pool divides one projection across CPU cores. The GPU executes the last ten blocks after receiving the CPU result. The original CPU plugin remains available through `MODE=resident`. See the [worker and concurrency measurements](bench/RESULTS.md#parallel-cpu-workers).
+Here `T=6` sets the CPU worker count and `-np 1` selects a single server slot. The worker pool divides one projection across CPU cores. The GPU executes the last eleven IQ2 blocks after receiving the CPU result. The original CPU plugin remains available through `MODE=resident`. See the [worker and concurrency measurements](bench/RESULTS.md#parallel-cpu-workers).
 
 To test CPU weight repacking, substitute `MODE=repacked` in the launch command. On this Mac the loader repacked 378 MiB of Q4_K tensors. The two short IQ2 runs averaged 8.71 tokens/s, close to the earlier 8.72 tokens/s with `MODE=workers`. The [comparison](bench/RESULTS.md#cpu-weight-repacking) includes CPU speed limits and an estimate of active weights per token.
+
+### Speculative decoding
+
+The experimental `mtp` mode uses Qwen4’s prediction block to propose up to three tokens, which the main model verifies together. It keeps the same eleven active transformer blocks on the GPU. Two private pools on the same Radeon hold the extra weights. The first contains the initial seven offloaded blocks. The second holds the last four, the prediction block and the output layer. A batch limit of 64 keeps the prediction state buffer near 2 MiB. The context remains 4,096 tokens.
+
+The [batch queue](llm/fast/batch.patch) groups the CPU work by selected expert across two to eight tokens. Workers share row tiles and use the host tiled kernel when eligible. With the IQ2 model exported as in Quick start, rebuild the worker plugin before testing.
+
+```sh
+python3 llm/fast/build.py --workers
+llm/fast/test_workers.sh
+MODE=mtp T=6 FA=off bench/mtp/serve.sh -np 1 --poll 0
+```
+
+For `mtp` or `mtp-dense`, set `DRAFT_MAX=1`, `2` or `3` in the launcher. The benchmark accepts the same values through `--draft-max`. Both default to three. The [draft length comparison](bench/profiles/rowpack/README.md#draft-length) uses the same GPU placement at each depth. The quick start keeps ordinary decoding enabled.
+
+### AVX2 CPU projections
+
+When several tokens use the same weights, the [dense plugin](llm/fast/dense_avx2.h) unpacks Q4_K and Q6_K blocks once and computes up to four dot products together. It uses llama.cpp’s Q8_K activation packing and retains the original floating-point reduction order. Use `dense` to test ordinary generation or `mtp-dense` for speculative generation. Both are opt-in. The [paired CPU tests](bench/profiles/avx2/README.md) show the largest gains with three or four tokens at a time. The default remains `workers` in the IQ2 quick start.
+
+With the IQ2 model selected, build both plugins to compare the CPU paths. This build requires AVX2, FMA and F16C.
+
+```sh
+python3 llm/fast/build.py --workers
+python3 llm/fast/build.py --dense
+llm/fast/test_dense.sh 6 > llm/fast/build/paired.csv
+python3 llm/fast/summarize_dense.py llm/fast/build/paired.csv
+MODE=mtp-dense T=6 FA=off bench/mtp/serve.sh -np 1 --poll 0
+```
 
 ### Native IQK kernels
 
@@ -189,12 +236,12 @@ python3 bench/mtp/check.py bench/checked/new-experts --modes cpu experts --poll 
 
 ## Qwen4 inference workflow
 
-The IQ2 quick start keeps the first 30 blocks on the CPU and the last ten on the GPU. The CPU workers share the selected expert projections within each eligible block. The GPU receives the hidden state after block 29 and computes the remaining blocks and output layer.
+The IQ2 quick start keeps the first 29 blocks on the CPU and the last eleven on the GPU. The CPU workers share the selected expert projections within each eligible block. The GPU receives the hidden state after block 28 and computes the remaining blocks and output layer.
 
 ```mermaid
 flowchart LR
-    A[Token input] --> B["CPU blocks 0–29<br/>6 workers share 64 tasks per eligible projection"]
-    B -->|Hidden state| C["Radeon blocks 30–39<br/>3,226 MiB including output weights"]
+    A[Token input] --> B["CPU blocks 0–28<br/>6 workers share 64 tasks per eligible projection"]
+    B -->|Hidden state| C["Radeon blocks 29–39<br/>3,488 MiB including output weights"]
     C --> D[Output logits] --> E[Select next token]
     E --> A
 ```

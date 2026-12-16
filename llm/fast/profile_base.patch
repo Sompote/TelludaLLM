@@ -1,0 +1,64 @@
+--- ggml-backend.cpp
++++ ggml-backend.cpp
+@@ -484,12 +484,22 @@
+     GGML_ASSERT(tensor->data != NULL && "tensor not allocated");
+     GGML_ASSERT(offset + size <= ggml_nbytes(tensor) && "tensor read out of bounds");
+
++    // Telluda's stream sync can return on submission. A tiny read forces completion.
++    if (getenv("TELLUDA_PROBE_LOGITS") && size == 993280 && backend->iface.get_tensor_async &&
++            strcmp(ggml_backend_name(backend), "CUDA0") == 0) {
++        const int64_t drain_start = ggml_time_us();
++        backend->iface.get_tensor_async(backend, tensor, data, offset, sizeof(float));
++        fprintf(stderr, "TTRACE drain %lld\n", (long long)(ggml_time_us() - drain_start));
++    }
++    const int64_t get_start = ggml_time_us();
+     if (backend->iface.get_tensor_async == NULL) {
+         ggml_backend_synchronize(backend);
+         ggml_backend_tensor_get(tensor, data, offset, size);
+     } else {
+         backend->iface.get_tensor_async(backend, tensor, data, offset, size);
+     }
++    fprintf(stderr, "TTRACE get %s %zu %lld\n", ggml_backend_name(backend), size,
++            (long long)(ggml_time_us() - get_start));
+ }
+
+ void ggml_backend_tensor_set_2d_async(ggml_backend_t backend, struct ggml_tensor * tensor, const void * data, size_t offset, size_t size,
+@@ -2361,6 +2371,7 @@
+         int split_backend_id = split->backend_id;
+         ggml_backend_t split_backend = sched->backends[split_backend_id];
+
++        const int64_t begin = ggml_time_us();
+         // ensure the previous split's async work has completed before we start
+         // this split, the allocator may have reused buffer regions across splits
+         if (split->n_inputs == 0 && prev_backend_id >= 0 && prev_backend_id != split_backend_id) {
+@@ -2394,6 +2405,7 @@
+             }
+         }
+
++        const int64_t ready = ggml_time_us();
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+@@ -2438,6 +2450,9 @@
+             ggml_backend_event_record(sched->events[split_backend_id][sched->cur_copy], split_backend);
+         }
+
++        const int64_t done = ggml_time_us();
++        fprintf(stderr, "TTRACE split %s %d %d %lld %lld\n", ggml_backend_name(split_backend),
++                split_id, split->n_inputs, (long long)(ready - begin), (long long)(done - ready));
+         prev_backend_id = split_backend_id;
+     }
+
+@@ -2687,10 +2702,12 @@
+ }
+
+ void ggml_backend_sched_synchronize(ggml_backend_sched_t sched) {
++    const int64_t sync_start = ggml_time_us();
+     GGML_ASSERT(sched);
+     for (int i = 0; i < sched->n_backends; i++) {
+         ggml_backend_synchronize(sched->backends[i]);
+     }
++    fprintf(stderr, "TTRACE sync %lld\n", (long long)(ggml_time_us() - sync_start));
+     if (!sched->is_alloc) {
+         // if the graph is not already allocated, always use copy 0 after a synchronization
+         // this ensures that during generation the same copy is used every time,

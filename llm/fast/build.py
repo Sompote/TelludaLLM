@@ -34,10 +34,10 @@ def build_iqk(work, out):
     return lib.replace(out / lib.name)
 
 
-def build(work, out, workers, iqk):
+def build(work, out, workers, iqk, profile=False, dense=False, rowpack=False):
     target = "ggml-cpu" if workers else "ggml-base"
     filename = "ggml-cpu.c" if workers else "ggml-backend.cpp"
-    patch = "workers.patch" if workers else "stream.patch"
+    patch = "workers.patch" if workers else ("profile_base.patch" if profile else "stream.patch")
     commands = subprocess.check_output(
         ["ninja", "-t", "commands", target], cwd=HOST, text=True
     ).splitlines()
@@ -50,6 +50,16 @@ def build(work, out, workers, iqk):
 
     if workers:
         shutil.copy2(HERE / "fused_moe.h", work)
+    if workers and not (profile or iqk):
+        subprocess.run(["patch", "-s", patched, HERE / "batch.patch"], cwd=work, check=True)
+    if rowpack:
+        subprocess.run(["patch", "-s", patched, HERE / "rowpack.patch"], cwd=work, check=True)
+    if dense:
+        shutil.copy2(HERE / "dense_avx2.h", work)
+        subprocess.run(["patch", "-s", patched, HERE / "dense.patch"], cwd=work, check=True)
+    if workers and profile:
+        shutil.copy2(HERE / "profile_cpu.h", work)
+        subprocess.run(["patch", "-s", patched, HERE / "profile_cpu.patch"], cwd=work, check=True)
     if iqk:
         bridge = build_iqk(work, out)
         shutil.copy2(HERE / "iqk_host.h", work)
@@ -87,8 +97,15 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--workers", action="store_true", help="Build the CPU expert queue plugin")
     modes.add_argument("--iqk", action="store_true", help="Build isolated ik_llama.cpp CPU kernels")
+    modes.add_argument("--profile", action="store_true", help="Build instrumented CPU and scheduler libraries")
+    modes.add_argument("--dense", action="store_true", help="Build AVX2 projection kernels for one to four tokens")
+    modes.add_argument("--rowpack", action="store_true", help="Pack each single-token activation row on one worker")
     options = parser.parse_args()
-    output = HERE / "build" / ("iqk" if options.iqk else "workers" if options.workers else "stream")
+    mode = next((name for name, selected in vars(options).items() if selected), "stream")
+    output = HERE / "build" / mode
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as directory:
-        build(Path(directory), output, options.workers or options.iqk, options.iqk)
+        if options.profile:
+            build(Path(directory), output, False, False, profile=True)
+        build(Path(directory), output, mode != "stream", options.iqk, profile=options.profile,
+              dense=options.dense, rowpack=options.rowpack)

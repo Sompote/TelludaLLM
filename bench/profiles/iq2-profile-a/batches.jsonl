@@ -1,0 +1,4 @@
+{"batch": "profile-6-10-0", "requests": 1, "seconds": 6.3815597419998085, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.014448080677541}
+{"batch": "profile-6-10-1", "requests": 1, "seconds": 4.989895957001863, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.412959363430682}
+{"batch": "workers-6-10-0", "requests": 1, "seconds": 5.6926301429994055, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 5.621303193103537}
+{"batch": "workers-6-10-1", "requests": 1, "seconds": 5.042179273998045, "matches_cpu": true, "total_tokens": 32, "tokens_per_second": 6.346462166670754}

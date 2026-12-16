@@ -46,9 +46,10 @@ static bool time_moe(ggml_backend_t backend, ggml_cgraph * graph, ggml_tensor * 
 int main(int argc, char ** argv) {
     const bool bench = argc == 3 && std::strcmp(argv[2], "--bench") == 0;
     const bool dense = argc == 3 && std::strcmp(argv[2], "--dense") == 0;
+    const bool batch = argc == 3 && std::strcmp(argv[2], "--batch") == 0;
     const bool moe = bench || (argc == 3 && std::strcmp(argv[2], "--moe") == 0);
-    if (argc != 2 && !moe && !dense) {
-        std::fprintf(stderr, "usage: test_workers path/to/libggml-cpu.so [--moe|--bench|--dense]\n");
+    if (argc != 2 && !moe && !dense && !batch) {
+        std::fprintf(stderr, "usage: test_workers path/to/libggml-cpu.so [--moe|--bench|--dense|--batch]\n");
         return 1;
     }
     auto reg = ggml_backend_load(argv[1]);
@@ -92,11 +93,18 @@ int main(int argc, char ** argv) {
             if (moe && k != 2048) continue;
             auto ctx = ggml_init({(moe ? 300ul : 150ul) << 20, nullptr, false});
             auto w = ggml_new_tensor_3d(ctx, type, k, 1048576/k, 256);
-            auto x = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, k, k == 512 ? 8 : 1, 1);
-            auto ids = ggml_new_tensor_2d(ctx, GGML_TYPE_I32, 8, 1);
+            const int tokens = batch ? (k == 512 ? 8 : 4) : 1;
+            auto x = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, k, k == 512 ? 8 : 1, tokens);
+            auto ids = ggml_new_tensor_2d(ctx, GGML_TYPE_I32, 8, tokens);
             // Include both boundary IDs, a duplicate, and a masked expert.
             const int32_t picks[] = {0, 12, 43, 98, 221, 255, bench ? 65 : 12, bench ? 15 : -1};
-            std::memcpy(ids->data, picks, sizeof(picks));
+            for (int t = 0; t < tokens; ++t) {
+                for (int s = 0; s < 8; ++s) {
+                    // Mix tiled and queued experts in the same down projection.
+                    const int expert = picks[(s+t)%8];
+                    static_cast<int32_t *>(ids->data)[t*8+s] = t % 2 && expert == 43 ? -1 : expert;
+                }
+            }
             auto fill = [&](ggml_tensor * weights) {
                 for (int e : picks) {
                     if (e < 0) continue;
